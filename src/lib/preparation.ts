@@ -1,0 +1,1 @@
+import type { NS } from "@ns";

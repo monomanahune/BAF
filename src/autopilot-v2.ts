@@ -1,0 +1,118 @@
+import type { NS } from "@ns";
+import { rootAll } from "./lib/engine";
+import { findBestTarget } from "./lib/targeting";
+import { allocateRam } from "./framework/scheduler/ram-allocator";
+import { stopScriptsEverywhere } from "./framework/core/execution-engine";
+import { runMoneyManager } from "./framework/managers/money-manager";
+import { runXpEngine } from "./framework/engines/xp-engine";
+import { runShareEngine } from "./framework/engines/share-engine";
+import { manageFaction } from "./framework/managers/faction-manager";
+import { isPreparedForBatch } from "./framework/engines/prepare-engine";
+import { determineRunState } from "./framework/state/run-state-machine";
+import { GameContext } from "./framework/context/game-context"; 
+import { analyzeBottleneck } from "./framework/decision/bottleneck-analyzer"
+
+const MANAGED_SCRIPTS = [
+  "loop.js",
+  "farm-xp.js",
+  "share-ram-loop.js",
+  "hack-once.js",
+  "grow-once.js",
+  "weaken-once.js",
+  "batch-manager.js",
+  "bootstrap.js",
+  "prepare.js",
+  "farm.js",
+]; 
+
+export async function main(ns: NS): Promise<void> {
+
+  let lastSignature = "";
+
+  while (true) {
+    rootAll(ns);
+
+    const ctx = new GameContext(ns);
+    const state = determineRunState(ns, ctx);
+    const bottleneck = analyzeBottleneck(ns, ctx);
+
+    ns.tprint(
+      `[BOTTLENECK] ${bottleneck.bottleneck} | ${bottleneck.reason}`
+    );
+
+    const policy = {
+      moneyRatio: bottleneck.policy.moneyRatio,
+      xpRatio: bottleneck.policy.xpRatio,
+      shareRatio: bottleneck.policy.shareRatio,
+      homeReservedRam: 32,
+    };
+
+    await manageFaction(ns, {
+      preferredFaction: bottleneck.policy.preferredFaction,
+    });
+
+    ns.tprint(`[STATE] ${state.phase} | ${state.reason}`);
+    ns.tprint(`[BOTTLENECK] ${bottleneck.bottleneck} | ${bottleneck.reason}`);
+
+    const allocation = allocateRam(ns, policy, MANAGED_SCRIPTS); 
+
+    const moneyTarget = findBestTarget(ns, "money") ?? "n00dles";
+    const xpTarget = findBestTarget(ns, "xp") ?? "joesguns";
+
+    const moneyRam = sumRam(allocation.money);
+    const xpRam = sumRam(allocation.xp);
+    const shareRam = sumRam(allocation.share);
+
+    ns.tprint(
+      `[AUTO] money=${moneyTarget} xp=${xpTarget} ` +
+      `ram=${moneyRam.toFixed(1)}/${xpRam.toFixed(1)}/${shareRam.toFixed(1)}`
+    );
+
+    const prepared = isPreparedForBatch(ns, moneyTarget, 0.95, 1);
+
+    const signature = JSON.stringify({ 
+      moneyTarget,
+      xpTarget,
+      prepared,
+      moneyRam: bucket(moneyRam),
+      xpRam: bucket(xpRam),
+      shareRam: bucket(shareRam),
+    });
+
+    if (signature !== lastSignature) {
+      ns.tprint(`[AUTO] Reconfiguration detected.`); 
+
+      stopScriptsEverywhere(ns, MANAGED_SCRIPTS);
+
+      if (moneyRam > 1) {
+        await runMoneyManager(ns, {
+          target: moneyTarget,
+          ramBudget: moneyRam,
+          homeReservedRam: policy.homeReservedRam,
+        });
+      }
+
+      if (xpRam > 1) {
+        await runXpEngine(ns, xpTarget, xpRam, policy.homeReservedRam);
+      }
+
+      if (shareRam > 1) {
+        await runShareEngine(ns, shareRam, policy.homeReservedRam);
+      }
+
+      lastSignature = signature;
+    } else {
+      ns.print(`[AUTO] No change, keeping current deployment.`);
+    }
+
+    await ns.sleep(60_000);
+  }
+}
+
+function sumRam(slices: { ram: number }[]): number {
+  return slices.reduce((sum, slice) => sum + slice.ram, 0);
+}
+
+function bucket(value: number): number {
+  return Math.floor(value / 128) * 128;
+}

@@ -1,0 +1,22 @@
+# Bitburner Autonomous Framework (BAF)
+
+## Purpose
+
+BAF is an architecture-driven framework whose objective is **not to automate
+scripts**, but to automate **decisions**.
+
+The framework continuously:
+
+1. Observes the game state.
+2. Determines the current run phase.
+3. Identifies the current bottleneck.
+4. Builds an execution policy.
+5. Allocates resources.
+6. Executes actions.
+7. Measures the result.
+
+The project is intentionally modular so that future systems
+(Corporation, Sleeves, Hacknet, Bladeburner, Gangs...) can plug into the
+same decision pipeline.
+
+See `docs/00-VISION.md` first.
