@@ -1,11 +1,13 @@
 import type { NS } from "@ns";
+import type { RamBudget } from "../scheduler/ram-allocator";
+import { getRamBudgetTotal } from "../scheduler/ram-allocator";
 import { runMoneyLoopEngine } from "../engines/money-loop-engine";
 import { runBatchEngine } from "../engines/batch-engine";
 import { isPreparedForBatch, runPrepareEngine } from "../engines/prepare-engine";
 
 export interface MoneyManagerOptions {
   target: string;
-  ramBudget: number;
+  ramBudget: RamBudget;
   homeReservedRam: number;
 }
 
@@ -67,6 +69,6 @@ function shouldUseBatch(ns: NS, options: MoneyManagerOptions): boolean {
     hacking >= requiredHack &&
     hackChance >= 0.85 &&
     maxMoney >= 1_000_000_000 &&
-    options.ramBudget >= 1024
+    getRamBudgetTotal(options.ramBudget) >= 1024
   );
 }

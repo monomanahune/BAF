@@ -3,7 +3,7 @@ import type { NS } from "@ns";
 // Current framework entry point.
 import { rootAll } from "./lib/engine";
 import { findBestTarget } from "./framework/common/targeting";
-import { allocateRam } from "./framework/scheduler/ram-allocator";
+import { allocateRam, createRamBudget } from "./framework/scheduler/ram-allocator";
 import { stopScriptsEverywhere } from "./framework/core/execution-engine";
 import { isMoneyTargetPrepared, runMoneyManager } from "./framework/managers/money-manager";
 import { runXpManager } from "./framework/managers/xp-manager";
@@ -63,6 +63,9 @@ export async function main(ns: NS): Promise<void> {
     const moneyRam = sumRam(allocation.money);
     const xpRam = sumRam(allocation.xp);
     const shareRam = sumRam(allocation.share);
+    const moneyBudget = createRamBudget(allocation.money);
+    const xpBudget = createRamBudget(allocation.xp);
+    const shareBudget = createRamBudget(allocation.share);
 
     ns.tprint(
       `[AUTO] money=${moneyTarget} xp=${xpTarget} ` +
@@ -88,7 +91,7 @@ export async function main(ns: NS): Promise<void> {
       if (moneyRam > 1) {
         await runMoneyManager(ns, {
           target: moneyTarget,
-          ramBudget: moneyRam,
+          ramBudget: moneyBudget,
           homeReservedRam: policy.homeReservedRam,
         });
       }
@@ -96,14 +99,14 @@ export async function main(ns: NS): Promise<void> {
       if (xpRam > 1) {
         await runXpManager(ns, {
           target: xpTarget,
-          ramBudget: xpRam,
+          ramBudget: xpBudget,
           homeReservedRam: policy.homeReservedRam,
         });
       }
 
       if (shareRam > 1) {
         await runShareManager(ns, {
-          ramBudget: shareRam,
+          ramBudget: shareBudget,
           homeReservedRam: policy.homeReservedRam,
         });
       }

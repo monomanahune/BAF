@@ -1,12 +1,14 @@
 import type { NS } from "@ns";
 import type { ExecutionRequest } from "../core/execution-request";
+import type { RamBudget } from "../scheduler/ram-allocator";
+import { getRamBudgetTotal } from "../scheduler/ram-allocator";
 import { executeRequest } from "../core/execution-engine";
 import { createBatchPlan } from "../common/scheduler";
 import { calculateBatchThreads } from "../common/batching";
 
 export interface BatchEngineOptions {
   target: string;
-  ramBudget: number;
+  ramBudget: RamBudget;
   homeReservedRam: number;
   requestedHackRatio: number;
   spacingMs: number;
@@ -71,6 +73,7 @@ export async function runBatchEngine(
   for (const request of requests) {
     const result = await executeRequest(ns, request, {
       homeReservedRam: options.homeReservedRam,
+      ramBudget: options.ramBudget,
     });
 
     if (!result.success) {
@@ -110,7 +113,7 @@ function findFittingBatch(
       threads.growThreads * growRam +
       threads.weaken2Threads * weakenRam;
 
-    if (estimatedRam <= options.ramBudget) {
+    if (estimatedRam <= getRamBudgetTotal(options.ramBudget)) {
       return { ratio, threads, estimatedRam };
     }
 

@@ -1,9 +1,10 @@
 import type { NS } from "@ns";
+import type { RamBudget } from "../scheduler/ram-allocator";
 import { runXpEngine } from "../engines/xp-engine";
 
 export interface XpManagerOptions {
   target: string;
-  ramBudget: number;
+  ramBudget: RamBudget;
   homeReservedRam: number;
 }
 

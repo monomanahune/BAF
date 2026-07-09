@@ -1,8 +1,9 @@
 import type { NS } from "@ns";
+import type { RamBudget } from "../scheduler/ram-allocator";
 import { runShareEngine } from "../engines/share-engine";
 
 export interface ShareManagerOptions {
-  ramBudget: number;
+  ramBudget: RamBudget;
   homeReservedRam: number;
 }
 

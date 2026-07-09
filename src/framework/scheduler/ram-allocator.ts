@@ -14,6 +14,10 @@ export interface RamAllocation {
   share: RamSlice[];
 }
 
+export interface RamBudget {
+  slices: RamSlice[];
+}
+
 export interface RamPolicy {
   moneyRatio: number;
   xpRatio: number;
@@ -34,6 +38,16 @@ export function allocateRam(
     xp: takeRam(slices, totalRam * policy.xpRatio),
     share: takeRam(slices, totalRam * policy.shareRatio),
   };
+}
+
+export function createRamBudget(slices: RamSlice[]): RamBudget {
+  return {
+    slices: slices.map((slice) => ({ ...slice })),
+  };
+}
+
+export function getRamBudgetTotal(budget: RamBudget): number {
+  return budget.slices.reduce((sum, slice) => sum + slice.ram, 0);
 }
 
 function getAvailableRamSlices(

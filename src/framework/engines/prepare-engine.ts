@@ -1,10 +1,12 @@
 import type { NS } from "@ns";
 import type { ExecutionRequest } from "../core/execution-request";
+import type { RamBudget } from "../scheduler/ram-allocator";
+import { getRamBudgetTotal } from "../scheduler/ram-allocator";
 import { executeRequest } from "../core/execution-engine";
 
 export interface PrepareOptions {
   target: string;
-  ramBudget: number;
+  ramBudget: RamBudget;
   homeReservedRam: number;
   moneyThreshold?: number;
   securityThreshold?: number;
@@ -51,7 +53,7 @@ async function runWeakenWave(
 
   const weakenPerThread = ns.weakenAnalyze(1);
   const neededThreads = Math.ceil(secDelta / Math.max(weakenPerThread, 0.0001));
-  const budgetThreads = Math.floor(options.ramBudget / scriptRam);
+  const budgetThreads = Math.floor(getRamBudgetTotal(options.ramBudget) / scriptRam);
   const threads = Math.max(1, Math.min(neededThreads, budgetThreads));
 
   if (threads <= 0) return "no_ram";
@@ -71,6 +73,7 @@ async function runWeakenWave(
 
   const result = await executeRequest(ns, request, {
     homeReservedRam: options.homeReservedRam,
+    ramBudget: options.ramBudget,
   });
 
   return result.launchedThreads > 0 ? "weaken" : "no_ram";
@@ -87,7 +90,7 @@ async function runGrowWave(
 
   const targetMultiplier = Math.max(1.01, 1 / Math.max(moneyRatio, 0.0001));
   const neededThreads = Math.ceil(ns.growthAnalyze(options.target, targetMultiplier));
-  const budgetThreads = Math.floor(options.ramBudget / scriptRam);
+  const budgetThreads = Math.floor(getRamBudgetTotal(options.ramBudget) / scriptRam);
   const threads = Math.max(1, Math.min(neededThreads, budgetThreads));
 
   if (threads <= 0) return "no_ram";
@@ -107,6 +110,7 @@ async function runGrowWave(
 
   const result = await executeRequest(ns, request, {
     homeReservedRam: options.homeReservedRam,
+    ramBudget: options.ramBudget,
   });
 
   return result.launchedThreads > 0 ? "grow" : "no_ram";

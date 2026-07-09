@@ -1,4 +1,5 @@
 import type { NS } from "@ns";
+import type { RamBudget } from "./ram-allocator";
 import { getRootedServers } from "../common/network";
 
 export interface ThreadAllocation {
@@ -11,6 +12,7 @@ export interface ThreadScheduleOptions {
   requestedThreads: number;
   homeReservedRam: number;
   includeHome?: boolean;
+  ramBudget?: RamBudget;
 }
 
 export interface ThreadSchedule {
@@ -38,31 +40,54 @@ export function scheduleThreads(
   let remaining = options.requestedThreads;
   let allocatedThreads = 0;
 
-  const servers = getRootedServers(ns)
-    .filter((host) => options.includeHome !== false || host !== "home")
-    .filter((host) => ns.getServerMaxRam(host) > 0)
-    .sort((a, b) => {
-      if (a === "home") return 1;
-      if (b === "home") return -1;
-      return getFreeRam(ns, b, options.homeReservedRam) -
-        getFreeRam(ns, a, options.homeReservedRam);
-    });
-
   const allocations: ThreadAllocation[] = [];
 
-  for (const host of servers) {
-    if (remaining <= 0) break;
+  if (options.ramBudget) {
+    for (const slice of options.ramBudget.slices) {
+      if (remaining <= 0) break;
+      if (options.includeHome === false && slice.host === "home") continue;
 
-    const freeRam = getFreeRam(ns, host, options.homeReservedRam);
-    const possibleThreads = Math.floor(freeRam / scriptRam);
-    const threads = Math.min(possibleThreads, remaining);
+      const freeRam = Math.min(
+        Math.max(0, slice.ram),
+        getFreeRam(ns, slice.host, options.homeReservedRam)
+      );
+      const possibleThreads = Math.floor(freeRam / scriptRam);
+      const threads = Math.min(possibleThreads, remaining);
 
-    if (threads <= 0) continue;
+      if (threads <= 0) continue;
 
-    allocations.push({ host, threads });
+      allocations.push({ host: slice.host, threads });
 
-    remaining -= threads;
-    allocatedThreads += threads;
+      const consumedRam = threads * scriptRam;
+      slice.ram = Math.max(0, slice.ram - consumedRam);
+      remaining -= threads;
+      allocatedThreads += threads;
+    }
+  } else {
+    const servers = getRootedServers(ns)
+      .filter((host) => options.includeHome !== false || host !== "home")
+      .filter((host) => ns.getServerMaxRam(host) > 0)
+      .sort((a, b) => {
+        if (a === "home") return 1;
+        if (b === "home") return -1;
+        return getFreeRam(ns, b, options.homeReservedRam) -
+          getFreeRam(ns, a, options.homeReservedRam);
+      });
+
+    for (const host of servers) {
+      if (remaining <= 0) break;
+
+      const freeRam = getFreeRam(ns, host, options.homeReservedRam);
+      const possibleThreads = Math.floor(freeRam / scriptRam);
+      const threads = Math.min(possibleThreads, remaining);
+
+      if (threads <= 0) continue;
+
+      allocations.push({ host, threads });
+
+      remaining -= threads;
+      allocatedThreads += threads;
+    }
   }
 
   return {
