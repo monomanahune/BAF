@@ -5,11 +5,10 @@ import { rootAll } from "./lib/engine";
 import { findBestTarget } from "./framework/common/targeting";
 import { allocateRam } from "./framework/scheduler/ram-allocator";
 import { stopScriptsEverywhere } from "./framework/core/execution-engine";
-import { runMoneyManager } from "./framework/managers/money-manager";
-import { runXpEngine } from "./framework/engines/xp-engine";
-import { runShareEngine } from "./framework/engines/share-engine";
+import { isMoneyTargetPrepared, runMoneyManager } from "./framework/managers/money-manager";
+import { runXpManager } from "./framework/managers/xp-manager";
+import { runShareManager } from "./framework/managers/share-manager";
 import { manageFaction } from "./framework/managers/faction-manager";
-import { isPreparedForBatch } from "./framework/engines/prepare-engine";
 import { determineRunState } from "./framework/state/run-state-machine";
 import { GameContext } from "./framework/context/game-context"; 
 import { analyzeBottleneck } from "./framework/decision/bottleneck-analyzer"
@@ -70,7 +69,7 @@ export async function main(ns: NS): Promise<void> {
       `ram=${moneyRam.toFixed(1)}/${xpRam.toFixed(1)}/${shareRam.toFixed(1)}`
     );
 
-    const prepared = isPreparedForBatch(ns, moneyTarget, 0.95, 1);
+    const prepared = isMoneyTargetPrepared(ns, moneyTarget, 0.95, 1);
 
     const signature = JSON.stringify({ 
       moneyTarget,
@@ -95,11 +94,18 @@ export async function main(ns: NS): Promise<void> {
       }
 
       if (xpRam > 1) {
-        await runXpEngine(ns, xpTarget, xpRam, policy.homeReservedRam);
+        await runXpManager(ns, {
+          target: xpTarget,
+          ramBudget: xpRam,
+          homeReservedRam: policy.homeReservedRam,
+        });
       }
 
       if (shareRam > 1) {
-        await runShareEngine(ns, shareRam, policy.homeReservedRam);
+        await runShareManager(ns, {
+          ramBudget: shareRam,
+          homeReservedRam: policy.homeReservedRam,
+        });
       }
 
       lastSignature = signature;

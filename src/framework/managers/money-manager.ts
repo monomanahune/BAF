@@ -47,6 +47,15 @@ export async function runMoneyManager(
   );
 }
 
+export function isMoneyTargetPrepared(
+  ns: NS,
+  target: string,
+  moneyThreshold = 0.95,
+  securityThreshold = 1
+): boolean {
+  return isPreparedForBatch(ns, target, moneyThreshold, securityThreshold);
+}
+
 function shouldUseBatch(ns: NS, options: MoneyManagerOptions): boolean {
   const hacking = ns.getHackingLevel();
   const maxMoney = ns.getServerMaxMoney(options.target);
