@@ -20,3 +20,9 @@ The project is intentionally modular so that future systems
 same decision pipeline.
 
 See `docs/00-VISION.md` first.
+
+## Current entry point
+
+The current framework autopilot entry point is `src/autopilot-v2.ts`.
+
+BitNode-specific or experimental autopilots belong under `src/legacy/`.

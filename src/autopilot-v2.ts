@@ -1,4 +1,6 @@
 import type { NS } from "@ns";
+
+// Current framework entry point.
 import { rootAll } from "./lib/engine";
 import { findBestTarget } from "./lib/targeting";
 import { allocateRam } from "./framework/scheduler/ram-allocator";
