@@ -1,6 +1,6 @@
 import type { NS } from "@ns";
 import type { ExecutionRequest } from "./execution-request";
-import { getRootedServers } from "../../lib/network";
+import { getRootedServers } from "../common/network";
 
 export interface ExecutionOptions {
   homeReservedRam: number;

@@ -1,6 +1,6 @@
 import type { NS } from "@ns";
-import { createBatchPlan } from "./lib/scheduler";
-import { calculateBatchThreads } from "./lib/batching";
+import { createBatchPlan } from "./framework/common/scheduler";
+import { calculateBatchThreads } from "./framework/common/batching";
 import { execDistributed } from "./lib/engine";
 
 type BatchThreads = {

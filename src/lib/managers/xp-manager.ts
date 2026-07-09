@@ -1,5 +1,5 @@
 import type { NS } from "@ns";
-import { getRootedServers } from "../network";
+import { getRootedServers } from "../../framework/common/network";
 
 const XP_SCRIPTS = ["farm-xp.js"];
 

@@ -1,5 +1,5 @@
 import type { NS } from "@ns";
-import { getRootedServers } from "../../lib/network";
+import { getRootedServers } from "../common/network";
 
 export type RamRole = "money" | "xp" | "share";
 

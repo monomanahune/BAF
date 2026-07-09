@@ -1,6 +1,6 @@
 import type { NS } from "@ns";
 import { GameState } from "./game-state";
-import type { TargetGoal } from "./targeting";
+import type { TargetGoal } from "../framework/common/targeting";
 
 export type BootstrapState =
   | "EARLY_BOOTSTRAP"

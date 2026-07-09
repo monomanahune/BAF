@@ -1,5 +1,5 @@
 import type { NS } from "@ns";
-import { getRootedServers } from "../network";
+import { getRootedServers } from "../../framework/common/network";
 
 const MONEY_ENGINE_SCRIPTS = [
   "bootstrap.js",

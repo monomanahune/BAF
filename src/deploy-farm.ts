@@ -1,5 +1,5 @@
 import type { NS } from "@ns";
-import { getRootedServers } from "./lib/network";
+import { getRootedServers } from "./framework/common/network";
 
 interface RoleRatio {
   role: "hack" | "grow" | "weaken";

@@ -1,5 +1,5 @@
 import type { NS } from "@ns";
-import { getRootedServers } from "./lib/network";
+import { getRootedServers } from "./framework/common/network";
 
 export async function main(ns: NS): Promise<void> {
   const homeReservedRam = Number.isFinite(Number(ns.args[0]))

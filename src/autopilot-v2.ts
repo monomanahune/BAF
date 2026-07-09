@@ -2,7 +2,7 @@ import type { NS } from "@ns";
 
 // Current framework entry point.
 import { rootAll } from "./lib/engine";
-import { findBestTarget } from "./lib/targeting";
+import { findBestTarget } from "./framework/common/targeting";
 import { allocateRam } from "./framework/scheduler/ram-allocator";
 import { stopScriptsEverywhere } from "./framework/core/execution-engine";
 import { runMoneyManager } from "./framework/managers/money-manager";

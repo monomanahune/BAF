@@ -1,6 +1,6 @@
 import type { NS } from "@ns";
-import { getRootedServers, getAllServers, getAvailablePortOpeners } from "./network";
-import { findBestTarget } from "./targeting";
+import { getRootedServers, getAllServers, getAvailablePortOpeners } from "../framework/common/network";
+import { findBestTarget } from "../framework/common/targeting";
 
 export interface DeployOptions {
   homeReservedRam?: number;

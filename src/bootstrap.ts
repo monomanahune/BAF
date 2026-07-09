@@ -7,8 +7,8 @@ import {
   isTargetPrepared,
   rootAll,
 } from "./lib/engine";
-import { findBestTarget } from "./lib/targeting";
-import { getRootedServers } from "./lib/network";
+import { findBestTarget } from "./framework/common/targeting";
+import { getRootedServers } from "./framework/common/network";
 import { getGameState } from "./lib/game-state";
 import { decideBootstrapState } from "./lib/bootstrap-state";
 

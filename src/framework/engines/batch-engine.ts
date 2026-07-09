@@ -1,8 +1,8 @@
 import type { NS } from "@ns";
 import type { ExecutionRequest } from "../core/execution-request";
 import { executeRequest } from "../core/execution-engine";
-import { createBatchPlan } from "../../lib/scheduler";
-import { calculateBatchThreads } from "../../lib/batching";
+import { createBatchPlan } from "../common/scheduler";
+import { calculateBatchThreads } from "../common/batching";
 
 export interface BatchEngineOptions {
   target: string;

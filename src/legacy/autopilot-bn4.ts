@@ -1,7 +1,7 @@
 // Legacy BN4-specific autopilot experiment. Current entry point: src/autopilot-v2.ts.
 import type { NS, FactionName, ProgramName, UniversityClassType, UniversityLocationName } from "@ns";
 import { rootAll } from "../lib/engine";
-import { findBestTarget } from "../lib/targeting";
+import { findBestTarget } from "../framework/common/targeting";
 
 const PROGRAMS : ProgramName[]  = [
   "BruteSSH.exe",

@@ -1,5 +1,5 @@
 import type { NS } from "@ns";
-import { calculateBatchThreads } from "../lib/batching";
+import { calculateBatchThreads } from "../framework/common/batching";
 
 export async function main(ns: NS): Promise<void> {
   const target = String(ns.args[0] ?? "n00dles");

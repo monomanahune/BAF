@@ -1,5 +1,5 @@
 import type { NS } from "@ns";
-import { createBatchPlan } from "../lib/scheduler";
+import { createBatchPlan } from "../framework/common/scheduler";
 
 export async function main(ns: NS): Promise<void> {
 
