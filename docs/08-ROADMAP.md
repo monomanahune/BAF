@@ -27,11 +27,12 @@
 
 ## In Progress
 
+- Strategic Objective Resolver v1
 - ETA-driven optimisation
 
 ## Planned
 
-1. Strategic objective selection
+1. BitNode Progression Objective Advisor
 2. Strategic execution approval boundary
 3. Infrastructure investment integration
 4. Portfolio Money Manager
@@ -40,7 +41,6 @@
 7. Bladeburner Manager
 8. Gang Manager
 9. Corporation Manager
-
 ## Future Improvements
 
 - ETA-based investment optimisation

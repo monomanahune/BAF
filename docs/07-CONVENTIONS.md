@@ -46,7 +46,11 @@ Strategy -> Engine
 Current advisory strategic path:
 
 ```text
-StrategicEvaluationContext
+StrategicGoal
+    -> StrategicObjectiveCandidateSource
+    -> StrategicObjectiveResolver
+    -> StrategicObjectiveResolution
+    -> StrategicEvaluationContext
     -> StrategicOpportunityEvaluator
     -> StrategicEvaluationResult
     -> StrategicDecisionEngine
@@ -64,6 +68,12 @@ StrategicComparisonPolicy -> Domain Planner
 StrategicComparisonPolicy -> Domain Executor
 StrategicComparisonPolicy -> Tactical Manager
 StrategicComparisonPolicy -> Engine
+StrategicObjectiveResolver -> Domain Planner
+StrategicObjectiveResolver -> Domain Executor
+StrategicObjectiveResolver -> StrategicOpportunityEvaluator
+StrategicObjectiveResolver -> Tactical Manager
+StrategicObjectiveResolver -> Engine
+StrategicComparisonPolicy -> StrategicObjectiveResolver
 
 
 ## Investment Planning
@@ -97,6 +107,32 @@ Infrastructure executors must:
 - tolerate partial execution and report it explicitly
 
 Executors must not optimise or alter the plan.
+
+## Strategic Objective Resolution
+
+Strategic objective resolvers must:
+
+- receive an explicit StrategicGoal;
+- operate on explicit objective candidates;
+- exclude blocked, completed and non-applicable candidates;
+- preserve excluded candidates for diagnostics;
+- apply resolution criteria in deterministic order;
+- use only declared prerequisite relationships;
+- use only declared run-state relevance;
+- preserve ambiguity when no unique objective can be justified;
+- never infer priority from objective identifiers or titles;
+- never depend on candidate registration order;
+- never use an opaque weighted score;
+- never evaluate strategic opportunities;
+- never execute actions;
+- never modify tactical policy.
+
+Objective candidate sources must:
+
+- remain domain-specific;
+- expose evidence and blocking reasons;
+- never select the final objective;
+- never execute actions.
 
 ## Strategic Opportunity Evaluators
 

@@ -445,3 +445,58 @@ The policy remains advisory and performs no execution.
   comparison was invoked.
 - The StrategicDecisionEngine stays independent from domain-specific logic.
 - A future subsystem will be required to select the active strategic objective.
+
+## Decision 0018
+
+Strategic goal selection, objective resolution and opportunity comparison are
+separate responsibilities.
+
+### Context
+
+The StrategicComparisonPolicy compares opportunities relative to an active
+strategic objective.
+
+The framework must therefore determine which objective currently guides
+strategic decisions.
+
+A long-term goal such as completing a BitNode may require several successive
+objectives.
+
+Combining goal selection, objective resolution and opportunity comparison in
+one component would mix three different responsibilities.
+
+### Decision
+
+The strategic system distinguishes:
+
+- StrategicGoal: the long-term desired outcome;
+- StrategicObjective: the current milestone;
+- StrategicOpportunity: an available action that may advance the objective.
+
+A StrategicObjectiveResolver selects one objective from explicit
+StrategicObjectiveCandidates.
+
+The first resolver:
+
+- receives an explicitly configured StrategicGoal;
+- excludes blocked, completed and non-applicable candidates;
+- prefers candidates by strategic necessity;
+- respects explicit prerequisite relationships;
+- may use declared run-state relevance;
+- returns an ambiguous result when no unique objective can be justified;
+- performs no opportunity evaluation or execution.
+
+The initial resolver is exposed only through tests and diagnostic tools.
+
+It is not called by the autopilot.
+
+### Consequences
+
+- Long-term intent becomes separate from immediate strategic milestones.
+- Opportunity comparison receives an explicit objective.
+- Goal progression can later be modelled as a sequence of milestones.
+- Domain-specific objective detection remains outside the generic resolver.
+- Ambiguous objective states remain observable.
+- A later objective advisor can derive candidates from actual BitNode
+  progression.
+- Runtime behaviour remains unchanged.

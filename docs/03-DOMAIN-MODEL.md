@@ -84,27 +84,138 @@ completed without the opportunity.
 Strategic class is categorical and must not be converted into an arbitrary
 numeric expected value.
 
+## StrategicGoal
+
+Represents the long-term outcome currently pursued by the framework.
+
+Examples include:
+
+- completing the current BitNode;
+- reaching WorldDaemon;
+- acquiring a target augmentation set;
+- increasing execution capacity.
+
+A StrategicGoal is longer-lived than a StrategicObjective.
+
+The first implementation receives the goal explicitly. It does not select
+goals automatically.
+
 ## StrategicObjective
 
-Represents the long-term objective currently guiding strategic comparison.
+Represents the current strategic milestone that guides opportunity evaluation
+and comparison.
+
+An objective must be associated with one StrategicGoal.
 
 Examples include:
 
 - increasing hacking level;
+- acquiring a faction invitation;
 - increasing faction reputation;
 - acquiring augmentations;
 - preparing an augmentation reset;
 - reaching WorldDaemon;
-- completing the current BitNode;
+- destroying WorldDaemon;
 - increasing compute capacity;
 - increasing money income.
+
+The objective describes what should currently be advanced.
+
+It does not describe the action used to advance it.
 
 The StrategicComparisonPolicy consumes the active objective but does not select
 or modify it.
 
-The first implementation may receive the objective explicitly through a manual
-diagnostic context.
+## StrategicObjectiveCandidate
 
+Represents one possible current objective.
+
+Typical fields include:
+
+- objective;
+- linked strategic goal;
+- candidate status;
+- strategic necessity;
+- prerequisites;
+- relevant run states;
+- blocking conditions;
+- source;
+- evidence;
+- explanation.
+
+Possible candidate statuses include:
+
+- `eligible`
+- `blocked`
+- `completed`
+- `not-applicable`
+
+## StrategicObjectiveNecessity
+
+Describes how strongly an objective contributes to the active strategic goal.
+
+Supported values are:
+
+- `mandatory`
+- `progression`
+- `supporting`
+- `optional`
+
+The preference order is:
+
+```text
+mandatory
+> progression
+> supporting
+> optional
+```
+
+Necessity is categorical and must not be converted into an arbitrary weighted
+score.
+
+## StrategicObjectiveResolution
+
+Represents the result of resolving an active objective.
+
+Typical fields include:
+
+- strategic goal;
+- resolution status;
+- all candidate objectives;
+- eligible candidates;
+- excluded candidates and reasons;
+- selected objective, when one was selected;
+- applied criteria;
+- ambiguity reason;
+- diagnostic explanation.
+
+Possible statuses include:
+
+- `selected`
+- `no-objective`
+- `ambiguous`
+- `goal-completed`
+- `resolution-failed`
+
+The result is advisory and produces no side effects.
+
+## StrategicObjectiveResolver
+
+Represents the component responsible for selecting the current objective from
+explicit objective candidates.
+
+The resolver:
+
+- receives one StrategicGoal;
+- receives objective candidates;
+- removes completed, blocked and non-applicable candidates;
+- applies deterministic resolution criteria;
+- returns a StrategicObjectiveResolution;
+- may abstain when no unique objective can be justified;
+- performs no opportunity evaluation;
+- performs no execution.
+
+The first resolver uses lexicographic resolution rather than a weighted score.
 ## StrategicEtaImpact
 
 Represents an estimated reduction of the time required to reach one specific
@@ -261,6 +372,15 @@ Typical information includes:
 - relevant ETA estimates
 
 The context is immutable for one strategic evaluation cycle.
+
+A StrategicEvaluationContext may contain:
+
+- the active StrategicGoal;
+- the resolved StrategicObjective.
+
+Objective resolution creates a new immutable evaluation context.
+
+It must not mutate the context used to collect objective candidates.
 
 The available investment budget must be interpreted as follows:
 

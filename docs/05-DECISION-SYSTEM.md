@@ -56,6 +56,81 @@ The engine is not called by the autopilot.
 
 It is initially exposed only through isolated tests and diagnostic tools.
 
+## Strategic goals and objectives
+
+Strategic evaluation distinguishes a long-term goal from the current
+objective.
+
+```text
+StrategicGoal
+    = the long-term result BAF wants to achieve
+
+StrategicObjective
+    = the current milestone that should be advanced
+```
+
+Example:
+
+```text
+Goal:
+Complete the current BitNode
+
+Objective:
+Acquire the augmentations required for Daedalus progression
+```
+
+The StrategicObjectiveResolver selects an objective before opportunity
+comparison begins.
+
+## Objective resolution cycle
+
+```text
+StrategicGoal
+        ↓
+Collect StrategicObjectiveCandidates
+        ↓
+Exclude blocked, completed and non-applicable candidates
+        ↓
+Prefer highest strategic necessity
+        ↓
+Apply explicit prerequisite relationships
+        ↓
+Apply declared run-state relevance
+        ↓
+Unique candidate ─────────────→ selected
+No candidate ─────────────────→ no-objective
+Several equivalent candidates → ambiguous
+```
+
+Ambiguity is valid.
+
+The resolver must not fabricate an objective using candidate order or hidden
+domain priorities.
+
+## Objective and opportunity boundaries
+
+Objective resolution answers:
+
+```text
+What milestone should currently be pursued?
+```
+
+Opportunity comparison answers:
+
+```text
+Which available action best advances that milestone?
+```
+
+The StrategicObjectiveResolver must not:
+
+- evaluate infrastructure investments;
+- select purchased server plans;
+- compare ROI metrics;
+- invoke opportunity evaluators;
+- execute actions.
+
+The StrategicComparisonPolicy must not replace or select the active objective.
+
 ## Strategic opportunity evaluation
 
 Each strategic domain may expose one or more opportunity evaluators.
@@ -114,7 +189,11 @@ Ambiguity remains preferable to an unsupported selection.
 One strategic decision cycle follows this pipeline:
 
 ```text
-StrategicEvaluationContext
+StrategicGoal
+        ↓
+StrategicObjectiveResolver
+        ↓
+Resolved StrategicEvaluationContext
         ↓
 Evaluate each registered strategic domain
         ↓

@@ -24,12 +24,21 @@ export type StrategicClass =
   | "optimization"
   | "optional";
 
+export type StrategicGoal =
+  | "complete-bitnode"
+  | "reach-world-daemon"
+  | "maximize-augmentations"
+  | "build-compute-capacity"
+  | (string & {});
+
 export type StrategicObjective =
   | "increase-hacking-level"
+  | "acquire-faction-invitation"
   | "increase-faction-reputation"
   | "acquire-augmentations"
   | "prepare-augmentation-reset"
   | "reach-world-daemon"
+  | "destroy-world-daemon"
   | "complete-bitnode"
   | "increase-compute-capacity"
   | "increase-money-income"
@@ -76,11 +85,12 @@ export interface StrategicImpact {
 }
 
 export interface StrategicEvaluationContext {
-  availableMoney: number;
-  financialReserve: number;
-  horizonSeconds: number;
-  tacticalPhase?: string;
-  activeObjective?: StrategicObjective;
+  readonly availableMoney: number;
+  readonly financialReserve: number;
+  readonly horizonSeconds: number;
+  readonly tacticalPhase?: string;
+  readonly strategicGoal?: StrategicGoal;
+  readonly activeObjective?: StrategicObjective;
 }
 
 export interface StrategicOpportunity {

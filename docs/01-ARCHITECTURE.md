@@ -152,6 +152,40 @@ The engine does not execute strategic actions.
 It is exposed only through isolated tools and tests in its first version.
 The autopilot does not call the strategic layer.
 
+### Strategic Objective Resolver
+
+The Strategic Objective Resolver determines the current milestone that should
+guide strategic evaluation.
+
+It distinguishes:
+
+- the long-term StrategicGoal;
+- the current StrategicObjective.
+
+Typical flow:
+
+```text
+StrategicGoal
+        ↓
+StrategicObjectiveCandidates
+        ↓
+StrategicObjectiveResolver
+        ↓
+StrategicObjectiveResolution
+        ↓
+Active StrategicObjective
+```
+
+The resolver operates before strategic opportunity comparison.
+
+It does not produce investment opportunities and does not compare domain
+plans.
+
+The first version is advisory and exposed only through isolated tests and
+diagnostic tools.
+
+It is not called by the autopilot.
+
 ### Strategic Decision Engine
 
 The Strategic Decision Engine transforms domain opportunities into an advisory
@@ -160,6 +194,10 @@ strategic decision.
 Typical flow:
 
 ```text
+StrategicGoal
+        ↓
+StrategicObjectiveResolver
+        ↓
 StrategicEvaluationContext
         ↓
 Registered StrategicOpportunityEvaluators
@@ -167,6 +205,8 @@ Registered StrategicOpportunityEvaluators
 StrategicEvaluationResults
         ↓
 StrategicDecisionEngine
+        ↓
+StrategicComparisonPolicy
         ↓
 StrategicDecisionCycleResult
 ```

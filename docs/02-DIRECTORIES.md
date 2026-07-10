@@ -49,6 +49,21 @@ Suggested internal responsibilities include:
 - generic comparison policies;
 - strategic comparison diagnostics.
 
+The strategy package also contains generic objective-resolution contracts.
+
+Objective resolution remains separate from opportunity evaluation and
+comparison.
+
+Suggested responsibilities include:
+
+- strategic goal models;
+- strategic objective candidate models;
+- strategic objective resolution;
+- generic objective-resolution policies;
+- objective-resolution diagnostics.
+
+Domain-specific objective advisors remain inside their domain packages.
+
 Current implementation:
 
 - `strategic-decision.ts` defines shared strategic models.
@@ -56,6 +71,9 @@ Current implementation:
 - `strategic-decision-engine.ts` coordinates advisory strategic cycles.
 - `strategic-comparison.ts` defines comparison contracts and the
   lexicographic abstaining policy.
+- `strategic-objective.ts` defines strategic goal, objective and resolution
+  contracts.
+- `strategic-objective-resolver.ts` implements advisory objective resolution.
 
 ### managers
 Orchestrate engines. Never execute scripts directly.
