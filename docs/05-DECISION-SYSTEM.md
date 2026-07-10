@@ -82,10 +82,66 @@ Acquire the augmentations required for Daedalus progression
 The StrategicObjectiveResolver selects an objective before opportunity
 comparison begins.
 
+## BitNode progression candidate production
+
+The BitNodeProgressionObjectiveAdvisor is the first real source of strategic
+objective candidates.
+
+It observes one immutable BitNodeProgressionSnapshot and produces candidates
+for an explicit StrategicGoal.
+
+```text
+BitNodeProgressionSnapshot
+        ↓
+BitNodeProgressionObjectiveAdvisor
+        ↓
+StrategicObjectiveCandidates
+        ↓
+StrategicObjectiveResolver
+```
+
+The advisor reports facts and candidate relationships.
+
+It may determine that an objective is:
+
+- eligible;
+- blocked;
+- completed;
+- not applicable.
+
+It may also declare that one objective is a prerequisite of another.
+
+The advisor does not decide which objective becomes active.
+
+The StrategicObjectiveResolver remains the only component responsible for
+resolving the candidate set.
+
+The first advisor version should remain intentionally conservative.
+
+It should not create candidates for progression states it cannot observe
+reliably, and it should represent unavailable information explicitly rather
+than guessing.
+
+Current v1 behavior:
+
+- default milestones cover the generic WorldDaemon path;
+- the WorldDaemon hacking threshold is read from the progression snapshot;
+- faction, reputation, augmentation and reset milestones require explicit
+  milestone configuration;
+- missing required observations produce blocked candidates with readable
+  blockers;
+- completed and blocked candidates remain visible for diagnostics;
+- candidate order follows the declared milestone order and is never a
+  selection rule.
+
 ## Objective resolution cycle
 
 ```text
 StrategicGoal
+        ↓
+Observe BitNodeProgressionSnapshot
+        ↓
+BitNodeProgressionObjectiveAdvisor
         ↓
 Collect StrategicObjectiveCandidates
         ↓
@@ -130,6 +186,17 @@ The StrategicObjectiveResolver must not:
 - execute actions.
 
 The StrategicComparisonPolicy must not replace or select the active objective.
+
+The BitNodeProgressionObjectiveAdvisor must not:
+
+- resolve the active objective;
+- compare StrategicOpportunities;
+- select infrastructure plans;
+- invoke executors, managers or engines;
+- start faction work;
+- purchase or install augmentations;
+- connect to WorldDaemon;
+- destroy the current BitNode.
 
 ## Strategic opportunity evaluation
 

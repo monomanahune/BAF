@@ -47,6 +47,7 @@ Current advisory strategic path:
 
 ```text
 StrategicGoal
+    -> BitNodeProgressionSnapshot
     -> StrategicObjectiveCandidateSource
     -> StrategicObjectiveResolver
     -> StrategicObjectiveResolution
@@ -74,6 +75,12 @@ StrategicObjectiveResolver -> StrategicOpportunityEvaluator
 StrategicObjectiveResolver -> Tactical Manager
 StrategicObjectiveResolver -> Engine
 StrategicComparisonPolicy -> StrategicObjectiveResolver
+BitNodeProgressionObjectiveAdvisor -> StrategicObjectiveResolver selection
+BitNodeProgressionObjectiveAdvisor -> StrategicOpportunityEvaluator
+BitNodeProgressionObjectiveAdvisor -> Domain Planner
+BitNodeProgressionObjectiveAdvisor -> Domain Executor
+BitNodeProgressionObjectiveAdvisor -> Tactical Manager
+BitNodeProgressionObjectiveAdvisor -> Engine
 
 
 ## Investment Planning
@@ -107,6 +114,34 @@ Infrastructure executors must:
 - tolerate partial execution and report it explicitly
 
 Executors must not optimise or alter the plan.
+
+## Strategic Objective Candidate Sources
+
+Strategic objective candidate sources must:
+
+- remain domain-specific;
+- consume immutable observations;
+- produce candidates only for explicitly supported StrategicGoals;
+- return deterministic results for identical inputs;
+- attach factual evidence to every candidate;
+- expose explicit blocking and completion reasons;
+- declare prerequisite relationships explicitly;
+- represent inaccessible information as unknown;
+- avoid candidates based on unsupported assumptions;
+- never resolve the final objective;
+- never compare StrategicOpportunities;
+- never execute actions;
+- never mutate repositories or snapshots.
+
+The BitNodeProgressionObjectiveAdvisor must:
+
+- use a BitNodeProgressionSnapshot as its input;
+- begin with a deliberately limited set of reliable milestones;
+- keep milestone definitions explicit and testable;
+- avoid encoding a complete BitNode-specific strategy;
+- preserve declared milestone order for diagnostics;
+- preserve completed and blocked candidates for diagnostics;
+- remain isolated from the autopilot in its first version.
 
 ## Strategic Objective Resolution
 

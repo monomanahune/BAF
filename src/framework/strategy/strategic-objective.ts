@@ -82,6 +82,13 @@ export interface StrategicObjectiveResolver<
   ) => StrategicObjectiveResolution;
 }
 
+export interface StrategicObjectiveCandidateSource<TSnapshot> {
+  getCandidates: (
+    goal: StrategicGoal,
+    snapshot: Readonly<TSnapshot>
+  ) => readonly StrategicObjectiveCandidate[];
+}
+
 export type ResolvedStrategicEvaluationContext<
   TContext extends StrategicEvaluationContext = StrategicEvaluationContext
 > = Readonly<TContext & {

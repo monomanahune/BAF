@@ -500,3 +500,89 @@ It is not called by the autopilot.
 - A later objective advisor can derive candidates from actual BitNode
   progression.
 - Runtime behaviour remains unchanged.
+
+## Decision 0019
+
+BitNode progression objectives are proposed by a domain-specific advisor from
+an immutable progression snapshot.
+
+### Context
+
+The StrategicObjectiveResolver can select an active objective from explicit
+candidates.
+
+Until now, those candidates are supplied manually by tests or diagnostic
+tools.
+
+The framework needs a first real source of candidates based on current game
+progression.
+
+Placing BitNode progression detection inside the generic resolver would couple
+shared strategy logic to Bitburner-specific rules.
+
+Letting the advisor select the final objective would duplicate the resolver's
+responsibility.
+
+### Decision
+
+A BitNodeProgressionObjectiveAdvisor is introduced as the first concrete
+StrategicObjectiveCandidateSource.
+
+It receives:
+
+- an explicit StrategicGoal;
+- an immutable BitNodeProgressionSnapshot.
+
+It produces StrategicObjectiveCandidates representing observable progression
+milestones.
+
+The initial advisor may produce candidates for:
+
+- increasing hacking level;
+- acquiring a required faction invitation;
+- increasing faction reputation;
+- acquiring progression augmentations;
+- preparing an augmentation reset;
+- reaching WorldDaemon;
+- destroying WorldDaemon.
+
+The advisor:
+
+- reports candidate status, necessity, prerequisites and relevant RunStates;
+- attaches factual evidence and explanations;
+- preserves blocked and completed candidates for diagnostics;
+- represents inaccessible information as unknown;
+- produces deterministic results for identical snapshots;
+- does not resolve the active objective;
+- does not produce StrategicOpportunities;
+- performs no execution.
+
+The first version supports only milestones that can be evaluated reliably from
+the available snapshot.
+
+In v1, the default milestone set covers the generic WorldDaemon path.
+Additional faction, reputation, augmentation and reset milestones are
+available only when explicit milestone definitions provide the required target
+facts.
+
+The WorldDaemon hacking threshold is treated as an observed snapshot fact,
+because BitNode multipliers can change it.
+
+Unknown required observations are reported as blocked candidates with evidence.
+Candidate order follows declared milestone order and is diagnostic only.
+
+It is exposed only through tests and diagnostic tools.
+
+It is not called by the autopilot.
+
+### Consequences
+
+- Strategic objective candidates can be derived from real game progression.
+- Bitburner-specific milestone knowledge remains outside the generic resolver.
+- The resolver can be tested with both synthetic and real candidate sets.
+- Progression observations become explicit and reusable.
+- Unsupported progression states remain visible rather than guessed.
+- The first end-to-end advisory objective flow becomes possible.
+- Additional candidate advisors may later be introduced without changing the
+  resolver.
+- Runtime behaviour remains unchanged.

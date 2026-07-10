@@ -64,6 +64,12 @@ Suggested responsibilities include:
 
 Domain-specific objective advisors remain inside their domain packages.
 
+Objective candidate source contracts remain generic, but concrete advisors
+remain domain-specific.
+
+The first concrete advisor targets BitNode progression and should live in a
+progression-oriented domain package rather than in `framework/strategy`.
+
 Current implementation:
 
 - `strategic-decision.ts` defines shared strategic models.
@@ -74,6 +80,8 @@ Current implementation:
 - `strategic-objective.ts` defines strategic goal, objective and resolution
   contracts.
 - `strategic-objective-resolver.ts` implements advisory objective resolution.
+- a progression-domain advisor produces BitNode progression objective
+  candidates from an explicit progression snapshot.
 
 ### managers
 Orchestrate engines. Never execute scripts directly.
@@ -100,6 +108,36 @@ Augmentation models, planners, analyzers and repositories.
 
 ### progress
 Snapshots, metrics, ETA prediction.
+
+### progression
+
+Responsible for observing and interpreting long-term BitNode progression.
+
+The package may contain:
+
+- BitNode progression snapshots;
+- progression repositories or context adapters;
+- progression milestone definitions;
+- objective candidate advisors;
+- progression diagnostics.
+
+The first concrete component is the
+`BitNodeProgressionObjectiveAdvisor`.
+
+It produces StrategicObjectiveCandidates but does not resolve the active
+objective and does not execute progression actions.
+
+Current implementation:
+
+- `bitnode-progression-snapshot.ts` defines immutable progression facts.
+- `progression-milestone.ts` defines declarative milestone helpers.
+- `bitnode-progression-objective-advisor.ts` produces candidates from a
+  snapshot and explicit milestones.
+- `framework/tools/bitnode-progression-objectives.ts` prints the advisory
+  candidates and resolver output for manual inspection.
+- `framework/tests/test-bitnode-progression-objective-advisor.ts` covers the
+  advisor and advisor-to-resolver flow.
+
 
 ### state
 Run lifecycle state and state machine.

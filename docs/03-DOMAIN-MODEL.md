@@ -216,6 +216,123 @@ The resolver:
 - performs no execution.
 
 The first resolver uses lexicographic resolution rather than a weighted score.
+## BitNodeProgressionSnapshot
+
+Represents the immutable factual state used to evaluate progression objectives
+for the current BitNode.
+
+Typical information may include:
+
+- current BitNode identifier;
+- current RunState;
+- current hacking level;
+- known progression thresholds;
+- joined and invited factions;
+- faction reputation;
+- owned and purchased augmentations;
+- augmentation installation readiness;
+- WorldDaemon reachability;
+- WorldDaemon root and backdoor state;
+- current progression blockers;
+- observation timestamp.
+
+The snapshot contains observations only.
+
+It must not select objectives or prescribe actions.
+
+The first version may expose only the information required by supported
+milestones.
+
+Missing or inaccessible information must remain explicitly unknown.
+
+## StrategicObjectiveCandidateSource
+
+Represents a domain-specific component that produces
+StrategicObjectiveCandidates.
+
+A candidate source:
+
+- receives an immutable domain snapshot and StrategicGoal;
+- reports candidates supported by observable evidence;
+- declares status, necessity, prerequisites and blocking conditions;
+- returns deterministic results for identical inputs;
+- does not resolve the final objective;
+- does not produce StrategicOpportunities;
+- performs no execution.
+
+## BitNodeProgressionObjectiveAdvisor
+
+Represents the first concrete StrategicObjectiveCandidateSource.
+
+It translates a BitNodeProgressionSnapshot into candidates for the
+`complete-bitnode` or `reach-world-daemon` strategic goals.
+
+Supported initial objective families may include:
+
+- `increase-hacking-level`;
+- `acquire-faction-invitation`;
+- `increase-faction-reputation`;
+- `acquire-augmentations`;
+- `prepare-augmentation-reset`;
+- `reach-world-daemon`;
+- `destroy-world-daemon`.
+
+The advisor must distinguish:
+
+- a candidate that is currently eligible;
+- a candidate that is blocked by an unmet prerequisite;
+- a candidate that is already completed;
+- a candidate that is not applicable to the current snapshot or goal.
+
+The advisor must attach factual evidence and a human-readable explanation to
+every candidate.
+
+It may declare explicit prerequisite relationships between candidates.
+
+It must not choose which candidate wins.
+
+The first implementation supports these milestone families when their required
+facts are present:
+
+- hacking level threshold;
+- explicit faction invitation target;
+- explicit faction reputation target;
+- explicit target augmentation set;
+- explicit augmentation reset readiness;
+- WorldDaemon reachability;
+- WorldDaemon destruction readiness.
+
+Unknown required facts produce blocked candidates with evidence rather than
+synthetic values.
+
+The default WorldDaemon hacking milestone uses the observed
+`worldDaemonRequiredHackingLevel` from the snapshot.
+It must not rely on a fixed generic threshold.
+
+## ProgressionMilestone
+
+Represents one declarative milestone known by the progression advisor.
+
+Typical fields include:
+
+- milestone identifier;
+- resulting StrategicObjective;
+- supported StrategicGoals;
+- completion predicate;
+- eligibility predicate;
+- blocking predicate;
+- prerequisite milestone identifiers;
+- default StrategicObjectiveNecessity;
+- relevant RunStates;
+- explanation template.
+
+Milestones should be declarative where practical.
+
+They must not contain execution commands.
+
+The first implementation should define only milestones that can be evaluated
+reliably from the available snapshot.
+
 ## StrategicEtaImpact
 
 Represents an estimated reduction of the time required to reach one specific

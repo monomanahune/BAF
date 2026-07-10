@@ -152,6 +152,60 @@ The engine does not execute strategic actions.
 It is exposed only through isolated tools and tests in its first version.
 The autopilot does not call the strategic layer.
 
+### BitNode Progression Objective Advisor
+
+The BitNode Progression Objective Advisor is the first domain-specific source
+of StrategicObjectiveCandidates.
+
+It observes factual progression state for the current BitNode and translates
+that state into explicit objective candidates.
+
+Typical flow:
+
+```text
+BitNodeProgressionSnapshot
+        ↓
+BitNodeProgressionObjectiveAdvisor
+        ↓
+StrategicObjectiveCandidates
+        ↓
+StrategicObjectiveResolver
+```
+
+The advisor may produce candidates such as:
+
+- increase hacking level;
+- obtain a required faction invitation;
+- increase faction reputation;
+- acquire progression augmentations;
+- prepare an augmentation reset;
+- reach WorldDaemon;
+- destroy WorldDaemon.
+
+The advisor does not select the active objective.
+
+It reports candidate status, necessity, prerequisites, blocking conditions,
+evidence and explanations.
+
+The first version is deliberately limited to generic progression milestones
+that can be observed reliably.
+
+It does not attempt to encode a complete strategy for every BitNode.
+
+Current implementation:
+
+- `BitNodeProgressionSnapshot` stores immutable observations only.
+- `ProgressionMilestone` definitions declare supported goals,
+  prerequisites, necessity and evaluation rules.
+- `BitNodeProgressionObjectiveAdvisor` turns those milestones into
+  StrategicObjectiveCandidates.
+- The default milestone set covers the generic WorldDaemon path.
+- Faction, reputation, augmentation and reset milestones are supported when
+  explicit milestone configuration provides the target facts.
+
+It is exposed only through isolated tests and diagnostic tools and is not
+called by the autopilot.
+
 ### Strategic Objective Resolver
 
 The Strategic Objective Resolver determines the current milestone that should
@@ -195,6 +249,10 @@ Typical flow:
 
 ```text
 StrategicGoal
+        ↓
+BitNodeProgressionObjectiveAdvisor
+        ↓
+StrategicObjectiveCandidates
         ↓
 StrategicObjectiveResolver
         ↓
