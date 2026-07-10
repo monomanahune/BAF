@@ -1,4 +1,8 @@
 import type { NS, FactionName } from "@ns";
+import {
+  joinFactionInvitations,
+  workForHackingFaction,
+} from "../engines/faction-engine";
 
 const FACTION_PRIORITY: FactionName[] = [
   "Daedalus",
@@ -16,14 +20,14 @@ export async function manageFaction(
   ns: NS,
   options: FactionManagerOptions = {}
 ): Promise<void> {
-  joinInvitations(ns);
+  joinFactionInvitations(ns);
 
   const faction =
     normalizeFaction(ns, options.preferredFaction) ?? chooseFaction(ns);
 
   if (!faction) return;
 
-  const ok = ns.singularity.workForFaction(faction, "hacking", false);
+  const ok = workForHackingFaction(ns, faction);
 
   if (ok) {
     ns.print(`[FACTION] Working for ${faction}`);
@@ -40,13 +44,6 @@ function normalizeFaction(ns: NS, faction?: string): FactionName | null {
   }
 
   return faction as FactionName;
-}
-
-function joinInvitations(ns: NS): void {
-  for (const faction of ns.singularity.checkFactionInvitations() as FactionName[]) {
-    ns.singularity.joinFaction(faction);
-    ns.print(`[FACTION] Joined ${faction}`);
-  }
 }
 
 function chooseFaction(ns: NS): FactionName | null {
