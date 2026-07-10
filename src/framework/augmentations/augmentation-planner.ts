@@ -2,6 +2,7 @@ import type { NS } from "@ns";
 import type { FactionName, AugmentationName } from "../types/game-types";
 import type { Augmentation } from "./augmentation";
 import type { AugmentationPlan, PlannedAugmentation } from "./augmentation-plan";
+import { hasSingularityAccess } from "../common/singularity";
 
 const PRICE_MULTIPLIER = 1.9;
 
@@ -58,6 +59,8 @@ export function buildAugmentationPlan(
 }
 
 function chooseBestFaction(ns: NS, aug: Augmentation): FactionName {
+  if (!hasSingularityAccess(ns)) return aug.factions[0];
+
   return [...aug.factions].sort(
     (a, b) => ns.singularity.getFactionRep(b) - ns.singularity.getFactionRep(a)
   )[0];

@@ -1,4 +1,5 @@
 import type { FactionName, NS } from "@ns";
+import { hasSingularityAccess } from "../common/singularity";
 
 export interface ProgressSnapshot {
   timestamp: number;
@@ -20,6 +21,7 @@ export function createProgressSnapshot(ns: NS): ProgressSnapshot {
 
 function getFactionRepSafe(ns: NS, faction: FactionName): number {
   try {
+    if (!hasSingularityAccess(ns)) return 0;
     if (!ns.getPlayer().factions.includes(faction)) return 0;
     return ns.singularity.getFactionRep(faction as any);
   } catch {

@@ -3,6 +3,7 @@ import { GameContext } from "../context/game-context";
 import { buildAugmentationPlan } from "../augmentations/augmentation-planner";
 import { analyzeAugmentationPlan } from "../augmentations/augmentation-analyzer";
 import { Bottleneck, BottleneckAnalysis } from "./bottleneck";
+import { hasSingularityAccess } from "../common/singularity";
 
 const PROGRAMS = [
   "BruteSSH.exe",
@@ -64,6 +65,18 @@ export function analyzeBottleneck(ns: NS, ctx: GameContext): BottleneckAnalysis 
         xpRatio: 0.80,
         shareRatio: 0.10
       }
+    };
+  }
+
+  if (!hasSingularityAccess(ns)) {
+    return {
+      bottleneck: Bottleneck.None,
+      reason: "Singularity unavailable; use balanced progression.",
+      policy: {
+        moneyRatio: 0.55,
+        xpRatio: 0.35,
+        shareRatio: 0.10,
+      },
     };
   }
 

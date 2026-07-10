@@ -1,6 +1,7 @@
 import type { NS } from "@ns";
 import type { FactionName } from "../types/game-types";
 import type { AugmentationPlan, PlannedAugmentation } from "./augmentation-plan";
+import { hasSingularityAccess } from "../common/singularity";
 
 export interface FactionReputationGap {
   faction: FactionName;
@@ -39,7 +40,7 @@ export function analyzeAugmentationPlan(
   let runningCost = 0;
 
   for (const item of plan.items) {
-    const factionRep = ns.singularity.getFactionRep(item.faction);
+    const factionRep = getFactionRep(ns, item.faction);
     const hasRep = factionRep >= item.augmentation.reputation;
 
     runningCost += item.effectivePrice;
@@ -87,7 +88,7 @@ function buildReputationGaps(
 
   for (const item of blocked) {
     const faction = item.faction;
-    const currentRep = ns.singularity.getFactionRep(faction);
+    const currentRep = getFactionRep(ns, faction);
     const requiredRep = item.augmentation.reputation;
     const missingRep = Math.max(0, requiredRep - currentRep);
 
@@ -110,6 +111,11 @@ function buildReputationGaps(
   }
 
   return [...map.values()].sort((a, b) => a.missingRep - b.missingRep);
+}
+
+function getFactionRep(ns: NS, faction: FactionName): number {
+  if (!hasSingularityAccess(ns)) return 0;
+  return ns.singularity.getFactionRep(faction);
 }
 
 function chooseRecommendedFaction(

@@ -3,6 +3,7 @@ import { RunPhase, RunState } from "./run-state";
 import { GameContext } from "../context/game-context";
 import { buildAugmentationPlan } from "../augmentations/augmentation-planner";
 import { analyzeAugmentationPlan } from "../augmentations/augmentation-analyzer";
+import { hasSingularityAccess } from "../common/singularity";
 
 const PROGRAMS = [
   "BruteSSH.exe",
@@ -54,6 +55,13 @@ export function determineRunState(ns: NS, ctx: GameContext): RunState {
     return {
       phase: RunPhase.BitNodeRush,
       reason: "Daedalus is available and hacking is high; push toward BitNode completion.",
+    };
+  }
+
+  if (!hasSingularityAccess(ns)) {
+    return {
+      phase: RunPhase.FactionProgression,
+      reason: "Singularity unavailable; continue balanced progression.",
     };
   }
 

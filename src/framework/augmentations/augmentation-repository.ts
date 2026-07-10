@@ -1,6 +1,7 @@
 import type { NS } from "@ns";
 import { Repository } from "../core/repository";
 import { Augmentation } from "../augmentations/augmentation";
+import { hasSingularityAccess } from "../common/singularity";
 import type {
   AugmentationName,
   FactionName,
@@ -45,6 +46,12 @@ export class AugmentationRepository extends Repository {
 
   protected refresh(): void {
     this.augmentations.clear();
+
+    if (!hasSingularityAccess(this.ns)) {
+      this.owned.clear();
+      this.installed.clear();
+      return;
+    }
 
     this.owned = new Set(
       this.ns.singularity.getOwnedAugmentations(true)

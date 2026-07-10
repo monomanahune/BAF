@@ -3,6 +3,7 @@ import {
   joinFactionInvitations,
   workForHackingFaction,
 } from "../engines/faction-engine";
+import { hasSingularityAccess } from "../common/singularity";
 
 const FACTION_PRIORITY: FactionName[] = [
   "Daedalus",
@@ -20,6 +21,8 @@ export async function manageFaction(
   ns: NS,
   options: FactionManagerOptions = {}
 ): Promise<void> {
+  if (!hasSingularityAccess(ns)) return;
+
   joinFactionInvitations(ns);
 
   const faction =
