@@ -53,3 +53,30 @@ Batch execution is planned atomically.
 Reason:
 A batch should only launch if the full hack/weaken/grow/weaken group can be
 allocated before execution begins.
+
+
+## Decision 0008
+
+Infrastructure management is divided into analysis and execution.
+
+### Context
+
+Infrastructure upgrades involve long-term investment decisions.
+
+Those decisions should be observable, explainable and testable.
+
+### Decision
+
+Infrastructure analysis and infrastructure execution are implemented as separate responsibilities.
+
+The Infrastructure Manager orchestrates the process.
+
+Specialised analyzers evaluate available upgrade options.
+
+Dedicated executors perform infrastructure modifications.
+
+### Consequences
+
+- Infrastructure decisions become testable.
+- Future upgrade strategies can be added without modifying execution code.
+- Automatic purchasing can be introduced later without redesigning the architecture.

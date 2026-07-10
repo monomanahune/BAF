@@ -38,8 +38,33 @@ Coordinates one control loop.
 It delegates infrastructure, target selection, RAM allocation, script cleanup
 and execution to managers.
 
-### Infrastructure Manager
-Roots available servers through the root engine.
+## Infrastructure Manager
+
+The Infrastructure Manager is responsible for maintaining and expanding the framework's execution capacity.
+
+Its responsibilities are divided into two independent concerns:
+
+- **Connectivity**
+  - Discover new servers.
+  - Obtain root access whenever possible.
+  - Keep the available network up to date.
+
+- **Compute Capacity**
+  - Analyse the current infrastructure.
+  - Evaluate possible infrastructure upgrades.
+  - Recommend the most efficient investment.
+  - Report infrastructure metrics to the decision layer.
+
+The Infrastructure Manager orchestrates specialised components and does not perform purchases directly.
+
+Typical architecture:
+```
+InfrastructureManager
+├── RootEngine
+├── InfrastructureUpgradeAnalyzer
+├── PurchasedServerPlanner
+└── PurchasedServerExecutor (future)
+````
 
 ### Runtime Manager
 Builds role-specific RAM budgets and stops managed runtime scripts.

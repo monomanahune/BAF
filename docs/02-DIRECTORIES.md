@@ -47,6 +47,20 @@ Snapshots, metrics, ETA prediction.
 ### state
 Run lifecycle state and state machine.
 
+### infrastructure/
+
+Responsible for infrastructure management.
+
+This package contains components related to:
+
+- infrastructure analysis
+- home upgrades
+- purchased servers
+- infrastructure planning
+
+The infrastructure package does not execute purchases directly.
+Its responsibility is to analyse, recommend and prepare execution plans.
+
 ### types
 Shared framework type aliases for game concepts.
 

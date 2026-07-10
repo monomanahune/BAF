@@ -18,3 +18,35 @@ Observed metrics at a given instant.
 
 ## Decision (future)
 Abstract executable action.
+
+## InfrastructureReport
+
+Represents the current execution infrastructure.
+
+Typical information includes:
+
+- rooted server count
+- purchased server count
+- home RAM
+- purchased server RAM
+- total available RAM
+- infrastructure recommendation
+
+The report is produced by the Infrastructure Manager and consumed by the decision layer.
+
+
+## InfrastructureRecommendation
+
+Represents the best currently available infrastructure investment.
+
+Fields typically include:
+
+- recommendation type
+- estimated cost
+- expected RAM gain
+- efficiency (RAM gained per monetary unit)
+- human-readable explanation
+
+The recommendation is advisory only.
+
+Execution is performed by dedicated managers or future automation.
