@@ -24,20 +24,24 @@ function runRamAllocatorRegressionTest(): void {
   const xpTotal = getRamBudgetTotal(createRamBudget(allocation.xp));
   const shareTotal = getRamBudgetTotal(createRamBudget(allocation.share));
 
-  if (moneyTotal !== 97) {
-    throw new Error(`Expected 97GB money allocation, got ${moneyTotal}.`);
+  if (moneyTotal !== 94) {
+    throw new Error(`Expected 94GB money allocation, got ${moneyTotal}.`);
   }
 
-  if (xpTotal !== 48.5) {
-    throw new Error(`Expected 48.5GB XP allocation, got ${xpTotal}.`);
+  if (xpTotal !== 47) {
+    throw new Error(`Expected 47GB XP allocation, got ${xpTotal}.`);
   }
 
-  if (shareTotal !== 48.5) {
-    throw new Error(`Expected 48.5GB share allocation, got ${shareTotal}.`);
+  if (shareTotal !== 47) {
+    throw new Error(`Expected 47GB share allocation, got ${shareTotal}.`);
   }
 
   if (allocation.money[0]?.host !== "alpha") {
     throw new Error("Expected largest non-home slice to be allocated first.");
+  }
+
+  if (allocation.xp.length !== 3 || allocation.share.length !== 3) {
+    throw new Error("Expected XP and Share allocations to span all available slices.");
   }
 }
 

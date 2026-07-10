@@ -31,12 +31,11 @@ export function allocateRam(
   managedScripts: string[] = []
 ): RamAllocation {
   const slices = getAvailableRamSlices(ns, policy.homeReservedRam, managedScripts);
-  const totalRam = slices.reduce((sum, s) => sum + s.ram, 0);
 
   return {
-    money: takeRam(slices, totalRam * policy.moneyRatio),
-    xp: takeRam(slices, totalRam * policy.xpRatio),
-    share: takeRam(slices, totalRam * policy.shareRatio),
+    money: allocateRoleSlices(slices, policy.moneyRatio),
+    xp: allocateRoleSlices(slices, policy.xpRatio),
+    share: allocateRoleSlices(slices, policy.shareRatio),
   };
 }
 
@@ -89,19 +88,13 @@ function getManagedUsedRam(ns: NS, host: string, managedScripts: string[]): numb
   return total;
 }
 
-function takeRam(slices: RamSlice[], budget: number): RamSlice[] {
-  const result: RamSlice[] = [];
-  let remaining = budget;
+function allocateRoleSlices(slices: RamSlice[], ratio: number): RamSlice[] {
+  if (ratio <= 0) return [];
 
-  for (const slice of slices) {
-    if (remaining <= 0) break;
-
-    const taken = Math.min(slice.ram, remaining);
-    result.push({ host: slice.host, ram: taken });
-
-    slice.ram -= taken;
-    remaining -= taken;
-  }
-
-  return result;
+  return slices
+    .map((slice) => ({
+      host: slice.host,
+      ram: slice.ram * ratio,
+    }))
+    .filter((slice) => slice.ram > 0);
 }

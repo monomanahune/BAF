@@ -52,6 +52,29 @@ function runBottleneckAnalyzerRegressionTest(): void {
   if (needHacking.bottleneck !== Bottleneck.HackingLevel) {
     throw new Error(`Expected hacking bottleneck, got ${needHacking.bottleneck}.`);
   }
+
+  const finishBitNode = analyzeBottleneck(
+    createBottleneckNs({
+      hasPrograms: true,
+      money: 200_000_000_000,
+      hacking: 3_500,
+      factions: ["Daedalus"],
+      hasSingularity: true,
+    }),
+    {
+      augmentations: {
+        getAvailable: () => [],
+      },
+    } as unknown as GameContext
+  );
+
+  if (finishBitNode.bottleneck !== Bottleneck.FinishBitNode) {
+    throw new Error(`Expected finish-bitnode bottleneck, got ${finishBitNode.bottleneck}.`);
+  }
+
+  if (finishBitNode.policy.xpRatio !== 0.95 || finishBitNode.policy.shareRatio !== 0) {
+    throw new Error("Expected finish-bitnode policy to prioritize XP without share.");
+  }
 }
 
 function createBottleneckNs(options: {
@@ -59,11 +82,27 @@ function createBottleneckNs(options: {
   money: number;
   hacking: number;
   factions: string[];
+  hasSingularity?: boolean;
 }): NS {
+  const singularity = options.hasSingularity
+    ? {
+        checkFactionInvitations: () => [],
+        joinFaction: () => true,
+        workForFaction: () => true,
+        getOwnedAugmentations: () => [],
+        getAugmentationsFromFaction: () => [],
+        getFactionRep: () => 0,
+      }
+    : undefined;
+
   return {
     getHackingLevel: () => options.hacking,
     getServerMoneyAvailable: () => options.money,
     getPlayer: () => ({ factions: options.factions }),
     fileExists: () => options.hasPrograms,
+    singularity,
+    format: {
+      number: (value: number) => String(value),
+    },
   } as unknown as NS;
 }

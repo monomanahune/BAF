@@ -135,9 +135,9 @@ export function analyzeBottleneck(ns: NS, ctx: GameContext): BottleneckAnalysis 
       bottleneck: Bottleneck.FinishBitNode,
       reason: "High hacking level and Daedalus available; push toward World Daemon.",
       policy: {
-        moneyRatio: 0.20,
-        xpRatio: 0.70,
-        shareRatio: 0.10
+        moneyRatio: 0.05,
+        xpRatio: 0.95,
+        shareRatio: 0
       },
     };
   }

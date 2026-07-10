@@ -7,6 +7,7 @@ const TEST_SCRIPTS = [
   "framework/tests/test-batch-atomic-plan.js",
   "framework/tests/test-batch-engine.js",
   "framework/tests/test-bottleneck-analyzer.js",
+  "framework/tests/test-faction-manager.js",
   "framework/tests/test-prepare-engine.js",
   "framework/tests/test-ram-allocator.js",
   "framework/tests/test-run-state-machine.js",

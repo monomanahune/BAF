@@ -5,14 +5,6 @@ import {
 } from "../engines/faction-engine";
 import { hasSingularityAccess } from "../common/singularity";
 
-const FACTION_PRIORITY: FactionName[] = [
-  "Daedalus",
-  "BitRunners",
-  "The Black Hand",
-  "NiteSec",
-  "CyberSec",
-];
-
 export interface FactionManagerOptions {
   preferredFaction?: string;
 }
@@ -25,8 +17,7 @@ export async function manageFaction(
 
   joinFactionInvitations(ns);
 
-  const faction =
-    normalizeFaction(ns, options.preferredFaction) ?? chooseFaction(ns);
+  const faction = normalizeFaction(ns, options.preferredFaction);
 
   if (!faction) return;
 
@@ -47,24 +38,4 @@ function normalizeFaction(ns: NS, faction?: string): FactionName | null {
   }
 
   return faction as FactionName;
-}
-
-function chooseFaction(ns: NS): FactionName | null {
-  const joined = ns.getPlayer().factions as FactionName[];
-
-  for (const faction of FACTION_PRIORITY) {
-    if (!joined.includes(faction)) continue;
-    if (!hasUsefulAugmentations(ns, faction)) continue;
-
-    return faction;
-  }
-
-  return null;
-}
-
-function hasUsefulAugmentations(ns: NS, faction: FactionName): boolean {
-  const owned = new Set(ns.singularity.getOwnedAugmentations(true));
-  const augs = ns.singularity.getAugmentationsFromFaction(faction);
-
-  return augs.some((aug) => aug !== "NeuroFlux Governor" && !owned.has(aug));
 }
