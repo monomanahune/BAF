@@ -2,7 +2,10 @@ import type { NS } from "@ns";
 import type { ExecutionRequest } from "../core/execution-request";
 import type { RamBudget } from "../scheduler/ram-allocator";
 import { getRamBudgetTotal } from "../scheduler/ram-allocator";
-import { executeRequest } from "../core/execution-engine";
+import {
+  executeExecutionPlan,
+  planExecutionRequests,
+} from "../core/execution-engine";
 import { createBatchPlan } from "../common/scheduler";
 import { calculateBatchThreads } from "../common/batching";
 
@@ -70,19 +73,24 @@ export async function runBatchEngine(
     },
   ];
 
-  for (const request of requests) {
-    const result = await executeRequest(ns, request, {
-      homeReservedRam: options.homeReservedRam,
-      ramBudget: options.ramBudget,
-    });
+  const executionPlan = planExecutionRequests(ns, requests, {
+    homeReservedRam: options.homeReservedRam,
+    ramBudget: options.ramBudget,
+  });
 
-    if (!result.success) {
-      ns.print(
-        `[BATCH][WARN] ${request.script} incomplete ` +
-          `${result.launchedThreads}/${result.requestedThreads}`
-      );
-      return false;
-    }
+  if (!executionPlan) {
+    ns.print("[BATCH][WARN] Atomic batch plan does not fit allocated RAM.");
+    return false;
+  }
+
+  const result = await executeExecutionPlan(ns, executionPlan);
+
+  if (!result.success) {
+    ns.print(
+      `[BATCH][WARN] Atomic batch launch incomplete ` +
+        `${result.launchedThreads}/${result.requestedThreads}`
+    );
+    return false;
   }
 
   return true;
