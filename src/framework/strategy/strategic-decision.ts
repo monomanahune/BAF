@@ -17,6 +17,55 @@ export type StrategicDecisionStatus =
   | "deferred"
   | "rejected";
 
+export type StrategicClass =
+  | "required"
+  | "progression"
+  | "investment"
+  | "optimization"
+  | "optional";
+
+export type StrategicObjective =
+  | "increase-hacking-level"
+  | "increase-faction-reputation"
+  | "acquire-augmentations"
+  | "prepare-augmentation-reset"
+  | "reach-world-daemon"
+  | "complete-bitnode"
+  | "increase-compute-capacity"
+  | "increase-money-income"
+  | (string & {});
+
+export type StrategicEtaConfidence =
+  | "observed"
+  | "estimated"
+  | "inferred"
+  | "unknown";
+
+export interface StrategicEtaImpact {
+  objective: StrategicObjective;
+  baselineEtaSeconds?: number;
+  projectedEtaSeconds?: number;
+  reductionSeconds?: number;
+  confidence: StrategicEtaConfidence;
+  explanation: string;
+}
+
+export type StrategicEfficiencyMetricType =
+  | "ram-gain-per-money"
+  | "money-gain-per-money"
+  | "reputation-gain-per-money"
+  | "xp-gain-per-money"
+  | "time-saved-per-money"
+  | (string & {});
+
+export interface StrategicEfficiencyMetric {
+  type: StrategicEfficiencyMetricType;
+  value: number;
+  unit: string;
+  horizonSeconds: number;
+  explanation: string;
+}
+
 export interface StrategicImpact {
   ramGain?: number;
   moneyGain?: number;
@@ -31,6 +80,7 @@ export interface StrategicEvaluationContext {
   financialReserve: number;
   horizonSeconds: number;
   tacticalPhase?: string;
+  activeObjective?: StrategicObjective;
 }
 
 export interface StrategicOpportunity {
@@ -42,6 +92,10 @@ export interface StrategicOpportunity {
   horizonSeconds: number;
   impact: StrategicImpact;
   reason: string;
+  strategicClass?: StrategicClass;
+  objectives?: StrategicObjective[];
+  etaImpact?: StrategicEtaImpact;
+  efficiencyMetrics?: StrategicEfficiencyMetric[];
 }
 
 export interface StrategicDecision {

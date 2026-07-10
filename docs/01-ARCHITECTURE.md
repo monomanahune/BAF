@@ -176,17 +176,53 @@ The engine depends only on shared strategy contracts.
 It must not contain infrastructure, augmentation, Hacknet or other
 domain-specific heuristics.
 
-The first selection policy is intentionally conservative:
+The Strategic Decision Engine delegates multi-opportunity comparison to a
+StrategicComparisonPolicy.
 
-no executable opportunity produces no decision;
-exactly one executable opportunity produces one advisory decision;
-multiple executable opportunities produce an ambiguous result.
+The engine applies the following flow:
 
-Cross-domain scoring is deferred until the framework has reliable comparable
-metrics.
+- no executable opportunity produces no decision;
+- exactly one executable opportunity produces one advisory decision;
+- multiple executable opportunities are submitted to the comparison policy;
+- a unique policy result produces one advisory decision;
+- an unresolved comparison produces an ambiguous result.
 
+The comparison policy is deterministic, explainable and allowed to abstain.
+
+It uses ordered comparison criteria rather than a weighted global score.
+Unsupported or incompatible metrics are skipped instead of being converted
+into synthetic values.
 
 This preserves the existing rule that domain evaluators produce opportunities while a central component selects, but does not execute, them.
+
+### Strategic Comparison Policy
+
+The Strategic Comparison Policy compares executable strategic opportunities.
+
+It does not produce opportunities and does not execute decisions.
+
+Typical flow:
+
+```text
+Executable StrategicOpportunities
+        ↓
+StrategicComparisonPolicy
+        ↓
+StrategicComparisonResult
+```
+
+The first policy uses lexicographic criteria:
+1. strategic class;
+2. alignment with the active strategic objective;
+3. comparable ETA reduction;
+4. compatible return-efficiency metrics.
+
+A criterion is applied only when the required data is present and semantically
+compatible.
+
+The policy returns an ambiguous result when no unique winner can be justified.
+
+It must not contain hidden domain-specific priorities.
 
 ### Managers
 Orchestrate engines. Never execute scripts directly.

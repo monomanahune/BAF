@@ -80,8 +80,34 @@ InfrastructureOpportunityEvaluator
 StrategicOpportunity
 ```
 
-At this stage, opportunities are produced for inspection and testing only.
-They are not yet selected or executed automatically.
+At this stage, opportunities may be selected by the advisory strategic engine
+for inspection and testing only.
+They are not executed automatically.
+
+## Strategic comparison
+
+When one strategic cycle produces several executable opportunities, the
+Strategic Decision Engine delegates comparison to a
+StrategicComparisonPolicy.
+
+The policy uses ordered comparison criteria instead of a weighted score.
+
+Initial criteria are:
+
+1. strategic class;
+2. alignment with the active strategic objective;
+3. comparable ETA reduction;
+4. compatible return-efficiency metrics.
+
+Each criterion is optional.
+
+A criterion must be skipped when its required values are missing, unsupported
+or semantically incompatible.
+
+The comparison policy may return an ambiguous result.
+
+Ambiguity remains preferable to an unsupported selection.
+
 
 ## Strategic decision cycle
 
@@ -96,31 +122,38 @@ Collect StrategicEvaluationResults
         ↓
 Extract executable opportunities
         ↓
-Apply the current selection policy
+0 opportunities ───────────────→ no-opportunity
         ↓
-Produce StrategicDecisionCycleResult
+1 opportunity ─────────────────→ selected
+        ↓
+multiple opportunities
+        ↓
+StrategicComparisonPolicy
+        ↓
+unique winner ─────────────────→ selected
+unresolved comparison ─────────→ ambiguous
 ```
 
-The first selection policy does not compare heterogeneous strategic value.
+The cycle result keeps the StrategicComparisonResult when a comparison policy
+was invoked.
 
-It behaves as follows:
+An ambiguous result is valid and expected when the available evidence does not
+justify a unique winner.
 
-No executable opportunity
-→ No decision
+## Comparison safety
 
-One executable opportunity
-→ Advisory StrategicDecision
+The policy must not compare values only because they are both numeric.
 
-Multiple executable opportunities
-→ Ambiguous cycle result
+The following values are not automatically comparable:
 
-An ambiguous result is valid and expected.
+- different ETA targets;
+- different efficiency units;
+- different time horizons;
+- different strategic objectives;
+- domain-specific expected values with unrelated semantics.
 
-It indicates that the framework requires a future comparison policy rather
-than an arbitrary implementation choice.
-
-
-
+Stable ordering may be used for output and diagnostics, but never as a
+selection fallback.
 
 ## Budget and reserve handling
 

@@ -36,6 +36,27 @@ comparison utilities.
 
 Domain-specific evaluator implementations remain inside their domain package.
 
+The package also contains generic strategic comparison policies.
+
+Comparison policies operate only on shared strategic models. They must not
+depend directly on infrastructure, augmentations, Hacknet or other domain
+implementations.
+
+Suggested internal responsibilities include:
+
+- strategic decision cycle coordination;
+- strategic comparison contracts;
+- generic comparison policies;
+- strategic comparison diagnostics.
+
+Current implementation:
+
+- `strategic-decision.ts` defines shared strategic models.
+- `strategic-evaluator.ts` defines evaluator and cycle result contracts.
+- `strategic-decision-engine.ts` coordinates advisory strategic cycles.
+- `strategic-comparison.ts` defines comparison contracts and the
+  lexicographic abstaining policy.
+
 ### managers
 Orchestrate engines. Never execute scripts directly.
 

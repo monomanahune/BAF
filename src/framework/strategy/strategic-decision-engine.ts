@@ -3,6 +3,11 @@ import {
   type StrategicEvaluationContext,
   type StrategicOpportunity,
 } from "./strategic-decision";
+import {
+  LexicographicStrategicComparisonPolicy,
+  type StrategicComparisonResult,
+  type StrategicComparisonPolicy,
+} from "./strategic-comparison";
 import type {
   StrategicDecisionCycleResult,
   StrategicEvaluationError,
@@ -14,6 +19,11 @@ import type {
 export class AdvisoryStrategicDecisionEngine<
   TContext extends StrategicEvaluationContext = StrategicEvaluationContext
 > implements StrategicDecisionEngine<TContext> {
+  constructor(
+    private readonly comparisonPolicy: StrategicComparisonPolicy<TContext> =
+      new LexicographicStrategicComparisonPolicy<TContext>()
+  ) {}
+
   evaluate(
     context: TContext,
     evaluators: StrategicOpportunityEvaluator<TContext>[]
@@ -32,6 +42,7 @@ export class AdvisoryStrategicDecisionEngine<
         evaluatorResults,
         executableOpportunityCount: executableOpportunities.length,
         selectedDecision: null,
+        comparisonResult: null,
         diagnostic: `Evaluation failed in ${errors.length} evaluator(s).`,
         ambiguityReasons,
         errors,
@@ -46,13 +57,51 @@ export class AdvisoryStrategicDecisionEngine<
         evaluatorResults,
         executableOpportunityCount: 0,
         selectedDecision: null,
+        comparisonResult: null,
         diagnostic: "No executable strategic opportunity was produced.",
         ambiguityReasons: [],
         errors: [],
       };
     }
 
-    if (executableOpportunities.length > 1) {
+    if (executableOpportunities.length === 1) {
+      return createSelectedCycleResult(
+        cycleId,
+        context,
+        evaluatorResults,
+        executableOpportunities[0],
+        null
+      );
+    }
+
+    const comparisonResult = this.comparisonPolicy.compare(context, executableOpportunities);
+
+    if (comparisonResult.status === "selected" && comparisonResult.selectedOpportunity) {
+      return createSelectedCycleResult(
+        cycleId,
+        context,
+        evaluatorResults,
+        comparisonResult.selectedOpportunity,
+        comparisonResult
+      );
+    }
+
+    if (comparisonResult.status === "no-eligible-opportunity") {
+      return {
+        cycleId,
+        status: "no-opportunity",
+        context,
+        evaluatorResults,
+        executableOpportunityCount: executableOpportunities.length,
+        selectedDecision: null,
+        comparisonResult,
+        diagnostic: comparisonResult.diagnostic,
+        ambiguityReasons: [],
+        errors: [],
+      };
+    }
+
+    {
       return {
         cycleId,
         status: "ambiguous",
@@ -60,33 +109,45 @@ export class AdvisoryStrategicDecisionEngine<
         evaluatorResults,
         executableOpportunityCount: executableOpportunities.length,
         selectedDecision: null,
-        diagnostic: "Multiple executable opportunities were produced; no comparison policy is available.",
-        ambiguityReasons,
+        comparisonResult,
+        diagnostic: comparisonResult.diagnostic,
+        ambiguityReasons: comparisonResult.ambiguityReason
+          ? [comparisonResult.ambiguityReason]
+          : ambiguityReasons,
         errors: [],
       };
     }
-
-    const opportunity = executableOpportunities[0];
-
-    return {
-      cycleId,
-      status: "selected",
-      context,
-      evaluatorResults,
-      executableOpportunityCount: 1,
-      selectedDecision: createStrategicDecision({
-        id: `decision:${cycleId}:${opportunity.domain}:${opportunity.id}`,
-        cycleId,
-        kind: "investment",
-        opportunity,
-        status: "recommended",
-        reason: opportunity.reason,
-      }),
-      diagnostic: `Selected the only executable opportunity: ${opportunity.id}.`,
-      ambiguityReasons: [],
-      errors: [],
-    };
   }
+}
+
+function createSelectedCycleResult<TContext extends StrategicEvaluationContext>(
+  cycleId: string,
+  context: TContext,
+  evaluatorResults: StrategicEvaluationResult[],
+  opportunity: StrategicOpportunity,
+  comparisonResult: StrategicComparisonResult | null
+): StrategicDecisionCycleResult<TContext> {
+  return {
+    cycleId,
+    status: "selected",
+    context,
+    evaluatorResults,
+    executableOpportunityCount: collectExecutableOpportunities(evaluatorResults).length,
+    selectedDecision: createStrategicDecision({
+      id: `decision:${cycleId}:${opportunity.domain}:${opportunity.id}`,
+      cycleId,
+      kind: "investment",
+      opportunity,
+      status: "recommended",
+      reason: opportunity.reason,
+    }),
+    comparisonResult,
+    diagnostic: comparisonResult
+      ? `Selected ${opportunity.id} through strategic comparison.`
+      : `Selected the only executable opportunity: ${opportunity.id}.`,
+    ambiguityReasons: [],
+    errors: [],
+  };
 }
 
 function evaluateAll<TContext extends StrategicEvaluationContext>(

@@ -41,6 +41,150 @@ Typical fields include:
 - expected impact
 - human-readable reason
 
+A StrategicOpportunity may also expose comparison metadata:
+
+- strategic class;
+- aligned strategic objectives;
+- optional ETA impact;
+- optional typed efficiency metrics.
+
+Comparison metadata must be based on domain observations or explicit
+configuration.
+
+Unknown values must remain absent or unknown.
+
+Opportunity titles, identifiers and domains must not be interpreted as implicit
+priority rules.
+
+## StrategicClass
+
+Describes how an opportunity contributes to long-term progression.
+
+Supported values are:
+
+- `required`
+- `progression`
+- `investment`
+- `optimization`
+- `optional`
+
+The default preference order is:
+
+```text
+required
+> progression
+> investment
+> optimization
+> optional
+```
+
+required must only be used when the active strategic objective cannot be
+completed without the opportunity.
+
+Strategic class is categorical and must not be converted into an arbitrary
+numeric expected value.
+
+## StrategicObjective
+
+Represents the long-term objective currently guiding strategic comparison.
+
+Examples include:
+
+- increasing hacking level;
+- increasing faction reputation;
+- acquiring augmentations;
+- preparing an augmentation reset;
+- reaching WorldDaemon;
+- completing the current BitNode;
+- increasing compute capacity;
+- increasing money income.
+
+The StrategicComparisonPolicy consumes the active objective but does not select
+or modify it.
+
+The first implementation may receive the objective explicitly through a manual
+diagnostic context.
+
+## StrategicEtaImpact
+
+Represents an estimated reduction of the time required to reach one specific
+strategic objective or milestone.
+
+Typical fields include:
+
+- objective or milestone identifier;
+- baseline ETA;
+- projected ETA;
+- estimated reduction;
+- confidence or measurement source;
+- explanation.
+
+ETA impacts may only be compared when they refer to the same objective or
+milestone.
+
+Unsupported ETA values must not be invented.
+
+## StrategicEfficiencyMetric
+
+Represents a typed return-efficiency value.
+
+Typical fields include:
+
+- metric kind;
+- value;
+- unit;
+- horizon;
+- explanation.
+
+Efficiency values may only be compared when their metric kind, unit and horizon
+are compatible.
+
+A generic untyped ROI number must not be used to compare unrelated strategic
+domains.
+
+## StrategicComparisonResult
+
+Represents the result of comparing several executable strategic opportunities.
+
+Typical fields include:
+
+- comparison status;
+- input opportunity count;
+- eligible opportunity count;
+- selected opportunity, when one was selected;
+- candidates remaining after each comparison criterion;
+- applied criteria;
+- skipped criteria;
+- ambiguity reason;
+- diagnostic explanation.
+
+Possible statuses include:
+
+- `selected`
+- `ambiguous`
+- `no-eligible-opportunity`
+
+A comparison result is advisory and has no side effects.
+
+## StrategicComparisonPolicy
+
+Represents a replaceable policy that compares executable strategic
+opportunities.
+
+The policy:
+
+- receives executable opportunities and one immutable strategic evaluation
+  context;
+- applies deterministic comparison criteria;
+- returns a StrategicComparisonResult;
+- may abstain from selecting a winner;
+- performs no execution;
+- contains no domain-specific planning logic.
+
+The first policy applies lexicographic comparison.
+
+It does not calculate a weighted global score.
+
 ## StrategicDecision
 
 Represents a selected or candidate long-term decision.
@@ -142,6 +286,7 @@ Typical fields include:
 - evaluation context
 - collected evaluator results
 - executable opportunity count
+- comparison result, when several executable opportunities were compared
 - selected decision, when one was selected
 - diagnostic explanation
 - ambiguity reasons
@@ -175,7 +320,7 @@ The engine:
 
 The first implementation does not calculate a global strategic score.
 
-Its deterministic selection rule is:
+Its deterministic selection flow is:
 
 ```text
 0 executable opportunities:
@@ -185,11 +330,20 @@ Its deterministic selection rule is:
     create one advisory StrategicDecision
 
 more than 1 executable opportunity:
+    invoke the configured StrategicComparisonPolicy
+
+comparison selects one opportunity:
+    create one advisory StrategicDecision
+
+comparison remains unresolved:
     return ambiguous without selecting a decision
 ```
 
-The engine must not choose between heterogeneous opportunities until a
-dedicated comparison policy is defined.
+The cycle result preserves the full StrategicComparisonResult whenever a
+comparison policy was invoked.
+
+The engine must preserve the StrategicComparisonResult in the decision cycle
+result.
 
 ## InfrastructureStrategicOpportunity
 

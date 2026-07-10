@@ -23,6 +23,7 @@
 - Strategic Decision Models
 - Infrastructure Strategic Opportunity Evaluator
 - Strategic Decision Engine v1
+- Strategic Comparison Policy v1
 
 ## In Progress
 
@@ -30,7 +31,7 @@
 
 ## Planned
 
-1. Strategic comparison policy
+1. Strategic objective selection
 2. Strategic execution approval boundary
 3. Infrastructure investment integration
 4. Portfolio Money Manager

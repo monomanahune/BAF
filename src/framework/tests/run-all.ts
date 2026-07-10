@@ -15,6 +15,7 @@ const TEST_SCRIPTS = [
   "framework/tests/test-purchased-server-planner.js",
   "framework/tests/test-ram-allocator.js",
   "framework/tests/test-run-state-machine.js",
+  "framework/tests/test-strategic-comparison-policy.js",
   "framework/tests/test-strategic-decision-engine.js",
   "framework/tests/test-strategy-models.js",
   "framework/tests/test-thread-scheduler.js",

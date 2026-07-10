@@ -158,6 +158,21 @@ function createPurchasedServerOpportunity(
     impact: {
       ramGain: plan.netRamGain,
     },
+    strategicClass: "investment",
+    objectives: [
+      "increase-compute-capacity",
+      "increase-money-income",
+      "increase-hacking-level",
+    ],
+    efficiencyMetrics: [
+      {
+        type: "ram-gain-per-money",
+        value: plan.efficiency,
+        unit: "GB-per-dollar",
+        horizonSeconds: context.horizonSeconds,
+        explanation: "Net purchased-server RAM gained per dollar spent by the plan.",
+      },
+    ],
     reason:
       `Purchased server plan adds ${formatRam(plan.netRamGain)} RAM ` +
       `for ${plan.steps.length} action(s).`,

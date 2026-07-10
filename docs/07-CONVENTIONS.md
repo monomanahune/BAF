@@ -50,6 +50,8 @@ StrategicEvaluationContext
     -> StrategicOpportunityEvaluator
     -> StrategicEvaluationResult
     -> StrategicDecisionEngine
+    -> StrategicComparisonPolicy
+    -> StrategicComparisonResult
     -> StrategicDecisionCycleResult
 ```
 
@@ -58,6 +60,10 @@ StrategicDecisionEngine -> Domain Executor
 StrategicDecisionEngine -> Tactical Manager
 StrategicDecisionEngine -> Engine
 StrategicOpportunityEvaluator -> StrategicDecision selection
+StrategicComparisonPolicy -> Domain Planner
+StrategicComparisonPolicy -> Domain Executor
+StrategicComparisonPolicy -> Tactical Manager
+StrategicComparisonPolicy -> Engine
 
 
 ## Investment Planning
@@ -141,8 +147,10 @@ The Strategic Decision Engine must:
 - consider only executable opportunities during selection;
 - preserve traceability from decision to opportunity;
 - return an explicit result when no decision is possible;
-- return an explicit ambiguous result when several executable opportunities
-  exist;
+- invoke the configured StrategicComparisonPolicy when several executable
+  opportunities exist;
+- preserve the StrategicComparisonResult in the cycle result;
+- return an explicit ambiguous result when comparison abstains;
 - never invent a global strategic score;
 - never execute strategic actions;
 - never modify domain plans;
@@ -151,8 +159,33 @@ The Strategic Decision Engine must:
 
 Evaluator ordering must not affect the selected result.
 
-The first engine may select a decision only when exactly one executable
-opportunity exists.
+The engine may select directly when exactly one executable opportunity exists.
+With multiple executable opportunities, it may select only when the comparison
+policy returns one unique winner.
+
+## Strategic Comparison Policies
+
+Strategic comparison policies must:
+
+- receive only executable opportunities;
+- operate on shared strategic models;
+- remain independent from domain implementations;
+- apply criteria in deterministic order;
+- record every applied and skipped criterion;
+- compare ETA values only for the same objective or milestone;
+- compare efficiency metrics only when kind, unit and horizon are compatible;
+- preserve ambiguity when no unique winner is justified;
+- never use evaluator order as a selection criterion;
+- never use opportunity identifiers or titles as hidden priorities;
+- never invent missing metrics;
+- never calculate an opaque weighted global score;
+- never execute actions;
+- never modify opportunities or domain plans.
+
+The first comparison policy uses lexicographic comparison.
+
+A later policy may use another method only after an explicit architectural
+decision.
 
 ## Testing
 

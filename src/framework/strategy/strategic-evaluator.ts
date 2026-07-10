@@ -4,6 +4,7 @@ import type {
   StrategicEvaluationContext,
   StrategicOpportunity,
 } from "./strategic-decision";
+import type { StrategicComparisonResult } from "./strategic-comparison";
 
 export type StrategicEvaluationStatus =
   | "completed"
@@ -43,6 +44,7 @@ export interface StrategicDecisionCycleResult<
   evaluatorResults: StrategicEvaluationResult[];
   executableOpportunityCount: number;
   selectedDecision: StrategicDecision | null;
+  comparisonResult: StrategicComparisonResult | null;
   diagnostic: string;
   ambiguityReasons: string[];
   errors: StrategicEvaluationError[];

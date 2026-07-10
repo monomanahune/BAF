@@ -382,3 +382,66 @@ ambiguous result until a comparison policy is introduced.
 
 This decision follows the incremental approach established by Decisions 0013–0015: contracts first, domain evaluators second, advisory selection next, and execution only later.
 
+## Decision 0017
+
+Strategic opportunities are compared using an abstaining lexicographic policy.
+
+### Context
+
+The first StrategicDecisionEngine can coordinate evaluators and select a
+decision when exactly one executable opportunity exists.
+
+When several executable opportunities exist, the engine currently returns an
+ambiguous result.
+
+The framework needs to resolve comparisons when sufficient compatible evidence
+exists.
+
+However, opportunities from different domains may expose unrelated impacts,
+units and horizons.
+
+A universal weighted score would therefore introduce arbitrary assumptions and
+hide uncertainty.
+
+### Decision
+
+The StrategicDecisionEngine delegates multi-opportunity comparison to a
+StrategicComparisonPolicy.
+
+The first policy uses ordered lexicographic criteria:
+
+1. strategic class;
+2. alignment with the active strategic objective;
+3. ETA reduction for the same objective or milestone;
+4. compatible typed return-efficiency metrics.
+
+A criterion is applied only when its values are present and semantically
+compatible.
+
+The first criterion that produces one unique candidate selects the winner.
+
+When all applicable criteria leave several candidates tied, the policy returns
+an ambiguous result.
+
+The policy must never select a winner using:
+
+- evaluator registration order;
+- opportunity array order;
+- identifier or title ordering;
+- domain-specific hidden rules;
+- an opaque weighted score;
+- incompatible numeric metrics.
+
+The policy remains advisory and performs no execution.
+
+### Consequences
+
+- Some multi-opportunity cycles can produce a justified strategic decision.
+- Ambiguity remains an explicit and valid outcome.
+- Comparison decisions become explainable and testable.
+- Domain evaluators must expose typed comparison metadata.
+- Unknown ETA and ROI values remain unknown.
+- StrategicDecisionCycleResult preserves the full comparison result whenever
+  comparison was invoked.
+- The StrategicDecisionEngine stays independent from domain-specific logic.
+- A future subsystem will be required to select the active strategic objective.
