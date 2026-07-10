@@ -1,9 +1,11 @@
 import type { NS } from "@ns";
 
 // Current framework entry point.
-import { allocateRam, createRamBudget } from "./framework/scheduler/ram-allocator";
-import { stopScriptsEverywhere } from "./framework/core/execution-engine";
 import { runInfrastructureManager } from "./framework/managers/infrastructure-manager";
+import {
+  allocateRuntimeRam,
+  stopManagedRuntimeScripts,
+} from "./framework/managers/runtime-manager";
 import { selectAutopilotTargets } from "./framework/managers/target-manager";
 import { isMoneyTargetPrepared, runMoneyManager } from "./framework/managers/money-manager";
 import { runXpManager } from "./framework/managers/xp-manager";
@@ -55,16 +57,13 @@ export async function main(ns: NS): Promise<void> {
     ns.tprint(`[STATE] ${state.phase} | ${state.reason}`);
     ns.tprint(`[BOTTLENECK] ${bottleneck.bottleneck} | ${bottleneck.reason}`);
 
-    const allocation = allocateRam(ns, policy, MANAGED_SCRIPTS); 
+    const allocation = allocateRuntimeRam(ns, policy, MANAGED_SCRIPTS);
 
     const { moneyTarget, xpTarget } = selectAutopilotTargets(ns);
 
-    const moneyRam = sumRam(allocation.money);
-    const xpRam = sumRam(allocation.xp);
-    const shareRam = sumRam(allocation.share);
-    const moneyBudget = createRamBudget(allocation.money);
-    const xpBudget = createRamBudget(allocation.xp);
-    const shareBudget = createRamBudget(allocation.share);
+    const moneyRam = allocation.money.ram;
+    const xpRam = allocation.xp.ram;
+    const shareRam = allocation.share.ram;
 
     ns.tprint(
       `[AUTO] money=${moneyTarget} xp=${xpTarget} ` +
@@ -85,12 +84,12 @@ export async function main(ns: NS): Promise<void> {
     if (signature !== lastSignature) {
       ns.tprint(`[AUTO] Reconfiguration detected.`); 
 
-      stopScriptsEverywhere(ns, MANAGED_SCRIPTS);
+      stopManagedRuntimeScripts(ns, MANAGED_SCRIPTS);
 
       if (moneyRam > 1) {
         await runMoneyManager(ns, {
           target: moneyTarget,
-          ramBudget: moneyBudget,
+          ramBudget: allocation.money.budget,
           homeReservedRam: policy.homeReservedRam,
         });
       }
@@ -98,14 +97,14 @@ export async function main(ns: NS): Promise<void> {
       if (xpRam > 1) {
         await runXpManager(ns, {
           target: xpTarget,
-          ramBudget: xpBudget,
+          ramBudget: allocation.xp.budget,
           homeReservedRam: policy.homeReservedRam,
         });
       }
 
       if (shareRam > 1) {
         await runShareManager(ns, {
-          ramBudget: shareBudget,
+          ramBudget: allocation.share.budget,
           homeReservedRam: policy.homeReservedRam,
         });
       }
@@ -117,10 +116,6 @@ export async function main(ns: NS): Promise<void> {
 
     await ns.sleep(60_000);
   }
-}
-
-function sumRam(slices: { ram: number }[]): number {
-  return slices.reduce((sum, slice) => sum + slice.ram, 0);
 }
 
 function bucket(value: number): number {
