@@ -29,8 +29,9 @@ Typical information includes:
 - purchased server count
 - home RAM
 - purchased server RAM
-- total available RAM
+- total rooted RAM
 - infrastructure recommendation
+- advisory upgrade options
 
 The report is produced by the Infrastructure Manager and consumed by the decision layer.
 
@@ -45,6 +46,7 @@ Fields typically include:
 - estimated cost
 - expected RAM gain
 - efficiency (RAM gained per monetary unit)
+- affordability at the time of analysis
 - human-readable explanation
 
 The recommendation is advisory only.

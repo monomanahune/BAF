@@ -64,7 +64,14 @@ InfrastructureManager
 ├── InfrastructureUpgradeAnalyzer
 ├── PurchasedServerPlanner
 └── PurchasedServerExecutor (future)
-````
+```
+
+Current implementation:
+
+- `RootEngine` still performs rooting.
+- `InfrastructureUpgradeAnalyzer` reports capacity and compares advisory
+  upgrade options.
+- No infrastructure purchase executor is active yet.
 
 ### Runtime Manager
 Builds role-specific RAM budgets and stops managed runtime scripts.

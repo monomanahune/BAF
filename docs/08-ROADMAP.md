@@ -14,6 +14,7 @@
 - Runtime Manager
 - Target Manager
 - Faction Manager / Faction Engine split
+- Infrastructure upgrade analysis
 - Bottleneck Analyzer
 - Progress subsystem
 
@@ -21,7 +22,6 @@
 
 - ExecutionPolicy refactoring
 - ETA-driven decision system
-- Infrastructure upgrade analysis
 
 ## Planned
 
