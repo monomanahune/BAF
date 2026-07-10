@@ -3,8 +3,17 @@
 ## Purpose
 Organize the framework by responsibility.
 
+### common
+Shared framework utilities that are still runtime-active but not strategic by
+themselves, such as network discovery, targeting scores, batch math and batch
+timing helpers.
+
 ### context
 Read-only game context.
+
+### core
+Framework primitives shared by multiple subsystems, such as repositories,
+execution requests and execution engines.
 
 ### decision
 Strategic reasoning (RunState, Bottleneck, ExecutionPolicy).
@@ -19,7 +28,15 @@ Concrete implementations (batch, XP, share, prepare).
 Transforms budgets into thread allocations.
 
 ### repositories
-Read game state only.
+Repositories read game state only.
+
+There is no global `framework/repositories` directory at the moment.
+Repository base abstractions live in `framework/core`, and concrete
+repositories live inside their domain directory.
+
+Example:
+- `framework/core/repository.ts`
+- `framework/augmentations/augmentation-repository.ts`
 
 ### augmentations
 Augmentation models, planners, analyzers and repositories.
@@ -27,5 +44,26 @@ Augmentation models, planners, analyzers and repositories.
 ### progress
 Snapshots, metrics, ETA prediction.
 
+### state
+Run lifecycle state and state machine.
+
+### types
+Shared framework type aliases for game concepts.
+
+### tools
+Framework-specific manual tools.
+
 ### tests
 One isolated entry point per subsystem.
+
+## Non-framework directories
+
+### src/tools
+Manual or diagnostic scripts that are not part of the current runtime loop.
+
+### src/legacy
+Preserved legacy or experimental scripts. These are not deleted, but they are
+not assumed to be launched by the current autopilot.
+
+### src/lib
+Legacy support modules that still exist while older scripts are being retired.
