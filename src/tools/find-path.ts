@@ -1,5 +1,5 @@
 import type { NS } from "@ns";
-import { findPath } from "./framework/common/network";
+import { findPath } from "../framework/common/network";
 
 
 export async function main(ns: NS): Promise<void> {

@@ -1,5 +1,5 @@
 import { NS } from "@ns";
-import { findBestTarget, TargetGoal } from "./framework/common/targeting";
+import { findBestTarget, TargetGoal } from "../framework/common/targeting";
 
 export async function main(ns: NS): Promise<void> {
   

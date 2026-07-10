@@ -1,5 +1,5 @@
 import type { NS, FactionName } from "@ns";
-import { AugmentationName } from "./framework/types/game-types"
+import { AugmentationName } from "../framework/types/game-types"
 
 interface AugCandidate {
   name: AugmentationName;

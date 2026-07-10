@@ -1,5 +1,5 @@
 import type { NS } from "@ns";
-import { getTargetScores } from "./framework/common/targeting";
+import { getTargetScores } from "../framework/common/targeting";
 
 export async function main(ns: NS): Promise<void> {
   const scores = getTargetScores(ns)

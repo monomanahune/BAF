@@ -1,5 +1,5 @@
 import type { NS } from "@ns";
-import { getAllServers } from "./framework/common/network";
+import { getAllServers } from "../framework/common/network";
 
 export async function main(ns: NS): Promise<void> {
 
