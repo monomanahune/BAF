@@ -65,6 +65,52 @@ StrategicDecisionEngine.
 An evaluator observes one strategic domain and returns opportunities. It does
 not execute actions.
 
+## StrategicEvaluationContext
+
+Contains the information shared by strategic opportunity evaluators.
+
+Typical information includes:
+
+- available money
+- configured financial reserve
+- current run state
+- current bottleneck
+- relevant progress rates
+- relevant ETA estimates
+
+The context is immutable for one strategic evaluation cycle.
+
+## InfrastructureStrategicOpportunity
+
+Represents an infrastructure investment expressed through the generic
+StrategicOpportunity model.
+
+Its expected impact may include:
+
+- net RAM gain
+- relative compute-capacity increase
+- expected XP throughput increase
+- expected money throughput increase
+- estimated reduction of a relevant ETA
+
+The first implementation may expose only directly measurable impacts.
+
+It must not invent ETA improvements when no reliable measurement is available.
+
+The current infrastructure evaluator exposes purchased server investment
+opportunities with:
+
+- affordability after preserving the configured reserve
+- current and projected purchased server RAM
+- current and projected rooted RAM
+- net RAM gain
+- relative capacity increase
+- RAM gained per money spent
+- investment horizon
+
+If no useful purchased server plan exists, the evaluator returns an explicit
+empty result with a skipped reason instead of a synthetic opportunity.
+
 ## InfrastructureReport
 
 Represents the current execution infrastructure.

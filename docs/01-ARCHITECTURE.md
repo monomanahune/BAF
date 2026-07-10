@@ -63,7 +63,8 @@ InfrastructureManager
 ├── RootEngine
 ├── InfrastructureUpgradeAnalyzer
 ├── PurchasedServerPlanner
-└── PurchasedServerExecutor
+├── PurchasedServerExecutor
+└── InfrastructureOpportunityEvaluator
 ```
 
 Current implementation:
@@ -87,6 +88,12 @@ Planning and execution are intentionally separated:
 - the executor applies the selected strategy.
 
 The executor does not make strategic decisions and must never generate or modify a plan.
+
+The Infrastructure Opportunity Evaluator does not purchase servers and does
+not alter infrastructure plans.
+
+It translates infrastructure analysis and plans into the shared strategic
+opportunity model.
 
 ### Runtime Manager
 Builds role-specific RAM budgets and stops managed runtime scripts.
@@ -115,8 +122,23 @@ long-term decisions.
 Strategic decisions represent investments or progression choices such as
 infrastructure purchases, augmentations, Hacknet growth or BitNode completion.
 
-The current implementation only defines contracts and model helpers. No
-StrategicDecisionEngine is active, and the autopilot does not call this layer.
+The current implementation defines shared contracts, model helpers and
+domain-specific opportunity evaluators.
+
+Evaluators translate domain analysis into comparable strategic opportunities.
+
+For example, the infrastructure evaluator may convert a purchased server plan
+into an opportunity containing:
+
+- investment cost
+- expected RAM gain
+- expected strategic value
+- affordability
+- financial reserve requirements
+- a human-readable explanation
+
+No StrategicDecisionEngine is active yet, and the autopilot does not call the
+strategic layer.
 
 ### Managers
 Orchestrate engines. Never execute scripts directly.

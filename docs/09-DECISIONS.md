@@ -239,3 +239,41 @@ It does not implement an engine and is not called by the autopilot.
 - Future strategic systems can share a common vocabulary.
 - Runtime behavior remains unchanged.
 - Tactical and strategic decision code can evolve independently.
+
+
+## Decision 0014
+
+Strategic opportunities are produced by domain-specific evaluators.
+
+### Context
+
+Strategic investment data already exists inside domain-specific analyzers and
+planners.
+
+The strategic layer needs comparable opportunities without duplicating domain
+logic or coupling domains to a central engine.
+
+### Decision
+
+Each strategic domain may implement a StrategicOpportunityEvaluator.
+
+The evaluator converts existing domain reports, recommendations or plans into
+the shared StrategicOpportunity model.
+
+The evaluator:
+
+- does not execute actions;
+- does not modify domain plans;
+- does not select the global strategy;
+- reports only measurable or explicitly estimated impacts.
+
+The first concrete evaluator targets purchased server infrastructure.
+
+### Consequences
+
+- Domain-specific logic remains inside its domain.
+- Future evaluators can be added for augmentations, Hacknet and other systems.
+- The future StrategicDecisionEngine can compare opportunities through a
+  common model.
+- Runtime behaviour remains unchanged until the strategic layer is explicitly
+  integrated.

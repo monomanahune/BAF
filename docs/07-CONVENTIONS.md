@@ -75,6 +75,24 @@ Infrastructure executors must:
 
 Executors must not optimise or alter the plan.
 
+## Strategic Opportunity Evaluators
+
+Strategic opportunity evaluators must:
+
+- implement the shared evaluator contract
+- remain domain-specific
+- return deterministic results for identical inputs
+- expose measurable costs and impacts
+- preserve the configured financial reserve
+- never execute actions
+- never modify an existing plan
+- never invent unsupported ETA or ROI values
+- explain why an opportunity is or is not available
+
+Evaluators adapt domain-specific analysis to the shared strategic model.
+
+They do not select the globally best opportunity.
+
 ## Testing
 
 Every major component must have an isolated test script.

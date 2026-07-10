@@ -52,7 +52,32 @@ rather than immediate bottlenecks.
 The current codebase only defines strategic models and evaluator interfaces.
 No StrategicDecisionEngine is implemented or called by the autopilot yet.
 
----
+## Strategic opportunity evaluation
+
+Each strategic domain may expose one or more opportunity evaluators.
+
+An evaluator:
+
+1. observes its domain;
+2. obtains an advisory plan or recommendation;
+3. converts it into a StrategicOpportunity;
+4. reports measurable costs and expected impacts;
+5. performs no execution.
+
+Initial example:
+
+```text
+InfrastructureReport
+        ↓
+PurchasedServerPlan
+        ↓
+InfrastructureOpportunityEvaluator
+        ↓
+StrategicOpportunity
+```
+
+At this stage, opportunities are produced for inspection and testing only.
+They are not yet selected or executed automatically.
 
 ## Decision hierarchy
 

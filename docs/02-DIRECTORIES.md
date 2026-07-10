@@ -31,8 +31,10 @@ This package defines future-facing abstractions for long-term decisions such
 as infrastructure investment, augmentations, programs, Hacknet, factions or
 BitNode completion.
 
-It currently contains models, helpers and interfaces only. It does not execute
-actions and is not called by the autopilot.
+It contains shared models, helpers, evaluator interfaces and generic strategic
+comparison utilities.
+
+Domain-specific evaluator implementations remain inside their domain package.
 
 ### managers
 Orchestrate engines. Never execute scripts directly.
@@ -77,6 +79,11 @@ This package contains components related to:
 
 The infrastructure package separates analysis, planning and execution.
 Execution components are manual-only unless explicitly integrated later.
+
+The package may also expose an infrastructure opportunity evaluator.
+
+This evaluator adapts infrastructure recommendations and purchased server
+plans to the shared strategic opportunity model.
 
 ### types
 Shared framework type aliases for game concepts.

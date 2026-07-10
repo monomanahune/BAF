@@ -21,6 +21,7 @@
 - Purchased Server Plan Validation
 - Purchased Server Executor
 - Strategic Decision Models
+- Infrastructure Strategic Opportunity Evaluator
 
 ## In Progress
 
