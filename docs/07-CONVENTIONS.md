@@ -47,6 +47,23 @@ Investment planners must:
 
 Planner output must be reproducible for the same game state and configuration.
 
+## Infrastructure Execution Safety
+
+Infrastructure executors must:
+
+- validate the plan immediately before execution
+- support dry-run mode
+- avoid hidden purchases
+- never exceed the plan budget
+- never violate the configured financial reserve
+- report every completed, skipped or failed action
+- use deterministic server names
+- stop running scripts before replacing a server
+- avoid deleting a server unless its replacement can be purchased
+- tolerate partial execution and report it explicitly
+
+Executors must not optimise or alter the plan.
+
 ## Testing
 
 Every major component must have an isolated test script.

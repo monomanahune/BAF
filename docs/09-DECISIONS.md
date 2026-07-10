@@ -142,3 +142,41 @@ The configured financial reserve is treated as unavailable budget.
 - Plan reports include current and projected purchased RAM, cost, efficiency,
   slots used before and after, and preserved reserve.
 - Execution remains the responsibility of a separate component.
+
+
+## Decision 0011
+
+Purchased server execution is manual and isolated from the autopilot in its first version.
+
+### Context
+
+Purchased server operations modify persistent infrastructure and may:
+
+- spend large amounts of money
+- stop running scripts
+- delete existing servers
+- affect current resource allocation
+
+Automatic execution would therefore introduce significant runtime risk.
+
+### Decision
+
+The first Purchased Server Executor is exposed through a manual tool.
+
+It supports:
+
+- dry-run execution
+- explicit confirmation
+- deterministic naming
+- pre-execution validation
+- detailed execution reporting
+- abort-on-first-failure behavior
+- preserved financial reserve
+
+The executor is not called by the autopilot.
+
+### Consequences
+
+- Infrastructure plans can be validated safely before execution.
+- Runtime risks remain controlled.
+- Automatic integration may be added later after sufficient testing.

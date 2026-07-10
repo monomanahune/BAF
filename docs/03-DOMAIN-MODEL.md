@@ -103,3 +103,42 @@ Typical fields include:
 - net RAM gain
 - cost
 - explanation
+
+## PurchasedServerExecutionResult
+
+Represents the result of applying a purchased server plan.
+
+Typical fields include:
+
+- execution status
+- requested action count
+- completed action count
+- failed action count
+- skipped action count
+- total amount actually spent
+- actual net RAM gain
+- created servers
+- replaced servers
+- failure reasons
+- per-action results
+
+Possible execution statuses include:
+
+- completed
+- partially-completed
+- failed
+- dry-run
+
+## PurchasedServerExecutionOptions
+
+Configures how a purchased server plan is applied.
+
+Typical options include:
+
+- dry-run mode
+- server name prefix
+- abort on first failure
+- preserve financial reserve
+
+The first executor is exposed only through a manual tool. Real execution must
+be requested explicitly.

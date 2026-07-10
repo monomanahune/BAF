@@ -19,6 +19,7 @@
 - Progress subsystem
 - Purchased Server Planner
 - Purchased Server Plan Validation
+- Purchased Server Executor
 
 ## In Progress
 
@@ -27,14 +28,13 @@
 
 ## Planned
 
-1. Purchased Server Executor
-2. Infrastructure investment integration
-3. Portfolio Money Manager
-4. Hacknet Manager
-5. Sleeve Manager
-6. Bladeburner Manager
-7. Gang Manager
-8. Corporation Manager
+1. Infrastructure investment integration
+2. Portfolio Money Manager
+3. Hacknet Manager
+4. Sleeve Manager
+5. Bladeburner Manager
+6. Gang Manager
+7. Corporation Manager
 
 ## Future Improvements
 

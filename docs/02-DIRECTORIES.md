@@ -57,9 +57,10 @@ This package contains components related to:
 - home upgrades
 - purchased servers
 - infrastructure planning
+- manual infrastructure execution
 
-The infrastructure package does not execute purchases directly.
-Its responsibility is to analyse, recommend and prepare execution plans.
+The infrastructure package separates analysis, planning and execution.
+Execution components are manual-only unless explicitly integrated later.
 
 ### types
 Shared framework type aliases for game concepts.
