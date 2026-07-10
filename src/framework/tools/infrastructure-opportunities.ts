@@ -8,8 +8,10 @@ export async function main(ns: NS): Promise<void> {
   const evaluation = evaluator.evaluateInfrastructureOpportunities(context);
 
   ns.tprint("[STRATEGY][INFRA] Evaluation");
-  ns.tprint(`  ${padLabel("Budget")}${formatMoney(context.availableMoney)}`);
-  ns.tprint(`  ${padLabel("Reserve")}${formatMoney(context.financialReserve)}`);
+  ns.tprint(`  ${padLabel("Available")}${formatMoney(evaluation.availableMoney)}`);
+  ns.tprint(`  ${padLabel("Reserve")}${formatMoney(evaluation.requiredReserve)}`);
+  ns.tprint(`  ${padLabel("Spendable")}${formatMoney(evaluation.spendableBudget)}`);
+  ns.tprint(`  ${padLabel("Plan cost")}${formatMoney(evaluation.purchasedServerPlan.totalCost)}`);
   ns.tprint(`  ${padLabel("Horizon")}${context.horizonSeconds}s`);
   ns.tprint(`  ${padLabel("Rooted RAM")}${formatRam(evaluation.report.totalRootedRam)}`);
 
@@ -23,7 +25,7 @@ export async function main(ns: NS): Promise<void> {
     ns.tprint("[STRATEGY][INFRA] Opportunity");
     ns.tprint(`  ${padLabel("Id")}${opportunity.id}`);
     ns.tprint(`  ${padLabel("Title")}${opportunity.title}`);
-    ns.tprint(`  ${padLabel("Cost")}${formatMoney(opportunity.cost)}`);
+    ns.tprint(`  ${padLabel("Plan cost")}${formatMoney(opportunity.planCost)}`);
     ns.tprint(`  ${padLabel("Affordable")}${opportunity.affordable ? "yes" : "no"}`);
     ns.tprint(`  ${padLabel("Current RAM")}${formatRam(opportunity.currentPurchasedRam)}`);
     ns.tprint(`  ${padLabel("Projected RAM")}${formatRam(opportunity.projectedPurchasedRam)}`);

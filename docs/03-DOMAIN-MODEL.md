@@ -80,6 +80,19 @@ Typical information includes:
 
 The context is immutable for one strategic evaluation cycle.
 
+The available investment budget must be interpreted as follows:
+
+```text
+spendable budget = available money - required financial reserve
+```
+
+Domain evaluators must pass the spendable budget, rather than the gross
+available money, to their planners.
+
+An evaluator may expose an unaffordable opportunity for diagnostic purposes,
+but it must clearly distinguish it from the best executable opportunity under
+the current reserve constraint.
+
 ## InfrastructureStrategicOpportunity
 
 Represents an infrastructure investment expressed through the generic

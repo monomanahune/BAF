@@ -88,6 +88,12 @@ Strategic opportunity evaluators must:
 - never modify an existing plan
 - never invent unsupported ETA or ROI values
 - explain why an opportunity is or is not available
+- pass the spendable budget to domain planners;
+- treat the configured reserve as unavailable money;
+- never mark a plan as executable when its cost exceeds the spendable budget;
+- avoid producing only an unaffordable plan when a smaller affordable plan
+  exists;
+- distinguish executable opportunities from theoretical opportunities.
 
 Evaluators adapt domain-specific analysis to the shared strategic model.
 

@@ -9,7 +9,10 @@ import { analyzeInfrastructureUpgrades } from "./infrastructure-upgrade-analyzer
 import { planPurchasedServers, type PurchasedServerPlan } from "./purchased-server-planner";
 
 export interface InfrastructureStrategicOpportunity extends StrategicOpportunity {
+  availableMoney: number;
   reserveRequired: number;
+  spendableBudget: number;
+  planCost: number;
   affordable: boolean;
   currentPurchasedRam: number;
   projectedPurchasedRam: number;
@@ -24,6 +27,9 @@ export interface InfrastructureStrategicOpportunity extends StrategicOpportunity
 export interface InfrastructureStrategicOpportunityEvaluation {
   evaluatorId: string;
   report: InfrastructureReport;
+  availableMoney: number;
+  requiredReserve: number;
+  spendableBudget: number;
   purchasedServerPlan: PurchasedServerPlan;
   opportunities: InfrastructureStrategicOpportunity[];
   skippedReason: string | null;
@@ -45,8 +51,10 @@ export class InfrastructureStrategicOpportunityEvaluator
     context: StrategicEvaluationContext
   ): InfrastructureStrategicOpportunityEvaluation {
     const report = buildInfrastructureReport(this.ns);
+    const requiredReserve = Math.max(0, context.financialReserve);
+    const spendableBudget = calculateSpendableBudget(context.availableMoney, requiredReserve);
     const purchasedServerPlan = planPurchasedServers(this.ns, {
-      budget: context.availableMoney,
+      budget: spendableBudget,
       reserve: 0,
       recommendations: report.upgradeOptions,
     });
@@ -55,6 +63,9 @@ export class InfrastructureStrategicOpportunityEvaluator
       return {
         evaluatorId: this.id,
         report,
+        availableMoney: context.availableMoney,
+        requiredReserve,
+        spendableBudget,
         purchasedServerPlan,
         opportunities: [],
         skippedReason: purchasedServerPlan.reason,
@@ -64,8 +75,19 @@ export class InfrastructureStrategicOpportunityEvaluator
     return {
       evaluatorId: this.id,
       report,
+      availableMoney: context.availableMoney,
+      requiredReserve,
+      spendableBudget,
       purchasedServerPlan,
-      opportunities: [createPurchasedServerOpportunity(report, purchasedServerPlan, context)],
+      opportunities: [
+        createPurchasedServerOpportunity(
+          report,
+          purchasedServerPlan,
+          context,
+          requiredReserve,
+          spendableBudget
+        ),
+      ],
       skippedReason: null,
     };
   }
@@ -88,9 +110,11 @@ function buildInfrastructureReport(ns: NS): InfrastructureReport {
 function createPurchasedServerOpportunity(
   report: InfrastructureReport,
   plan: PurchasedServerPlan,
-  context: StrategicEvaluationContext
+  context: StrategicEvaluationContext,
+  requiredReserve: number,
+  spendableBudget: number
 ): InfrastructureStrategicOpportunity {
-  const affordable = context.availableMoney - plan.totalCost >= context.financialReserve;
+  const affordable = plan.totalCost <= spendableBudget;
   const projectedTotalRootedRam = report.totalRootedRam + plan.netRamGain;
   const relativeCapacityIncrease = calculateRelativeIncrease(
     report.totalRootedRam,
@@ -110,7 +134,10 @@ function createPurchasedServerOpportunity(
     reason:
       `Purchased server plan adds ${formatRam(plan.netRamGain)} RAM ` +
       `for ${plan.steps.length} action(s).`,
-    reserveRequired: context.financialReserve,
+    availableMoney: context.availableMoney,
+    reserveRequired: requiredReserve,
+    spendableBudget,
+    planCost: plan.totalCost,
     affordable,
     currentPurchasedRam: plan.currentPurchasedRam,
     projectedPurchasedRam: plan.projectedPurchasedRam,
@@ -121,6 +148,10 @@ function createPurchasedServerOpportunity(
     ramEfficiency: plan.efficiency,
     scope: "purchased-servers",
   };
+}
+
+function calculateSpendableBudget(availableMoney: number, requiredReserve: number): number {
+  return Math.max(0, availableMoney - requiredReserve);
 }
 
 function calculateRelativeIncrease(current: number, projected: number): number {

@@ -7,9 +7,12 @@ import type { StrategicEvaluationContext } from "../strategy";
 
 export async function main(ns: NS): Promise<void> {
   runAffordablePurchasedServerOpportunityTest();
-  runReserveBlockedOpportunityTest();
+  runBudgetReserveSpendablePlanningTest();
+  runReserveEqualsBudgetTest();
+  runReserveExceedsBudgetTest();
+  runPlanBelowSpendableBudgetTest();
+  runNoAffordablePlanTest();
   runNoUsefulUpgradeTest();
-  runEmptyPlanTest();
   runDeterministicResultTest();
   runMetricPropagationTest();
   runNoExecutionTest();
@@ -34,21 +37,105 @@ function runAffordablePurchasedServerOpportunityTest(): void {
   }
 }
 
-function runReserveBlockedOpportunityTest(): void {
-  const fakeNs = createInfrastructureNs({ money: 10_000 });
+function runBudgetReserveSpendablePlanningTest(): void {
+  const fakeNs = createInfrastructureNs({
+    money: 1_000_000,
+    ramLimit: 1024,
+  });
   const evaluation = evaluate(fakeNs, {
-    availableMoney: 10_000,
-    financialReserve: 5_000,
+    availableMoney: 1_000_000,
+    financialReserve: 100_000,
     horizonSeconds: 3_600,
   });
   const opportunity = evaluation.opportunities[0];
 
   if (!opportunity) {
-    throw new Error("Expected opportunity to remain visible when blocked by reserve.");
+    throw new Error("Expected purchased server opportunity under spendable budget.");
   }
 
-  if (opportunity.affordable) {
-    throw new Error("Expected opportunity to be unaffordable because of the reserve.");
+  if (evaluation.spendableBudget !== 900_000) {
+    throw new Error(`Expected spendable budget 900000, got ${evaluation.spendableBudget}.`);
+  }
+
+  if (opportunity.planCost !== 900_000 || opportunity.netRamGain !== 900) {
+    throw new Error(
+      `Expected optimal plan cost/gain 900000/900, got ${opportunity.planCost}/${opportunity.netRamGain}.`
+    );
+  }
+
+  if (!opportunity.affordable) {
+    throw new Error("Expected spendable-budget plan to be affordable.");
+  }
+
+  if (opportunity.availableMoney !== 1_000_000 || opportunity.reserveRequired !== 100_000) {
+    throw new Error("Expected available money and required reserve to be preserved.");
+  }
+}
+
+function runReserveEqualsBudgetTest(): void {
+  const fakeNs = createInfrastructureNs({ money: 100_000, ramLimit: 1024 });
+  const evaluation = evaluate(fakeNs, {
+    availableMoney: 100_000,
+    financialReserve: 100_000,
+    horizonSeconds: 3_600,
+  });
+
+  if (evaluation.spendableBudget !== 0 || evaluation.opportunities.length !== 0) {
+    throw new Error("Expected no opportunity when reserve equals available budget.");
+  }
+}
+
+function runReserveExceedsBudgetTest(): void {
+  const fakeNs = createInfrastructureNs({ money: 100_000, ramLimit: 1024 });
+  const evaluation = evaluate(fakeNs, {
+    availableMoney: 100_000,
+    financialReserve: 150_000,
+    horizonSeconds: 3_600,
+  });
+
+  if (evaluation.spendableBudget !== 0 || evaluation.opportunities.length !== 0) {
+    throw new Error("Expected no opportunity when reserve exceeds available budget.");
+  }
+}
+
+function runPlanBelowSpendableBudgetTest(): void {
+  const fakeNs = createInfrastructureNs({
+    money: 20_000,
+    serverLimit: 1,
+    ramLimit: 16,
+  });
+  const evaluation = evaluate(fakeNs, {
+    availableMoney: 20_000,
+    financialReserve: 0,
+    horizonSeconds: 3_600,
+  });
+  const opportunity = evaluation.opportunities[0];
+
+  if (!opportunity) {
+    throw new Error("Expected opportunity with plan below spendable budget.");
+  }
+
+  if (opportunity.planCost !== 16_000 || opportunity.spendableBudget !== 20_000) {
+    throw new Error(
+      `Expected plan cost 16000 below spendable 20000, got ${opportunity.planCost}/${opportunity.spendableBudget}.`
+    );
+  }
+}
+
+function runNoAffordablePlanTest(): void {
+  const fakeNs = createInfrastructureNs({ money: 1_999, ramLimit: 16 });
+  const evaluation = evaluate(fakeNs, {
+    availableMoney: 1_999,
+    financialReserve: 0,
+    horizonSeconds: 3_600,
+  });
+
+  if (evaluation.opportunities.length !== 0) {
+    throw new Error("Expected no opportunity when no action fits the spendable budget.");
+  }
+
+  if (!evaluation.skippedReason?.includes("No purchased server investment")) {
+    throw new Error(`Expected no-affordable-plan reason, got ${evaluation.skippedReason ?? "none"}.`);
   }
 }
 
@@ -70,23 +157,6 @@ function runNoUsefulUpgradeTest(): void {
 
   if (!evaluation.skippedReason) {
     throw new Error("Expected explicit skipped reason when no useful upgrade exists.");
-  }
-}
-
-function runEmptyPlanTest(): void {
-  const fakeNs = createInfrastructureNs({ money: 1_999 });
-  const evaluation = evaluate(fakeNs, {
-    availableMoney: 1_999,
-    financialReserve: 0,
-    horizonSeconds: 3_600,
-  });
-
-  if (evaluation.opportunities.length !== 0) {
-    throw new Error("Expected no opportunity when the purchased server plan is empty.");
-  }
-
-  if (!evaluation.skippedReason?.includes("No purchased server investment")) {
-    throw new Error(`Expected plan-empty reason, got ${evaluation.skippedReason ?? "none"}.`);
   }
 }
 
@@ -141,6 +211,14 @@ function runMetricPropagationTest(): void {
 
   if (opportunity.cost !== evaluation.purchasedServerPlan.totalCost) {
     throw new Error("Expected opportunity cost to come from purchased server plan.");
+  }
+
+  if (opportunity.planCost !== evaluation.purchasedServerPlan.totalCost) {
+    throw new Error("Expected opportunity plan cost to come from purchased server plan.");
+  }
+
+  if (opportunity.spendableBudget !== evaluation.spendableBudget) {
+    throw new Error("Expected opportunity spendable budget to match evaluation.");
   }
 
   if (opportunity.ramEfficiency !== evaluation.purchasedServerPlan.efficiency) {
@@ -200,6 +278,8 @@ interface FakeInfrastructureOptions {
   money: number;
   purchasedServers?: string[];
   ram?: Record<string, number>;
+  ramLimit?: number;
+  serverLimit?: number;
 }
 
 interface FakeInfrastructureNs extends NS {
@@ -238,8 +318,8 @@ function createInfrastructureNs(options: FakeInfrastructureOptions): FakeInfrast
     },
     cloud: {
       getServerNames: () => [...purchasedServers],
-      getServerLimit: () => 25,
-      getRamLimit: () => 16,
+      getServerLimit: () => options.serverLimit ?? 25,
+      getRamLimit: () => options.ramLimit ?? 16,
       getServerCost: (serverRam: number) => serverRam * 1_000,
       getServerUpgradeCost: (server: string, targetRam: number) => {
         const currentRam = ram[server] ?? 0;

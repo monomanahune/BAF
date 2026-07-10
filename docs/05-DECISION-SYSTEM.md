@@ -79,6 +79,34 @@ StrategicOpportunity
 At this stage, opportunities are produced for inspection and testing only.
 They are not yet selected or executed automatically.
 
+## Budget and reserve handling
+
+Strategic evaluators must apply financial reserves before generating executable
+plans.
+
+```text
+Available money
+      ↓
+Subtract required reserve
+      ↓
+Spendable budget
+      ↓
+Domain planner
+      ↓
+Affordable strategic opportunity
+```
+
+A plan generated from the gross budget must not be presented as the current
+executable recommendation when it violates the configured reserve.
+
+Evaluators may optionally expose both:
+
+the best currently affordable opportunity;
+the best theoretical opportunity without the reserve constraint.
+
+These two concepts must never be confused.
+
+
 ## Decision hierarchy
 
 Strategic decisions constrain tactical decisions.

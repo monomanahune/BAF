@@ -277,3 +277,36 @@ The first concrete evaluator targets purchased server infrastructure.
   common model.
 - Runtime behaviour remains unchanged until the strategic layer is explicitly
   integrated.
+
+
+## Decision 0015
+
+Financial reserves are applied before strategic planning.
+
+### Context
+
+A strategic evaluator may receive both available money and a required financial
+reserve.
+
+If the domain planner receives the gross budget, it may produce an optimal plan
+that cannot be executed without consuming the reserve.
+
+### Decision
+
+The spendable budget is calculated before invoking a domain planner:
+
+```text
+spendable budget = max(0, available money - financial reserve)
+```
+
+Domain planners optimise within the spendable budget.
+
+An evaluator may expose a separate theoretical opportunity based on the gross
+budget, but the executable recommendation must preserve the reserve.
+
+### Consequences
+Recommended opportunities are directly executable.
+Financial reserves are consistently preserved.
+Smaller affordable plans are preferred over larger unaffordable plans.
+The distinction between executable and theoretical opportunities remains
+explicit.
