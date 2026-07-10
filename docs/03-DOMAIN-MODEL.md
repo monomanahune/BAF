@@ -52,3 +52,18 @@ Fields typically include:
 The recommendation is advisory only.
 
 Execution is performed by dedicated managers or future automation.
+
+## PurchasedServerPlan
+
+Represents a complete purchased server upgrade strategy.
+
+A plan may include:
+
+- purchasing new servers
+- replacing existing servers
+- estimated total cost
+- estimated total RAM gain
+
+The planner produces plans.
+
+The executor performs them.

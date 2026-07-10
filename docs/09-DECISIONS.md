@@ -80,3 +80,26 @@ Dedicated executors perform infrastructure modifications.
 - Infrastructure decisions become testable.
 - Future upgrade strategies can be added without modifying execution code.
 - Automatic purchasing can be introduced later without redesigning the architecture.
+
+
+## Decision 0008
+
+Infrastructure analysis and infrastructure planning are separate responsibilities.
+
+### Context
+
+Infrastructure investment often involves multiple purchases.
+
+Choosing a single upgrade does not necessarily produce the best long-term result.
+
+### Decision
+
+The analyzer evaluates available upgrade options.
+
+The planner computes the optimal upgrade strategy according to the available budget.
+
+### Consequences
+
+Infrastructure optimisation becomes extensible.
+
+Future investment strategies can evolve independently from the analysis phase.
