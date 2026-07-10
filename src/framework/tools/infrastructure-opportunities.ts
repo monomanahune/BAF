@@ -1,6 +1,6 @@
 import type { NS } from "@ns";
 import { InfrastructureStrategicOpportunityEvaluator } from "../infrastructure/infrastructure-strategic-opportunity-evaluator";
-import type { StrategicEvaluationContext } from "../strategy";
+import type { StrategicEvaluationContext } from "../strategy/strategic-decision";
 
 export async function main(ns: NS): Promise<void> {
   const context = getContext(ns);

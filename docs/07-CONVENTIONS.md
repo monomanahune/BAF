@@ -43,6 +43,23 @@ Repository -> Engine
 Manager -> Repository mutation
 Strategy -> Engine
 
+Current advisory strategic path:
+
+```text
+StrategicEvaluationContext
+    -> StrategicOpportunityEvaluator
+    -> StrategicEvaluationResult
+    -> StrategicDecisionEngine
+    -> StrategicDecisionCycleResult
+```
+
+Forbidden:
+StrategicDecisionEngine -> Domain Executor
+StrategicDecisionEngine -> Tactical Manager
+StrategicDecisionEngine -> Engine
+StrategicOpportunityEvaluator -> StrategicDecision selection
+
+
 ## Investment Planning
 
 Investment planners must:
@@ -98,6 +115,44 @@ Strategic opportunity evaluators must:
 Evaluators adapt domain-specific analysis to the shared strategic model.
 
 They do not select the globally best opportunity.
+
+Each evaluator must return a structured StrategicEvaluationResult.
+
+The result must keep these concepts separate:
+
+- executable opportunities;
+- theoretical opportunities;
+- unavailable or skipped opportunities;
+- evaluation failures.
+
+During the first StrategicDecisionEngine version, each domain should expose at
+most one recommended executable opportunity per evaluation cycle.
+
+Additional alternatives may be exposed as theoretical or diagnostic
+opportunities.
+
+## Strategic Decision Engine
+
+The Strategic Decision Engine must:
+
+- operate on one immutable StrategicEvaluationContext per cycle;
+- invoke evaluators in deterministic order;
+- preserve evaluator results for diagnostics;
+- consider only executable opportunities during selection;
+- preserve traceability from decision to opportunity;
+- return an explicit result when no decision is possible;
+- return an explicit ambiguous result when several executable opportunities
+  exist;
+- never invent a global strategic score;
+- never execute strategic actions;
+- never modify domain plans;
+- never call tactical managers or engines;
+- remain deterministic for identical context and evaluator results.
+
+Evaluator ordering must not affect the selected result.
+
+The first engine may select a decision only when exactly one executable
+opportunity exists.
 
 ## Testing
 

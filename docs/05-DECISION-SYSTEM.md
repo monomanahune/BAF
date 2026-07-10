@@ -49,8 +49,12 @@ Examples:
 Strategic decisions should be based on estimated return on investment (ROI)
 rather than immediate bottlenecks.
 
-The current codebase only defines strategic models and evaluator interfaces.
-No StrategicDecisionEngine is implemented or called by the autopilot yet.
+The current strategic system defines shared models, evaluator interfaces and
+an advisory StrategicDecisionEngine.
+
+The engine is not called by the autopilot.
+
+It is initially exposed only through isolated tests and diagnostic tools.
 
 ## Strategic opportunity evaluation
 
@@ -78,6 +82,45 @@ StrategicOpportunity
 
 At this stage, opportunities are produced for inspection and testing only.
 They are not yet selected or executed automatically.
+
+## Strategic decision cycle
+
+One strategic decision cycle follows this pipeline:
+
+```text
+StrategicEvaluationContext
+        ↓
+Evaluate each registered strategic domain
+        ↓
+Collect StrategicEvaluationResults
+        ↓
+Extract executable opportunities
+        ↓
+Apply the current selection policy
+        ↓
+Produce StrategicDecisionCycleResult
+```
+
+The first selection policy does not compare heterogeneous strategic value.
+
+It behaves as follows:
+
+No executable opportunity
+→ No decision
+
+One executable opportunity
+→ Advisory StrategicDecision
+
+Multiple executable opportunities
+→ Ambiguous cycle result
+
+An ambiguous result is valid and expected.
+
+It indicates that the framework requires a future comparison policy rather
+than an arbitrary implementation choice.
+
+
+
 
 ## Budget and reserve handling
 
@@ -125,3 +168,23 @@ Invest in infrastructure.
 
 Tactical decision:
 Allocate 100% RAM to XP farming.
+
+
+## Advisory boundary
+
+A selected StrategicDecision:
+
+- records what the framework currently recommends;
+- explains the source opportunity and expected impact;
+- may later be reviewed by a planner, approval component or executor;
+- does not authorize execution by itself.
+
+The StrategicDecisionEngine must not:
+
+- purchase infrastructure;
+- buy or install augmentations;
+- start faction work;
+- trigger a reset;
+- invoke domain executors;
+- modify tactical execution policy;
+- alter plans returned by domain planners.

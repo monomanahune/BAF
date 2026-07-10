@@ -137,8 +137,56 @@ into an opportunity containing:
 - financial reserve requirements
 - a human-readable explanation
 
-No StrategicDecisionEngine is active yet, and the autopilot does not call the
-strategic layer.
+The first StrategicDecisionEngine is advisory only.
+
+It coordinates one strategic evaluation cycle by:
+
+- invoking registered strategic opportunity evaluators;
+- collecting their results;
+- identifying executable opportunities;
+- producing a selected StrategicDecision when selection is unambiguous;
+- returning an explicit diagnostic result when no decision can be selected.
+
+The engine does not execute strategic actions.
+
+It is exposed only through isolated tools and tests in its first version.
+The autopilot does not call the strategic layer.
+
+### Strategic Decision Engine
+
+The Strategic Decision Engine transforms domain opportunities into an advisory
+strategic decision.
+
+Typical flow:
+
+```text
+StrategicEvaluationContext
+        ↓
+Registered StrategicOpportunityEvaluators
+        ↓
+StrategicEvaluationResults
+        ↓
+StrategicDecisionEngine
+        ↓
+StrategicDecisionCycleResult
+```
+
+The engine depends only on shared strategy contracts.
+
+It must not contain infrastructure, augmentation, Hacknet or other
+domain-specific heuristics.
+
+The first selection policy is intentionally conservative:
+
+no executable opportunity produces no decision;
+exactly one executable opportunity produces one advisory decision;
+multiple executable opportunities produce an ambiguous result.
+
+Cross-domain scoring is deferred until the framework has reliable comparable
+metrics.
+
+
+This preserves the existing rule that domain evaluators produce opportunities while a central component selects, but does not execute, them.
 
 ### Managers
 Orchestrate engines. Never execute scripts directly.

@@ -30,6 +30,11 @@ function runReputationGapRegressionTest(): void {
   const fakeNs = {
     getServerMoneyAvailable: () => 1_500,
     singularity: {
+      checkFactionInvitations: () => [],
+      joinFaction: () => true,
+      workForFaction: () => true,
+      getOwnedAugmentations: () => [],
+      getAugmentationsFromFaction: () => [],
       getFactionRep: (faction: string) => {
         if (faction === "CyberSec") return 100;
         if (faction === "NiteSec") return 1_000;

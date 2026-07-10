@@ -46,9 +46,11 @@ export interface StrategicOpportunity {
 
 export interface StrategicDecision {
   id: string;
+  cycleId: string;
   kind: StrategicDecisionKind;
   domain: StrategicDomain;
   opportunityId: string;
+  sourceOpportunity: StrategicOpportunity;
   status: StrategicDecisionStatus;
   priority: number;
   cost: number;
@@ -57,10 +59,12 @@ export interface StrategicDecision {
   reserveRequired: number;
   impact: StrategicImpact;
   reason: string;
+  originalReason: string;
 }
 
 export interface StrategicDecisionInput {
   id: string;
+  cycleId?: string;
   kind: StrategicDecisionKind;
   opportunity: StrategicOpportunity;
   status?: StrategicDecisionStatus;
@@ -72,9 +76,11 @@ export interface StrategicDecisionInput {
 export function createStrategicDecision(input: StrategicDecisionInput): StrategicDecision {
   return {
     id: input.id,
+    cycleId: input.cycleId ?? "manual",
     kind: input.kind,
     domain: input.opportunity.domain,
     opportunityId: input.opportunity.id,
+    sourceOpportunity: input.opportunity,
     status: input.status ?? "candidate",
     priority: input.priority ?? 0,
     cost: input.opportunity.cost,
@@ -83,6 +89,7 @@ export function createStrategicDecision(input: StrategicDecisionInput): Strategi
     reserveRequired: input.reserveRequired ?? 0,
     impact: input.opportunity.impact,
     reason: input.reason ?? input.opportunity.reason,
+    originalReason: input.opportunity.reason,
   };
 }
 

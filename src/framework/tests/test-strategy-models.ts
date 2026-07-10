@@ -5,8 +5,8 @@ import {
   createStrategicDecision,
   isStrategicOpportunityAffordable,
   type StrategicOpportunity,
-  type StrategicOpportunityEvaluator,
-} from "../strategy";
+} from "../strategy/strategic-decision";
+import type { StrategicOpportunityEvaluator } from "../strategy/strategic-evaluator";
 
 export async function main(ns: NS): Promise<void> {
   runRoiTest();
@@ -107,16 +107,28 @@ function runEvaluatorContractTest(): void {
   const evaluator: StrategicOpportunityEvaluator = {
     id: "test-evaluator",
     domain: "infrastructure",
-    evaluateOpportunities: () => [createOpportunity("infra", 100, 150)],
+    evaluate: () => ({
+      evaluatorId: "test-evaluator",
+      domain: "infrastructure",
+      status: "completed",
+      executableOpportunities: [createOpportunity("infra", 100, 150)],
+      theoreticalOpportunities: [],
+      skippedReason: null,
+      diagnostic: "test evaluator",
+      errors: [],
+    }),
   };
 
-  const opportunities = evaluator.evaluateOpportunities({
+  const result = evaluator.evaluate({
     availableMoney: 1_000,
     financialReserve: 100,
     horizonSeconds: 3_600,
   });
 
-  if (opportunities.length !== 1 || opportunities[0]?.domain !== evaluator.domain) {
+  if (
+    result.executableOpportunities.length !== 1 ||
+    result.executableOpportunities[0]?.domain !== evaluator.domain
+  ) {
     throw new Error("Expected evaluator contract to return matching opportunities.");
   }
 }

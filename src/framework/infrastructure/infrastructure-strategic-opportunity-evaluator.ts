@@ -3,8 +3,11 @@ import type { InfrastructureReport } from "../managers/infrastructure-manager";
 import {
   type StrategicEvaluationContext,
   type StrategicOpportunity,
-} from "../strategy";
-import type { StrategicOpportunityEvaluator } from "../strategy/strategic-evaluator";
+} from "../strategy/strategic-decision";
+import type {
+  StrategicEvaluationResult,
+  StrategicOpportunityEvaluator,
+} from "../strategy/strategic-evaluator";
 import { analyzeInfrastructureUpgrades } from "./infrastructure-upgrade-analyzer";
 import { planPurchasedServers, type PurchasedServerPlan } from "./purchased-server-planner";
 
@@ -43,8 +46,32 @@ export class InfrastructureStrategicOpportunityEvaluator
 
   constructor(private readonly ns: NS) {}
 
-  evaluateOpportunities(context: StrategicEvaluationContext): StrategicOpportunity[] {
-    return this.evaluateInfrastructureOpportunities(context).opportunities;
+  evaluate(context: StrategicEvaluationContext): StrategicEvaluationResult {
+    const evaluation = this.evaluateInfrastructureOpportunities(context);
+
+    if (evaluation.opportunities.length === 0) {
+      return {
+        evaluatorId: this.id,
+        domain: this.domain,
+        status: "no-opportunity",
+        executableOpportunities: [],
+        theoreticalOpportunities: [],
+        skippedReason: evaluation.skippedReason,
+        diagnostic: evaluation.skippedReason ?? "No infrastructure opportunity is available.",
+        errors: [],
+      };
+    }
+
+    return {
+      evaluatorId: this.id,
+      domain: this.domain,
+      status: "completed",
+      executableOpportunities: evaluation.opportunities.filter((opportunity) => opportunity.affordable),
+      theoreticalOpportunities: evaluation.opportunities.filter((opportunity) => !opportunity.affordable),
+      skippedReason: null,
+      diagnostic: `Produced ${evaluation.opportunities.length} infrastructure opportunity.`,
+      errors: [],
+    };
   }
 
   evaluateInfrastructureOpportunities(

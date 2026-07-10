@@ -17,7 +17,13 @@ Resource allocation:
 Observed metrics at a given instant.
 
 ## Decision (future)
-Abstract executable action.
+
+Reserved placeholder for a possible generic action abstraction.
+
+It is not currently used by the strategic decision system.
+
+A StrategicDecision is advisory and must not be treated as an executable
+action.
 
 ## StrategicOpportunity
 
@@ -57,6 +63,19 @@ Typical fields include:
 Strategic decisions are advisory model objects until a dedicated planner or
 executor consumes them.
 
+In the first StrategicDecisionEngine version, a StrategicDecision represents
+an advisory selection derived from exactly one executable opportunity.
+
+It must retain traceability to:
+
+- the source opportunity;
+- the strategic evaluation cycle;
+- the evaluator domain;
+- the original cost and expected impact;
+- the explanation used during selection.
+
+A selected strategic decision is not an execution command.
+
 ## StrategicOpportunityEvaluator
 
 Represents a component that can expose opportunities to a future
@@ -64,6 +83,25 @@ StrategicDecisionEngine.
 
 An evaluator observes one strategic domain and returns opportunities. It does
 not execute actions.
+
+## StrategicEvaluationResult
+
+Represents the result returned by one strategic opportunity evaluator.
+
+Typical fields include:
+
+- strategic domain
+- evaluation status
+- executable opportunities
+- theoretical opportunities
+- skipped reason
+- diagnostic explanation
+- evaluation errors, when applicable
+
+Executable and theoretical opportunities must remain separate.
+
+An evaluator result may contain no opportunity when the domain has no useful
+action under the current context.
 
 ## StrategicEvaluationContext
 
@@ -92,6 +130,66 @@ available money, to their planners.
 An evaluator may expose an unaffordable opportunity for diagnostic purposes,
 but it must clearly distinguish it from the best executable opportunity under
 the current reserve constraint.
+
+## StrategicDecisionCycleResult
+
+Represents the complete outcome of one strategic decision cycle.
+
+Typical fields include:
+
+- cycle status
+- evaluation timestamp
+- evaluation context
+- collected evaluator results
+- executable opportunity count
+- selected decision, when one was selected
+- diagnostic explanation
+- ambiguity reasons
+- evaluation errors
+
+Possible cycle statuses include:
+
+- `selected`
+- `no-opportunity`
+- `ambiguous`
+- `evaluation-failed`
+
+A cycle result is advisory only.
+
+It does not imply that any strategic action was approved or executed.
+
+## StrategicDecisionEngine
+
+Represents the component responsible for coordinating one strategic evaluation
+cycle and producing a StrategicDecisionCycleResult.
+
+The engine:
+
+- receives one immutable StrategicEvaluationContext;
+- invokes registered StrategicOpportunityEvaluators;
+- collects their evaluation results;
+- considers only executable opportunities for selection;
+- preserves theoretical opportunities for diagnostics;
+- produces no side effects;
+- performs no execution.
+
+The first implementation does not calculate a global strategic score.
+
+Its deterministic selection rule is:
+
+```text
+0 executable opportunities:
+    return no-opportunity
+
+1 executable opportunity:
+    create one advisory StrategicDecision
+
+more than 1 executable opportunity:
+    return ambiguous without selecting a decision
+```
+
+The engine must not choose between heterogeneous opportunities until a
+dedicated comparison policy is defined.
 
 ## InfrastructureStrategicOpportunity
 

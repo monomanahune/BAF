@@ -22,22 +22,23 @@
 - Purchased Server Executor
 - Strategic Decision Models
 - Infrastructure Strategic Opportunity Evaluator
+- Strategic Decision Engine v1
 
 ## In Progress
 
-- Strategic Decision System
 - ETA-driven optimisation
 
 ## Planned
 
-1. Strategic Decision Engine
-2. Infrastructure investment integration
-3. Portfolio Money Manager
-4. Hacknet Manager
-5. Sleeve Manager
-6. Bladeburner Manager
-7. Gang Manager
-8. Corporation Manager
+1. Strategic comparison policy
+2. Strategic execution approval boundary
+3. Infrastructure investment integration
+4. Portfolio Money Manager
+5. Hacknet Manager
+6. Sleeve Manager
+7. Bladeburner Manager
+8. Gang Manager
+9. Corporation Manager
 
 ## Future Improvements
 

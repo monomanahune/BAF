@@ -5,21 +5,55 @@ import type {
   StrategicOpportunity,
 } from "./strategic-decision";
 
+export type StrategicEvaluationStatus =
+  | "completed"
+  | "no-opportunity"
+  | "skipped"
+  | "failed";
+
+export type StrategicDecisionCycleStatus =
+  | "selected"
+  | "no-opportunity"
+  | "ambiguous"
+  | "evaluation-failed";
+
+export interface StrategicEvaluationError {
+  evaluatorId: string;
+  domain: StrategicDomain;
+  message: string;
+}
+
+export interface StrategicEvaluationResult {
+  evaluatorId: string;
+  domain: StrategicDomain;
+  status: StrategicEvaluationStatus;
+  executableOpportunities: StrategicOpportunity[];
+  theoreticalOpportunities: StrategicOpportunity[];
+  skippedReason: string | null;
+  diagnostic: string;
+  errors: StrategicEvaluationError[];
+}
+
+export interface StrategicDecisionCycleResult<
+  TContext extends StrategicEvaluationContext = StrategicEvaluationContext
+> {
+  cycleId: string;
+  status: StrategicDecisionCycleStatus;
+  context: TContext;
+  evaluatorResults: StrategicEvaluationResult[];
+  executableOpportunityCount: number;
+  selectedDecision: StrategicDecision | null;
+  diagnostic: string;
+  ambiguityReasons: string[];
+  errors: StrategicEvaluationError[];
+}
+
 export interface StrategicOpportunityEvaluator<
   TContext extends StrategicEvaluationContext = StrategicEvaluationContext
 > {
   id: string;
   domain: StrategicDomain;
-  evaluateOpportunities: (context: TContext) => StrategicOpportunity[];
-}
-
-export interface StrategicDecisionEvaluation<
-  TContext extends StrategicEvaluationContext = StrategicEvaluationContext
-> {
-  context: TContext;
-  opportunities: StrategicOpportunity[];
-  decisions: StrategicDecision[];
-  recommendedDecision: StrategicDecision | null;
+  evaluate: (context: TContext) => StrategicEvaluationResult;
 }
 
 export interface StrategicDecisionEngine<
@@ -28,5 +62,5 @@ export interface StrategicDecisionEngine<
   evaluate: (
     context: TContext,
     evaluators: StrategicOpportunityEvaluator<TContext>[]
-  ) => StrategicDecisionEvaluation<TContext>;
+  ) => StrategicDecisionCycleResult<TContext>;
 }

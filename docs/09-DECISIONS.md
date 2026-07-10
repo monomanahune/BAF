@@ -310,3 +310,75 @@ Financial reserves are consistently preserved.
 Smaller affordable plans are preferred over larger unaffordable plans.
 The distinction between executable and theoretical opportunities remains
 explicit.
+
+
+## Decision 0016
+
+The first Strategic Decision Engine is advisory and uses conservative
+selection.
+
+### Context
+
+Domain-specific strategic opportunity evaluators can now expose long-term
+opportunities through a shared model.
+
+The framework needs a component responsible for coordinating evaluations and
+transforming opportunities into strategic decisions.
+
+However, the current opportunity model does not yet provide a reliable common
+unit for comparing heterogeneous impacts such as:
+
+- compute-capacity gain;
+- augmentation progression;
+- faction reputation;
+- passive income;
+- BitNode completion ETA.
+
+Introducing a synthetic score at this stage would create unsupported strategic
+assumptions.
+
+### Decision
+
+The first StrategicDecisionEngine coordinates one immutable strategic
+evaluation cycle.
+
+It:
+
+- invokes registered StrategicOpportunityEvaluators;
+- collects structured StrategicEvaluationResults;
+- separates executable and theoretical opportunities;
+- creates an advisory StrategicDecision when selection is unambiguous;
+- returns a complete StrategicDecisionCycleResult;
+- performs no execution.
+
+Its initial deterministic selection policy is:
+
+```text
+0 executable opportunities
+→ no decision
+
+1 executable opportunity
+→ select one advisory StrategicDecision
+
+more than 1 executable opportunity
+→ ambiguous result and no selected decision
+```
+
+The engine is initially accessible only through isolated tests and diagnostic
+tools.
+
+It is not called by the autopilot.
+
+### Consequences
+- The strategic evaluation lifecycle becomes explicit and testable.
+- Strategic decisions remain traceable to their source opportunities.
+- Evaluator failures and skipped domains become observable.
+- The framework can produce advisory decisions without enabling automatic
+purchases or irreversible actions.
+- Cross-domain optimisation is deferred until reliable comparison policies
+exist.
+- Adding a second executable strategic domain will intentionally produce an
+ambiguous result until a comparison policy is introduced.
+
+This decision follows the incremental approach established by Decisions 0013–0015: contracts first, domain evaluators second, advisory selection next, and execution only later.
+
