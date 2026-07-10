@@ -82,7 +82,7 @@ Dedicated executors perform infrastructure modifications.
 - Automatic purchasing can be introduced later without redesigning the architecture.
 
 
-## Decision 0008
+## Decision 0009
 
 Infrastructure analysis and infrastructure planning are separate responsibilities.
 
@@ -103,3 +103,42 @@ The planner computes the optimal upgrade strategy according to the available bud
 Infrastructure optimisation becomes extensible.
 
 Future investment strategies can evolve independently from the analysis phase.
+
+
+## Decision 0010
+
+Purchased server planning is solved as a constrained optimisation problem.
+
+### Context
+
+Purchased server investment is constrained by:
+
+- the available budget
+- the purchased server slot limit
+- the maximum server RAM
+- the RAM of existing purchased servers
+
+Selecting the individually most efficient server does not necessarily produce
+the largest total RAM gain.
+
+### Decision
+
+The Purchased Server Planner evaluates complete investment plans and selects
+the plan that maximises net RAM gain within the configured constraints.
+
+The planner remains advisory and does not perform purchases.
+
+Planner output is deterministic for identical inputs. Actions are ordered by
+target RAM descending, then by hostname, so manual review and future execution
+can consume a stable plan.
+
+The configured financial reserve is treated as unavailable budget.
+
+### Consequences
+
+- Plans can contain servers of different RAM sizes.
+- The selected plan may favour absolute RAM gain over per-server efficiency.
+- Plan optimality must be covered by dedicated validation tests.
+- Plan reports include current and projected purchased RAM, cost, efficiency,
+  slots used before and after, and preserved reserve.
+- Execution remains the responsibility of a separate component.

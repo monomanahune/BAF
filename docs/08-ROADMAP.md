@@ -17,6 +17,8 @@
 - Infrastructure upgrade analysis
 - Bottleneck Analyzer
 - Progress subsystem
+- Purchased Server Planner
+- Purchased Server Plan Validation
 
 ## In Progress
 
@@ -25,15 +27,14 @@
 
 ## Planned
 
-1. Purchased Server Planner
-2. Purchased Server Executor
-3. Home Upgrade Analyzer
-4. Portfolio Money Manager
-5. Hacknet Manager
-6. Sleeve Manager
-7. Bladeburner Manager
-8. Gang Manager
-9. Corporation Manager
+1. Purchased Server Executor
+2. Infrastructure investment integration
+3. Portfolio Money Manager
+4. Hacknet Manager
+5. Sleeve Manager
+6. Bladeburner Manager
+7. Gang Manager
+8. Corporation Manager
 
 ## Future Improvements
 

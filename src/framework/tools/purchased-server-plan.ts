@@ -5,16 +5,24 @@ import { planPurchasedServers } from "../infrastructure/purchased-server-planner
 export async function main(ns: NS): Promise<void> {
   const analysis = analyzeInfrastructureUpgrades(ns);
   const budget = getBudget(ns);
+  const reserve = getReserve(ns);
   const plan = planPurchasedServers(ns, {
     budget,
+    reserve,
     recommendations: analysis.options,
   });
 
   ns.tprint("[PURCHASED] Investment plan");
   ns.tprint(`  ${padLabel("Budget")}${formatMoney(plan.budget)}`);
+  ns.tprint(`  ${padLabel("Reserve")}${formatMoney(plan.reserve)}`);
+  ns.tprint(`  ${padLabel("Spendable")}${formatMoney(plan.spendableBudget)}`);
   ns.tprint(`  ${padLabel("Total cost")}${formatMoney(plan.totalCost)}`);
   ns.tprint(`  ${padLabel("Remaining")}${formatMoney(plan.remainingBudget)}`);
-  ns.tprint(`  ${padLabel("RAM gain")}${formatRam(plan.totalRamGain)}`);
+  ns.tprint(`  ${padLabel("Current RAM")}${formatRam(plan.currentPurchasedRam)}`);
+  ns.tprint(`  ${padLabel("Projected RAM")}${formatRam(plan.projectedPurchasedRam)}`);
+  ns.tprint(`  ${padLabel("Net RAM gain")}${formatRam(plan.netRamGain)}`);
+  ns.tprint(`  ${padLabel("Efficiency")}${formatRamPerTrillion(plan.efficiency)} / $1t`);
+  ns.tprint(`  ${padLabel("Slots")}${plan.slotsUsedBefore} -> ${plan.slotsUsedAfter}`);
   ns.tprint(`  ${padLabel("Actions")}${plan.steps.length}`);
   ns.tprint(`  ${plan.reason}`);
 
@@ -41,19 +49,29 @@ export async function main(ns: NS): Promise<void> {
 function getBudget(ns: NS): number {
   const rawBudget = ns.args[0];
 
-  if (typeof rawBudget === "number" && Number.isFinite(rawBudget) && rawBudget >= 0) {
-    return rawBudget;
+  return parseNonNegativeNumber(rawBudget) ?? ns.getServerMoneyAvailable("home");
+}
+
+function getReserve(ns: NS): number {
+  const rawReserve = ns.args[1];
+
+  return parseNonNegativeNumber(rawReserve) ?? 0;
+}
+
+function parseNonNegativeNumber(value: string | number | boolean): number | null {
+  if (typeof value === "number" && Number.isFinite(value) && value >= 0) {
+    return value;
   }
 
-  if (typeof rawBudget === "string") {
-    const parsed = Number(rawBudget);
+  if (typeof value === "string") {
+    const parsed = Number(value);
 
     if (Number.isFinite(parsed) && parsed >= 0) {
       return parsed;
     }
   }
 
-  return ns.getServerMoneyAvailable("home");
+  return null;
 }
 
 function formatRam(ram: number): string {
@@ -62,6 +80,20 @@ function formatRam(ram: number): string {
   }
 
   return `${ram.toFixed(1)}GB`;
+}
+
+function formatRamPerTrillion(efficiency: number): string {
+  const terabytesPerTrillion = (efficiency * 1_000_000_000_000) / 1024;
+
+  if (terabytesPerTrillion >= 100) {
+    return `${terabytesPerTrillion.toFixed(0)}TB`;
+  }
+
+  if (terabytesPerTrillion >= 10) {
+    return `${terabytesPerTrillion.toFixed(1)}TB`;
+  }
+
+  return `${terabytesPerTrillion.toFixed(2)}TB`;
 }
 
 function formatMoney(value: number): string {
@@ -85,5 +117,5 @@ function pad(value: string, length: number): string {
 }
 
 function padLabel(label: string): string {
-  return `${label.padEnd(12, " ")}: `;
+  return `${label.padEnd(14, " ")}: `;
 }

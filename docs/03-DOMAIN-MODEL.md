@@ -55,15 +55,51 @@ Execution is performed by dedicated managers or future automation.
 
 ## PurchasedServerPlan
 
-Represents a complete purchased server upgrade strategy.
+Represents a complete investment plan for purchased servers.
 
-A plan may include:
+A plan contains:
 
-- purchasing new servers
-- replacing existing servers
-- estimated total cost
-- estimated total RAM gain
+- the available investment budget
+- the configured financial reserve
+- the spendable budget after reserve
+- the current purchased server RAM
+- the projected purchased server RAM after the plan
+- the total planned cost
+- the remaining budget
+- the total net RAM gain
+- the global RAM/cost efficiency
+- the number of purchased server slots used before and after the plan
+- the ordered list of purchase or replacement actions
+- a human-readable explanation of the selected strategy
 
-The planner produces plans.
+The plan must respect:
 
-The executor performs them.
+- the purchased server limit
+- the maximum purchased server RAM
+- the available budget
+- existing purchased servers
+- any configured financial reserve
+
+A plan is advisory and does not modify the game state.
+
+Planner actions are deterministic. They are ordered by target RAM descending,
+then by hostname.
+
+
+## PurchasedServerAction
+
+Represents one step of a purchased server plan.
+
+An action may be:
+
+- `buy`: purchase a new server in an available slot
+- `replace`: replace an existing server with a larger one
+
+Typical fields include:
+
+- action type
+- existing hostname, when replacing a server
+- target RAM
+- net RAM gain
+- cost
+- explanation

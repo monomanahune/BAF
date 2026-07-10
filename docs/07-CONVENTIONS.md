@@ -32,6 +32,21 @@ Engine -> Decision
 Repository -> Engine
 Manager -> Repository mutation
 
+## Investment Planning
+
+Investment planners must:
+
+- produce deterministic results
+- never spend more than the configured budget
+- account for resource limits and existing infrastructure
+- report net gains rather than only target values
+- maximise total net gain under the configured constraints
+- order actions by target RAM descending, then hostname
+- remain advisory until invoked by a dedicated executor
+- support an optional financial reserve
+
+Planner output must be reproducible for the same game state and configuration.
+
 ## Testing
 
 Every major component must have an isolated test script.

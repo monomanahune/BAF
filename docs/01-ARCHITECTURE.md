@@ -71,6 +71,8 @@ Current implementation:
 - `RootEngine` still performs rooting.
 - `InfrastructureUpgradeAnalyzer` reports capacity and compares advisory
   upgrade options.
+- `PurchasedServerPlanner` computes advisory purchased server investment plans
+  from a budget and analyzer output.
 - No infrastructure purchase executor is active yet.
 
 ### Runtime Manager

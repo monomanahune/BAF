@@ -17,15 +17,24 @@ export interface PurchasedServerPlanStep {
 
 export interface PurchasedServerPlan {
   budget: number;
+  spendableBudget: number;
+  reserve: number;
   totalCost: number;
+  currentPurchasedRam: number;
+  projectedPurchasedRam: number;
+  netRamGain: number;
   totalRamGain: number;
+  efficiency: number;
   remainingBudget: number;
+  slotsUsedBefore: number;
+  slotsUsedAfter: number;
   steps: PurchasedServerPlanStep[];
   reason: string;
 }
 
 export interface PurchasedServerPlannerInput {
   budget: number;
+  reserve?: number;
   recommendations: InfrastructureUpgradeOption[];
 }
 
@@ -44,27 +53,43 @@ export function planPurchasedServers(
   input: PurchasedServerPlannerInput
 ): PurchasedServerPlan {
   const budget = Math.max(0, input.budget);
-  const groups = buildInvestmentGroups(ns, budget, input.recommendations);
-  const best = selectBestPlan(groups, budget);
+  const reserve = Math.max(0, input.reserve ?? 0);
+  const spendableBudget = Math.max(0, budget - reserve);
+  const purchasedServers = ns.cloud.getServerNames().sort((a, b) => a.localeCompare(b));
+  const currentPurchasedRam = sumPurchasedRam(ns, purchasedServers);
+  const groups = buildInvestmentGroups(ns, spendableBudget, input.recommendations, purchasedServers);
+  const best = selectBestPlan(groups, spendableBudget);
+  const steps = sortPlanSteps(best.steps);
+  const netRamGain = best.ramGain;
+  const totalCost = best.cost;
+  const buyCount = steps.filter((step) => step.type === "buy").length;
 
   return {
     budget,
-    totalCost: best.cost,
-    totalRamGain: best.ramGain,
-    remainingBudget: budget - best.cost,
-    steps: best.steps,
-    reason: best.steps.length === 0
+    spendableBudget,
+    reserve,
+    totalCost,
+    currentPurchasedRam,
+    projectedPurchasedRam: currentPurchasedRam + netRamGain,
+    netRamGain,
+    totalRamGain: netRamGain,
+    efficiency: calculateEfficiency(netRamGain, totalCost),
+    remainingBudget: budget - totalCost,
+    slotsUsedBefore: purchasedServers.length,
+    slotsUsedAfter: purchasedServers.length + buyCount,
+    steps,
+    reason: steps.length === 0
       ? "No purchased server investment fits the current budget."
-      : `Selected ${best.steps.length} purchased server action(s) for the largest RAM gain within budget.`,
+      : `Selected ${steps.length} purchased server action(s) for the largest RAM gain within budget.`,
   };
 }
 
 function buildInvestmentGroups(
   ns: NS,
   budget: number,
-  recommendations: InfrastructureUpgradeOption[]
+  recommendations: InfrastructureUpgradeOption[],
+  purchasedServers: string[]
 ): InvestmentGroup[] {
-  const purchasedServers = ns.cloud.getServerNames();
   const serverLimit = ns.cloud.getServerLimit();
   const maxRam = ns.cloud.getRamLimit();
   const groups: InvestmentGroup[] = [];
@@ -178,13 +203,7 @@ function selectBestPlan(groups: InvestmentGroup[], budget: number): PlanState {
     states = pruneDominatedStates(nextStates);
   }
 
-  return states.sort((a, b) => {
-    if (b.ramGain !== a.ramGain) {
-      return b.ramGain - a.ramGain;
-    }
-
-    return a.cost - b.cost;
-  })[0] ?? { cost: 0, ramGain: 0, steps: [] };
+  return states.sort(comparePlanStates)[0] ?? { cost: 0, ramGain: 0, steps: [] };
 }
 
 function pruneDominatedStates(states: PlanState[]): PlanState[] {
@@ -193,7 +212,7 @@ function pruneDominatedStates(states: PlanState[]): PlanState[] {
   for (const state of states) {
     const existing = cheapestByGain.get(state.ramGain);
 
-    if (!existing || state.cost < existing.cost) {
+    if (!existing || comparePlanStates(state, existing) < 0) {
       cheapestByGain.set(state.ramGain, state);
     }
   }
@@ -233,6 +252,56 @@ function getRamPowers(maxRam: number): number[] {
 
 function isUsableCost(cost: number, budget: number): boolean {
   return Number.isFinite(cost) && cost > 0 && cost <= budget;
+}
+
+function comparePlanStates(a: PlanState, b: PlanState): number {
+  if (b.ramGain !== a.ramGain) {
+    return b.ramGain - a.ramGain;
+  }
+
+  if (a.cost !== b.cost) {
+    return a.cost - b.cost;
+  }
+
+  if (a.steps.length !== b.steps.length) {
+    return a.steps.length - b.steps.length;
+  }
+
+  return getStepSignature(a.steps).localeCompare(getStepSignature(b.steps));
+}
+
+function sortPlanSteps(steps: PurchasedServerPlanStep[]): PurchasedServerPlanStep[] {
+  return [...steps].sort((a, b) => {
+    if (b.targetRam !== a.targetRam) {
+      return b.targetRam - a.targetRam;
+    }
+
+    const hostCompare = (a.host ?? "").localeCompare(b.host ?? "");
+
+    if (hostCompare !== 0) {
+      return hostCompare;
+    }
+
+    return a.type.localeCompare(b.type);
+  });
+}
+
+function getStepSignature(steps: PurchasedServerPlanStep[]): string {
+  return sortPlanSteps(steps)
+    .map((step) => `${step.targetRam}:${step.host ?? ""}:${step.type}:${step.cost}`)
+    .join("|");
+}
+
+function sumPurchasedRam(ns: NS, servers: string[]): number {
+  return servers.reduce((total, server) => total + ns.getServerMaxRam(server), 0);
+}
+
+function calculateEfficiency(ramGain: number, cost: number): number {
+  if (cost <= 0) {
+    return 0;
+  }
+
+  return ramGain / cost;
 }
 
 function formatRam(ram: number): string {
