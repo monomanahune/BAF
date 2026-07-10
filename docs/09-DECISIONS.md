@@ -180,3 +180,62 @@ The executor is not called by the autopilot.
 - Infrastructure plans can be validated safely before execution.
 - Runtime risks remain controlled.
 - Automatic integration may be added later after sufficient testing.
+
+## Decision 0012
+
+Strategic and tactical decisions are separated.
+
+### Context
+
+The framework now performs both short-term execution decisions and long-term
+investment decisions.
+
+These decisions evolve at different frequencies and optimise different goals.
+
+### Decision
+
+The decision system is divided into:
+
+- Tactical decisions
+- Strategic decisions
+
+Tactical decisions optimise the current execution cycle.
+
+Strategic decisions optimise long-term progression using ROI and ETA analysis.
+
+### Consequences
+
+- Infrastructure investments become independent from runtime execution.
+- Future investment systems (Hacknet, Corporation, Sleeves, etc.) can reuse the same strategic layer.
+- Tactical execution remains simple and reactive.
+
+
+## Decision 0013
+
+The strategic layer starts as models and interfaces only.
+
+### Context
+
+Strategic automation will eventually compare long-term opportunities across
+multiple domains.
+
+Introducing a StrategicDecisionEngine too early would couple investment logic
+to runtime behavior before the contracts are stable.
+
+### Decision
+
+The first `framework/strategy` package defines:
+
+- strategic opportunities
+- strategic decisions
+- strategic evaluation context
+- opportunity evaluator interfaces
+- future StrategicDecisionEngine interface
+
+It does not implement an engine and is not called by the autopilot.
+
+### Consequences
+
+- Future strategic systems can share a common vocabulary.
+- Runtime behavior remains unchanged.
+- Tactical and strategic decision code can evolve independently.

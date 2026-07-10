@@ -18,7 +18,13 @@ Scheduler
 - allocates RAM and threads only
 
 Decision layer
-- contains every strategic choice
+- contains tactical choices for the current cycle
+
+Strategy layer
+- models long-term choices
+- exposes evaluator contracts
+- does not execute actions
+- is not called from runtime until explicitly integrated
 
 ## Dependency rule
 
@@ -26,11 +32,16 @@ Allowed:
 
 Autopilot -> Decision -> Managers -> Engines -> Scheduler
 
+Future strategic path:
+
+Strategy -> Planner -> Executor
+
 Forbidden:
 
 Engine -> Decision
 Repository -> Engine
 Manager -> Repository mutation
+Strategy -> Engine
 
 ## Investment Planning
 

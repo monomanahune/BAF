@@ -19,6 +19,52 @@ Observed metrics at a given instant.
 ## Decision (future)
 Abstract executable action.
 
+## StrategicOpportunity
+
+Represents a long-term opportunity that may be evaluated by a future strategic
+decision engine.
+
+Typical fields include:
+
+- unique id
+- strategic domain
+- title
+- cost
+- expected value
+- horizon
+- expected impact
+- human-readable reason
+
+## StrategicDecision
+
+Represents a selected or candidate long-term decision.
+
+Typical fields include:
+
+- unique id
+- decision kind
+- strategic domain
+- linked opportunity id
+- status
+- priority
+- cost
+- expected value
+- ROI
+- required reserve
+- expected impact
+- explanation
+
+Strategic decisions are advisory model objects until a dedicated planner or
+executor consumes them.
+
+## StrategicOpportunityEvaluator
+
+Represents a component that can expose opportunities to a future
+StrategicDecisionEngine.
+
+An evaluator observes one strategic domain and returns opportunities. It does
+not execute actions.
+
 ## InfrastructureReport
 
 Represents the current execution infrastructure.

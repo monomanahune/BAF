@@ -16,7 +16,23 @@ Framework primitives shared by multiple subsystems, such as repositories,
 execution requests and execution engines.
 
 ### decision
-Strategic reasoning (RunState, Bottleneck, ExecutionPolicy).
+Tactical reasoning for the current runtime cycle:
+
+- RunState
+- Bottleneck
+- ExecutionPolicy
+
+This package should not own long-term investment planning.
+
+### strategy
+Strategic decision models and contracts.
+
+This package defines future-facing abstractions for long-term decisions such
+as infrastructure investment, augmentations, programs, Hacknet, factions or
+BitNode completion.
+
+It currently contains models, helpers and interfaces only. It does not execute
+actions and is not called by the autopilot.
 
 ### managers
 Orchestrate engines. Never execute scripts directly.

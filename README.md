@@ -19,6 +19,9 @@ The project is intentionally modular so that future systems
 (Corporation, Sleeves, Hacknet, Bladeburner, Gangs...) can plug into the
 same decision pipeline.
 
+The current runtime uses tactical decisions only. Strategic decision models
+exist as architecture groundwork, but no StrategicDecisionEngine is active yet.
+
 See `docs/00-VISION.md` first.
 
 ## Current entry point

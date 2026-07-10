@@ -101,6 +101,23 @@ Determines what currently limits progression.
 ### Execution Policy
 Transforms the bottleneck into RAM allocation and execution priorities.
 
+### Tactical Decision Layer
+The `framework/decision` package contains short-lived decisions for the
+current control loop: run state, bottleneck analysis and execution policy.
+
+These decisions are recomputed frequently and should not perform long-term
+investment planning.
+
+### Strategic Layer
+The `framework/strategy` package defines the model and interfaces for future
+long-term decisions.
+
+Strategic decisions represent investments or progression choices such as
+infrastructure purchases, augmentations, Hacknet growth or BitNode completion.
+
+The current implementation only defines contracts and model helpers. No
+StrategicDecisionEngine is active, and the autopilot does not call this layer.
+
 ### Managers
 Orchestrate engines. Never execute scripts directly.
 
@@ -112,4 +129,3 @@ Transforms budgets into thread allocations.
 
 ### Target Manager
 Selects runtime targets using common targeting utilities.
-
