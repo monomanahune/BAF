@@ -1,10 +1,10 @@
 import type { NS } from "@ns";
 
 // Current framework entry point.
-import { rootAll } from "./lib/engine";
-import { findBestTarget } from "./framework/common/targeting";
 import { allocateRam, createRamBudget } from "./framework/scheduler/ram-allocator";
 import { stopScriptsEverywhere } from "./framework/core/execution-engine";
+import { runInfrastructureManager } from "./framework/managers/infrastructure-manager";
+import { selectAutopilotTargets } from "./framework/managers/target-manager";
 import { isMoneyTargetPrepared, runMoneyManager } from "./framework/managers/money-manager";
 import { runXpManager } from "./framework/managers/xp-manager";
 import { runShareManager } from "./framework/managers/share-manager";
@@ -31,7 +31,7 @@ export async function main(ns: NS): Promise<void> {
   let lastSignature = "";
 
   while (true) {
-    rootAll(ns);
+    runInfrastructureManager(ns);
 
     const ctx = new GameContext(ns);
     const state = determineRunState(ns, ctx);
@@ -57,8 +57,7 @@ export async function main(ns: NS): Promise<void> {
 
     const allocation = allocateRam(ns, policy, MANAGED_SCRIPTS); 
 
-    const moneyTarget = findBestTarget(ns, "money") ?? "n00dles";
-    const xpTarget = findBestTarget(ns, "xp") ?? "joesguns";
+    const { moneyTarget, xpTarget } = selectAutopilotTargets(ns);
 
     const moneyRam = sumRam(allocation.money);
     const xpRam = sumRam(allocation.xp);
