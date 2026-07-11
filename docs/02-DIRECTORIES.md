@@ -70,6 +70,23 @@ remain domain-specific.
 The first concrete advisor targets BitNode progression and should live in a
 progression-oriented domain package rather than in `framework/strategy`.
 
+The strategy package also contains the shared strategic execution readiness
+contracts and generic readiness evaluator.
+
+Readiness evaluation remains separate from opportunity comparison and domain
+execution.
+
+Suggested responsibilities include:
+
+- readiness snapshot and condition models;
+- generic readiness evaluation;
+- readiness diagnostics;
+- conservative abstention when facts are stale, missing or unsatisfied.
+
+Domain-specific components may later produce readiness observations, but the
+generic evaluator must not depend directly on infrastructure, augmentations,
+Hacknet or other domain implementations.
+
 Current implementation:
 
 - `strategic-decision.ts` defines shared strategic models.
@@ -81,6 +98,8 @@ Current implementation:
   contracts.
 - `strategic-objective-resolver.ts` implements advisory objective resolution.
 - `strategic-objective-cycle.ts` coordinates one advisory objective cycle and preserves diagnostics.
+- `strategic-execution-readiness.ts` defines readiness contracts and the
+  conservative advisory readiness evaluator.
 - a progression-domain advisor produces BitNode progression objective
   candidates from an explicit progression snapshot.
 
@@ -141,6 +160,10 @@ Current implementation:
   advisor and advisor-to-resolver flow.
 - `framework/tests/test-strategic-objective-cycle.ts` covers the generic cycle
   and the real BitNode advisor integration.
+- `framework/tests/test-strategic-execution-readiness.ts` covers the generic
+  readiness evaluator and status precedence.
+- `framework/tools/strategic-readiness.ts` exposes explicit manual readiness
+  diagnostic scenarios.
 
 
 ### state

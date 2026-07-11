@@ -59,6 +59,9 @@ StrategicGoal
     -> StrategicComparisonPolicy
     -> StrategicComparisonResult
     -> StrategicDecisionCycleResult
+    -> StrategicExecutionReadinessSnapshot
+    -> StrategicExecutionReadinessEvaluator
+    -> StrategicExecutionReadinessResult
 ```
 
 Forbidden:
@@ -88,6 +91,12 @@ StrategicObjectiveCycle -> StrategicOpportunityEvaluator
 StrategicObjectiveCycle -> StrategicDecisionEngine
 StrategicObjectiveCycle -> Tactical Manager
 StrategicObjectiveCycle -> Engine
+StrategicExecutionReadinessEvaluator -> StrategicOpportunityEvaluator
+StrategicExecutionReadinessEvaluator -> StrategicComparisonPolicy
+StrategicExecutionReadinessEvaluator -> Domain Planner
+StrategicExecutionReadinessEvaluator -> Domain Executor
+StrategicExecutionReadinessEvaluator -> Tactical Manager
+StrategicExecutionReadinessEvaluator -> Engine
 
 
 ## Investment Planning
@@ -200,6 +209,41 @@ Objective candidate sources must:
 - expose evidence and blocking reasons;
 - never select the final objective;
 - never execute actions.
+
+## Strategic Execution Readiness
+
+Strategic execution readiness evaluators must:
+
+- receive one complete StrategicDecisionCycleResult;
+- receive one fresh immutable StrategicExecutionReadinessSnapshot;
+- require one explicitly selected StrategicDecision;
+- validate decision-to-opportunity traceability;
+- validate decision identity, StrategicGoal and StrategicObjective consistency;
+- calculate the current spendable budget from current money and reserve;
+- reject decisions that are no longer affordable;
+- reject stale decisions when a maximum age is configured;
+- aggregate explicit readiness conditions deterministically;
+- preserve waiting, blocking and unknown conditions for diagnostics;
+- treat unknown required facts conservatively;
+- return explicit `ready`, `waiting`, `blocked`, `stale` or `invalid` status;
+- remain deterministic for identical inputs;
+- perform no execution;
+- remain isolated from the autopilot in the first version.
+
+Strategic execution readiness evaluators must not:
+
+- compare StrategicOpportunities;
+- select a replacement StrategicDecision;
+- modify the selected decision or source opportunity;
+- recalculate or optimise a domain plan;
+- query repositories directly;
+- invoke domain planners or executors;
+- call tactical managers or engines;
+- interpret condition identifiers, titles or free text as hidden rules;
+- treat a `ready` result as execution authorization.
+
+A domain executor must still validate its exact plan immediately before any
+mutation.
 
 ## Strategic Opportunity Evaluators
 

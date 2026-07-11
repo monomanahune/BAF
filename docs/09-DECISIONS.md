@@ -657,3 +657,112 @@ It is not called by the autopilot.
 - A later strategic decision cycle can consume the resolved context.
 - Multi-source aggregation is not over-engineered before it is needed.
 - Runtime behavior remains unchanged.
+
+## Decision 0021
+
+Strategic decision selection and strategic execution readiness are separate
+responsibilities.
+
+### Context
+
+The framework can now:
+
+- resolve an active StrategicObjective;
+- evaluate domain StrategicOpportunities;
+- compare executable opportunities;
+- select one advisory StrategicDecision.
+
+A selected decision identifies the currently preferred opportunity.
+
+It does not prove that the decision is still safe and appropriate to execute
+at a later instant.
+
+Relevant facts may change between selection and execution, including:
+
+- available money;
+- configured financial reserve;
+- active StrategicGoal or StrategicObjective;
+- current RunState;
+- cooldowns or waiting conditions;
+- domain-specific blockers;
+- decision freshness.
+
+Placing these checks inside the StrategicDecisionEngine would mix opportunity
+selection with execution timing.
+
+Placing them only inside a domain executor would make the strategic approval
+boundary implicit and difficult to diagnose.
+
+### Decision
+
+A StrategicExecutionReadinessEvaluator is introduced after the
+StrategicDecisionEngine.
+
+It receives:
+
+- one complete StrategicDecisionCycleResult containing one selected decision;
+- one fresh immutable StrategicExecutionReadinessSnapshot;
+- explicit readiness options such as maximum decision age.
+
+It returns one StrategicExecutionReadinessResult with one of these statuses:
+
+- `ready`;
+- `waiting`;
+- `blocked`;
+- `stale`;
+- `invalid`.
+
+The first evaluator validates only explicit shared facts:
+
+- selected-cycle validity;
+- decision-to-opportunity traceability;
+- decision identity;
+- StrategicGoal and StrategicObjective consistency;
+- decision freshness;
+- current affordability after preserving the configured reserve;
+- explicit readiness conditions.
+
+Status precedence is deterministic:
+
+```text
+invalid
+> stale
+> blocked
+> waiting
+> ready
+```
+
+Unknown required conditions are treated conservatively as blocking while
+remaining separately visible in diagnostics.
+
+The evaluator:
+
+- does not compare opportunities;
+- does not select another decision;
+- does not alter the selected opportunity or domain plan;
+- does not query repositories;
+- does not invoke planners, managers, engines or executors;
+- performs no side effects.
+
+A `ready` result is advisory only.
+
+It does not authorize execution by itself and does not replace the final plan
+validation performed by a domain executor immediately before mutation.
+
+The first version is exposed only through isolated tests and a diagnostic tool.
+
+It is not called by the autopilot.
+
+### Consequences
+
+- Strategic selection remains focused on choosing the preferred opportunity.
+- Execution timing becomes explicit, deterministic and diagnosable.
+- Changed goals, objectives, budgets and stale decisions are detected before a
+  future execution handoff.
+- Waiting and blocking states remain distinct.
+- Unknown readiness facts are never silently accepted.
+- Domain-specific readiness observations can be added later without coupling
+  them to the generic evaluator.
+- Domain executors retain responsibility for immediate pre-mutation validation.
+- Automatic strategic execution remains deferred.
+- Runtime behavior remains unchanged.

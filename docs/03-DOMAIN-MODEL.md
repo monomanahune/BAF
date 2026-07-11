@@ -646,6 +646,153 @@ comparison policy was invoked.
 The engine must preserve the StrategicComparisonResult in the decision cycle
 result.
 
+## StrategicExecutionReadinessCondition
+
+Represents one explicit condition that affects whether a selected strategic
+decision may proceed toward approval or execution.
+
+Typical fields include:
+
+- condition identifier;
+- condition kind;
+- condition status;
+- source;
+- observed value or evidence;
+- human-readable explanation.
+
+Supported condition statuses are:
+
+- `satisfied`;
+- `waiting`;
+- `blocked`;
+- `unknown`.
+
+A condition is an observed readiness fact, not an execution command.
+
+Domain-specific facts may be represented as explicit conditions, but the
+generic readiness evaluator must not infer their meaning from identifiers,
+titles or free text.
+
+Unknown conditions must never be treated as satisfied.
+
+## StrategicExecutionReadinessSnapshot
+
+Represents the fresh immutable state used to evaluate the readiness of one
+selected StrategicDecision.
+
+Typical fields include:
+
+- observation timestamp;
+- decision identifier being assessed;
+- active StrategicGoal;
+- active StrategicObjective;
+- available money;
+- configured financial reserve;
+- current RunState;
+- explicit readiness conditions;
+- optional snapshot warnings.
+
+The snapshot contains observations only.
+
+It must not select opportunities, approve execution or perform actions.
+
+The spendable budget is calculated as:
+
+```text
+spendable budget = max(0, available money - financial reserve)
+```
+
+The first implementation receives the snapshot explicitly.
+It does not introduce repository or autopilot integration.
+
+## StrategicExecutionReadinessResult
+
+Represents the advisory result of evaluating whether one selected strategic
+decision is ready to move toward approval or execution.
+
+Typical fields include:
+
+- readiness status;
+- decision identifier;
+- evaluation timestamp;
+- decision age;
+- spendable budget;
+- required decision cost;
+- evaluated conditions;
+- satisfied conditions;
+- waiting conditions;
+- blocking conditions;
+- unknown conditions;
+- validation failures;
+- diagnostic explanation.
+
+Supported readiness statuses are:
+
+- `ready`;
+- `waiting`;
+- `blocked`;
+- `stale`;
+- `invalid`.
+
+Status precedence is deterministic:
+
+```text
+invalid
+> stale
+> blocked
+> waiting
+> ready
+```
+
+Unknown conditions produce `blocked` readiness in the first conservative
+implementation, while remaining separately visible in diagnostics.
+
+The result is advisory and has no side effects.
+
+A `ready` result is not an execution command and does not bypass domain
+executor validation.
+
+## StrategicExecutionReadinessEvaluator
+
+Represents the component responsible for determining whether one selected
+StrategicDecision is currently ready to move toward a future approval or
+execution boundary.
+
+The evaluator receives:
+
+- one StrategicDecisionCycleResult;
+- one fresh StrategicExecutionReadinessSnapshot;
+- explicit readiness options such as maximum decision age.
+
+The evaluator:
+
+- requires the decision cycle to contain one selected decision;
+- validates traceability to the selected StrategicOpportunity;
+- verifies that snapshot and decision identities match;
+- verifies that the active StrategicGoal and StrategicObjective have not
+  changed;
+- verifies decision freshness when a maximum age is configured;
+- recomputes the current spendable budget from snapshot observations;
+- verifies that the selected decision remains affordable;
+- aggregates explicit readiness conditions conservatively;
+- returns one deterministic StrategicExecutionReadinessResult;
+- performs no execution.
+
+The evaluator must not:
+
+- compare opportunities;
+- choose another StrategicDecision;
+- modify the selected decision;
+- recalculate or alter a domain plan;
+- query repositories;
+- invoke planners, managers, engines or executors;
+- authorize automatic execution.
+
+The first implementation is generic and advisory.
+
+Domain-specific readiness observation is outside its responsibility and may be
+added later only when a real execution integration requires it.
+
 ## InfrastructureStrategicOpportunity
 
 Represents an infrastructure investment expressed through the generic

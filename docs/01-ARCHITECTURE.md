@@ -334,6 +334,65 @@ into synthetic values.
 
 This preserves the existing rule that domain evaluators produce opportunities while a central component selects, but does not execute, them.
 
+### Strategic Execution Readiness
+
+Strategic Execution Readiness determines whether one selected advisory
+StrategicDecision is currently safe and appropriate to hand to a future
+strategic execution approval or execution component.
+
+Typical flow:
+
+```text
+StrategicDecisionCycleResult
+        ↓
+Selected StrategicDecision
+        ↓
+Fresh StrategicExecutionReadinessSnapshot
+        ↓
+StrategicExecutionReadinessEvaluator
+        ↓
+StrategicExecutionReadinessResult
+        ↓
+Future approval or domain executor
+```
+
+Readiness is evaluated after strategic opportunity selection.
+
+It does not compare opportunities and it does not reconsider which decision
+should win.
+
+The evaluator operates only on explicit shared facts and readiness conditions.
+It may determine that a selected decision is:
+
+- `ready`;
+- `waiting`;
+- `blocked`;
+- `stale`;
+- `invalid`.
+
+The first implementation is advisory and conservative.
+
+It validates:
+
+- that the input cycle selected exactly one decision;
+- that decision-to-opportunity traceability is complete;
+- that the current strategic goal and objective still match the decision;
+- that the decision has not exceeded the configured maximum age;
+- that its cost still fits within the current spendable budget;
+- that all explicitly supplied readiness conditions are satisfied.
+
+A waiting, blocked, unknown or stale condition prevents readiness.
+Unknown domain facts must never be interpreted as satisfied.
+
+The evaluator does not query repositories, recalculate plans, invoke domain
+planners or perform pre-execution mutations.
+
+It does not replace the final validation performed by a domain executor
+immediately before execution.
+
+The first version is exposed only through isolated tests and a diagnostic tool.
+It is not called by the autopilot and does not authorize automatic execution.
+
 ### Strategic Comparison Policy
 
 The Strategic Comparison Policy compares executable strategic opportunities.

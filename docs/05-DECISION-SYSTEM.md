@@ -396,6 +396,98 @@ Tactical decision:
 Allocate 100% RAM to XP farming.
 
 
+## Strategic execution readiness
+
+A selected StrategicDecision answers:
+
+```text
+Which opportunity is currently preferred?
+```
+
+It does not answer:
+
+```text
+Is the decision still safe and appropriate to execute now?
+```
+
+Strategic Execution Readiness introduces a separate advisory step after
+selection:
+
+```text
+StrategicDecisionCycleResult
+        ↓
+Selected StrategicDecision
+        ↓
+Fresh StrategicExecutionReadinessSnapshot
+        ↓
+StrategicExecutionReadinessEvaluator
+        ↓
+ready | waiting | blocked | stale | invalid
+```
+
+This step must not rerun opportunity comparison or replace the selected
+decision.
+
+The first evaluator uses only shared explicit facts:
+
+1. validate that the decision cycle selected one decision;
+2. validate decision and opportunity traceability;
+3. validate snapshot identity, goal and objective consistency;
+4. validate decision freshness;
+5. recompute the current spendable budget;
+6. validate current affordability;
+7. aggregate explicit readiness conditions.
+
+Readiness status precedence is:
+
+```text
+invalid
+> stale
+> blocked
+> waiting
+> ready
+```
+
+Examples:
+
+- a changed active objective makes the assessment `invalid`;
+- an expired decision makes it `stale`;
+- insufficient spendable money makes it `blocked`;
+- an explicit cooldown condition makes it `waiting`;
+- missing or unknown required evidence makes it `blocked`;
+- only a fully valid, fresh, affordable decision with all conditions satisfied
+  becomes `ready`.
+
+A readiness snapshot is immutable and supplied explicitly in v1.
+The evaluator does not read repositories or game state itself.
+
+The first implementation is exposed only through tests and a diagnostic tool.
+It is not integrated into the autopilot.
+
+## Readiness and executor validation
+
+Strategic readiness and executor validation are different boundaries.
+
+Readiness answers:
+
+```text
+May this selected decision move toward execution?
+```
+
+Executor validation answers:
+
+```text
+Can this exact domain plan still be applied safely immediately before mutation?
+```
+
+Therefore a `ready` result:
+
+- remains advisory;
+- does not authorize execution by itself;
+- does not bypass plan validation;
+- does not remove dry-run or reserve checks;
+- may become obsolete before an executor runs.
+
 ## Advisory boundary
 
 A selected StrategicDecision:
