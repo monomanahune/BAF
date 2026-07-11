@@ -30,8 +30,15 @@ StrategicGoal
 → StrategicDecisionCycleResult
 → StrategicExecutionReadinessEvaluator
 → StrategicAdvisoryCycleResult
+→ Explicit StrategicExecutionApproval
+→ StrategicExecutionGateway
+→ StrategicExecutionHandoffResult
+→ Future domain-specific execution adapter
 ```
 
 The StrategicAdvisoryCycle coordinates this flow for diagnostics and tests.
 
 It is not part of the Autopilot execution loop and does not invoke any executor.
+
+The Strategic Execution Gateway creates a handoff only. It does not resolve a
+domain plan or invoke a domain executor.

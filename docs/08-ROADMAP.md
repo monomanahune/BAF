@@ -29,6 +29,7 @@
 - Strategic Objective Cycle v1
 - Strategic Execution Readiness v1
 - Strategic Advisory Cycle v1
+- Strategic Execution Gateway v1
 
 ## In Progress
 
@@ -36,7 +37,7 @@
 
 ## Planned
 
-1. Strategic execution approval and domain handoff
+1. Infrastructure strategic execution adapter
 2. Infrastructure investment integration
 3. Portfolio Money Manager
 4. Hacknet Manager

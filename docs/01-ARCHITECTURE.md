@@ -385,6 +385,60 @@ The first version:
 - is exposed only through isolated tests and one end-to-end diagnostic tool;
 - is not called by the autopilot.
 
+### Strategic Execution Gateway
+
+The Strategic Execution Gateway defines the explicit boundary between advisory
+strategy and future domain execution.
+
+Typical flow:
+
+```text
+StrategicAdvisoryCycleResult
+        ↓
+Ready StrategicExecutionReadinessResult
+        ↓
+Explicit StrategicExecutionApproval
+        ↓
+StrategicExecutionGateway
+        ↓
+StrategicExecutionHandoffResult
+        ↓
+Approved StrategicExecutionHandoff
+        ↓
+Future domain-specific execution adapter
+```
+
+The gateway does not execute a strategic decision.
+
+It validates that:
+
+- the advisory cycle completed with one selected decision;
+- the readiness result is exactly `ready`;
+- the approval refers to the same advisory cycle, decision and opportunity;
+- the approval is explicit and has not expired;
+- decision, opportunity, goal and objective traceability remains complete;
+- the requested execution domain matches the selected opportunity domain.
+
+When validation succeeds, the gateway produces one immutable
+StrategicExecutionHandoff.
+
+The handoff identifies the approved decision and its source opportunity. It
+does not contain an untyped execution payload and it does not recreate or
+modify a domain plan.
+
+A future domain-specific execution adapter remains responsible for resolving
+the referenced domain plan and invoking the appropriate executor.
+
+The first version:
+
+- accepts explicit manual approval only;
+- supports approval, rejection and absence of approval as distinct facts;
+- returns `approved`, `not-approved`, `not-ready`, `stale`, `invalid` or
+  `handoff-failed`;
+- performs no repository reads, planning, executor selection or execution;
+- is exposed only through isolated tests and a diagnostic tool;
+- is not called by the autopilot.
+
 ### Strategic Execution Readiness
 
 Strategic Execution Readiness determines whether one selected advisory

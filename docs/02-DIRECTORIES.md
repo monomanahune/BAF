@@ -87,6 +87,25 @@ Domain-specific components may later produce readiness observations, but the
 generic evaluator must not depend directly on infrastructure, augmentations,
 Hacknet or other domain implementations.
 
+The strategy package also contains the shared strategic execution approval and
+handoff contracts.
+
+The Strategic Execution Gateway remains separate from readiness evaluation and
+domain execution.
+
+Suggested responsibilities include:
+
+- explicit approval models;
+- approval-to-decision traceability validation;
+- immutable execution handoff creation;
+- approval and handoff diagnostics;
+- conservative rejection of missing, stale or mismatched approval.
+
+The generic gateway must not contain domain execution payloads or depend on
+infrastructure, augmentations, Hacknet or other domain executors.
+
+Domain-specific execution adapters remain inside their domain packages.
+
 Current implementation:
 
 - `strategic-decision.ts` defines shared strategic models.
@@ -101,6 +120,12 @@ Current implementation:
 - `strategic-advisory-cycle.ts` coordinates the end-to-end advisory objective, decision and readiness flow without adding decision rules.
 - `strategic-execution-readiness.ts` defines readiness contracts and the
   conservative advisory readiness evaluator.
+- `strategic-execution-gateway.ts` defines explicit approval, handoff contracts
+  and the non-executing strategic gateway.
+- `framework/tools/strategic-execution-gateway.ts` prints approval and handoff
+  diagnostics for manual inspection.
+- `framework/tests/test-strategic-execution-gateway.ts` covers approval,
+  readiness, traceability, staleness and payload-boundary rules.
 - a progression-domain advisor produces BitNode progression objective
   candidates from an explicit progression snapshot.
 

@@ -19,6 +19,7 @@ const TEST_SCRIPTS = [
   "framework/tests/test-strategic-comparison-policy.js",
   "framework/tests/test-strategic-advisory-cycle.js",
   "framework/tests/test-strategic-decision-engine.js",
+  "framework/tests/test-strategic-execution-gateway.js",
   "framework/tests/test-strategic-execution-readiness.js",
   "framework/tests/test-strategic-objective-cycle.js",
   "framework/tests/test-strategic-objective-resolver.js",

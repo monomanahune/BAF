@@ -646,6 +646,151 @@ comparison policy was invoked.
 The engine must preserve the StrategicComparisonResult in the decision cycle
 result.
 
+## StrategicExecutionApproval
+
+Represents an explicit decision to approve or reject the handoff of one ready
+StrategicDecision toward domain execution.
+
+Typical fields include:
+
+- approval identifier;
+- approval status;
+- advisory cycle identifier;
+- decision identifier;
+- opportunity identifier;
+- strategic domain;
+- approver source;
+- approval timestamp;
+- optional expiration timestamp;
+- human-readable reason.
+
+Supported approval statuses are:
+
+- `approved`;
+- `rejected`.
+
+Absence of approval is represented by the absence of an approval object, not by
+inventing an implicit status.
+
+The first version accepts approvals supplied explicitly by a manual diagnostic
+or integration boundary.
+
+An approval is not an execution command and does not bypass executor
+validation.
+
+## StrategicExecutionHandoff
+
+Represents the immutable output produced when one ready StrategicDecision has
+received a valid explicit approval.
+
+Typical fields include:
+
+- handoff identifier;
+- handoff creation timestamp;
+- approval identifier;
+- advisory cycle identifier;
+- decision identifier;
+- opportunity identifier;
+- StrategicGoal;
+- StrategicObjective;
+- strategic domain;
+- decision evaluation timestamp;
+- readiness observation timestamp;
+- approval timestamp;
+- optional handoff expiration timestamp;
+- traceability explanation.
+
+The handoff contains references and traceability only.
+
+It must not contain:
+
+- an untyped domain payload;
+- a recalculated plan;
+- mutable game state;
+- executor options invented by the gateway;
+- authorization to skip final executor validation.
+
+A domain-specific execution adapter may later resolve the referenced immutable
+domain plan and translate the handoff into an executor-specific request.
+
+## StrategicExecutionHandoffResult
+
+Represents the complete result of one approval and handoff attempt.
+
+Typical fields include:
+
+- result status;
+- input advisory cycle summary;
+- selected decision and opportunity traceability;
+- readiness status;
+- approval status;
+- produced StrategicExecutionHandoff, when successful;
+- validation failures;
+- warnings;
+- human-readable explanation.
+
+Supported statuses are:
+
+- `approved`;
+- `not-approved`;
+- `not-ready`;
+- `stale`;
+- `invalid`;
+- `handoff-failed`.
+
+Status precedence is deterministic:
+
+```text
+invalid
+> stale
+> not-ready
+> not-approved
+> handoff-failed
+> approved
+```
+
+`handoff-failed` is reserved for an unexpected failure after all input
+validation succeeded.
+
+The result performs no execution.
+
+## StrategicExecutionGateway
+
+Represents the component responsible for validating explicit strategic
+approval and producing one immutable StrategicExecutionHandoff.
+
+The gateway receives:
+
+- one complete StrategicAdvisoryCycleResult;
+- zero or one explicit StrategicExecutionApproval;
+- immutable gateway options such as maximum approval age and handoff lifetime.
+
+The gateway:
+
+- requires the advisory cycle to contain exactly one selected decision;
+- requires readiness status `ready`;
+- validates approval-to-cycle, decision and opportunity identity;
+- validates strategic domain, goal and objective traceability;
+- rejects expired or stale approvals;
+- creates a deterministic handoff from validated references;
+- returns one StrategicExecutionHandoffResult;
+- performs no side effects.
+
+The gateway must not:
+
+- select or replace a StrategicDecision;
+- reevaluate readiness;
+- compare opportunities;
+- recalculate or retrieve a domain plan;
+- choose a domain executor;
+- create an untyped execution payload;
+- query repositories;
+- invoke planners, managers, engines or executors;
+- mutate tactical policy.
+
+The first implementation accepts explicit manual approval only and remains
+isolated from the autopilot.
+
 ## StrategicExecutionReadinessCondition
 
 Represents one explicit condition that affects whether a selected strategic

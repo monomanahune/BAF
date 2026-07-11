@@ -848,3 +848,58 @@ It is not called by the autopilot.
 - Automatic execution remains deferred.
 - Runtime behavior remains unchanged.
 
+
+
+## Decision 0023
+
+Strategic execution approval and domain execution handoff are explicit and
+separate from readiness and execution.
+
+### Context
+
+The framework can now produce a complete StrategicAdvisoryCycleResult containing
+a resolved objective, selected decision, source opportunity and readiness
+result. A `ready` result means current readiness facts are satisfied; it does
+not mean an irreversible action was approved.
+
+Passing a ready decision directly to an executor would collapse execution
+suitability, explicit approval and domain request translation into one implicit
+step.
+
+### Decision
+
+A StrategicExecutionGateway is introduced after the StrategicAdvisoryCycle.
+It receives one complete advisory result, zero or one explicit
+StrategicExecutionApproval and immutable gateway options.
+
+The first version accepts manual explicit approval only. It validates that the
+cycle contains exactly one selected decision, readiness is exactly `ready`, the
+approval identifies the same cycle, decision and opportunity, goal, objective
+and domain remain consistent, the approval is not expired and traceability is
+complete.
+
+When validation succeeds, it creates one immutable StrategicExecutionHandoff
+containing identifiers, timestamps and traceability only. It contains no
+untyped execution payload and no recalculated domain plan.
+
+The gateway does not infer approval, replace decisions, reevaluate readiness,
+retrieve or modify plans, choose an executor or perform side effects.
+
+A future domain-specific adapter will consume the handoff, resolve the immutable
+domain plan associated with the opportunity and invoke the appropriate existing
+executor. The executor retains final immediate validation responsibility.
+
+The gateway is exposed only through isolated tests and a diagnostic tool and is
+not called by the autopilot.
+
+### Consequences
+
+- Readiness and approval remain distinct facts.
+- Missing, rejected, stale and mismatched approvals are observable.
+- Handoffs are immutable and auditable.
+- The generic strategy package remains free of domain execution payloads.
+- Domain translation remains inside each domain.
+- Existing executor safety rules remain authoritative.
+- Infrastructure can become the first concrete execution adapter.
+- Automatic approval and autopilot integration remain deferred.
+- Runtime behavior remains unchanged.

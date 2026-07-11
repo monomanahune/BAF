@@ -62,6 +62,10 @@ StrategicGoal
     -> StrategicExecutionReadinessSnapshot
     -> StrategicExecutionReadinessEvaluator
     -> StrategicExecutionReadinessResult
+    -> StrategicExecutionApproval
+    -> StrategicExecutionGateway
+    -> StrategicExecutionHandoffResult
+    -> StrategicExecutionHandoff
 ```
 
 Forbidden:
@@ -97,6 +101,13 @@ StrategicExecutionReadinessEvaluator -> Domain Planner
 StrategicExecutionReadinessEvaluator -> Domain Executor
 StrategicExecutionReadinessEvaluator -> Tactical Manager
 StrategicExecutionReadinessEvaluator -> Engine
+StrategicExecutionGateway -> StrategicOpportunityEvaluator
+StrategicExecutionGateway -> StrategicComparisonPolicy
+StrategicExecutionGateway -> StrategicObjectiveResolver
+StrategicExecutionGateway -> Domain Planner
+StrategicExecutionGateway -> Domain Executor
+StrategicExecutionGateway -> Tactical Manager
+StrategicExecutionGateway -> Engine
 
 
 ## Investment Planning
@@ -244,6 +255,30 @@ Strategic execution readiness evaluators must not:
 
 A domain executor must still validate its exact plan immediately before any
 mutation.
+
+## Strategic Execution Approval and Handoff
+
+Strategic execution gateways must:
+
+- receive one complete StrategicAdvisoryCycleResult;
+- require exactly one selected StrategicDecision and readiness status `ready`;
+- receive zero or one explicit StrategicExecutionApproval;
+- validate cycle, decision, opportunity, domain, goal and objective identity;
+- reject expired or stale approvals;
+- create one immutable StrategicExecutionHandoff only after validation;
+- return `approved`, `not-approved`, `not-ready`, `stale`, `invalid` or
+  `handoff-failed`;
+- remain deterministic and perform no execution;
+- remain isolated from the autopilot in v1.
+
+Strategic execution gateways must not infer approval from readiness, approve
+automatically, replace a decision, reevaluate readiness, retrieve or modify a
+domain plan, contain untyped execution payloads, select an executor, query
+repositories or invoke planners, managers, engines or executors.
+
+Domain-specific execution adapters remain inside their domain package. The
+domain executor must validate the exact referenced plan and current game state
+immediately before mutation.
 
 ## Strategic Opportunity Evaluators
 
