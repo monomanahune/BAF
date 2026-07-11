@@ -793,6 +793,59 @@ The first implementation is generic and advisory.
 Domain-specific readiness observation is outside its responsibility and may be
 added later only when a real execution integration requires it.
 
+
+## StrategicAdvisoryCycleResult
+
+Represents the complete diagnostic result of one end-to-end advisory strategic
+cycle.
+
+Typical fields include:
+
+- cycle status;
+- stopping stage, when the full flow did not complete;
+- input StrategicGoal;
+- StrategicObjectiveCycleResult;
+- StrategicDecisionCycleResult, when decision evaluation occurred;
+- StrategicExecutionReadinessResult, when readiness evaluation occurred;
+- warnings and errors;
+- human-readable explanation.
+
+Possible statuses include:
+
+- `objective-unresolved`;
+- `decision-unavailable`;
+- `readiness-not-evaluated`;
+- `ready`;
+- `not-ready`;
+- `cycle-failed`.
+
+The status summarizes where the advisory flow stopped.
+
+It must never replace or reinterpret the detailed status of a nested result.
+
+## StrategicAdvisoryCycle
+
+Represents the coordinator responsible for one complete advisory strategic
+pass.
+
+The cycle:
+
+- receives one explicit StrategicGoal;
+- receives one immutable objective-domain snapshot;
+- invokes the configured StrategicObjectiveCycle;
+- invokes the StrategicDecisionEngine only when an objective was selected;
+- invokes the StrategicExecutionReadinessEvaluator only when one decision was
+  selected and a readiness snapshot is supplied;
+- preserves all intermediate results and diagnostics;
+- stops deterministically when a stage cannot provide the next stage input;
+- performs no objective resolution, opportunity evaluation, comparison or
+  readiness rule itself;
+- performs no execution.
+
+The first implementation receives all inputs explicitly.
+
+It does not collect game state and does not create domain snapshots.
+
 ## InfrastructureStrategicOpportunity
 
 Represents an infrastructure investment expressed through the generic

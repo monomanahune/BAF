@@ -98,6 +98,7 @@ Current implementation:
   contracts.
 - `strategic-objective-resolver.ts` implements advisory objective resolution.
 - `strategic-objective-cycle.ts` coordinates one advisory objective cycle and preserves diagnostics.
+- `strategic-advisory-cycle.ts` coordinates the end-to-end advisory objective, decision and readiness flow without adding decision rules.
 - `strategic-execution-readiness.ts` defines readiness contracts and the
   conservative advisory readiness evaluator.
 - a progression-domain advisor produces BitNode progression objective
@@ -160,10 +161,8 @@ Current implementation:
   advisor and advisor-to-resolver flow.
 - `framework/tests/test-strategic-objective-cycle.ts` covers the generic cycle
   and the real BitNode advisor integration.
-- `framework/tests/test-strategic-execution-readiness.ts` covers the generic
-  readiness evaluator and status precedence.
-- `framework/tools/strategic-readiness.ts` exposes explicit manual readiness
-  diagnostic scenarios.
+- `framework/tools/strategic-advisory-cycle.ts` prints the complete advisory flow for manual inspection.
+- `framework/tests/test-strategic-advisory-cycle.ts` covers stage coordination, short-circuiting and diagnostic preservation.
 
 
 ### state

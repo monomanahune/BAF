@@ -766,3 +766,85 @@ It is not called by the autopilot.
 - Domain executors retain responsibility for immediate pre-mutation validation.
 - Automatic strategic execution remains deferred.
 - Runtime behavior remains unchanged.
+
+## Decision 0022
+
+The complete advisory strategic flow is coordinated by a diagnostic Strategic
+Advisory Cycle.
+
+### Context
+
+The framework now contains three reusable advisory stages:
+
+- StrategicObjectiveCycle;
+- StrategicDecisionEngine;
+- StrategicExecutionReadinessEvaluator.
+
+Diagnostic tools can invoke those stages individually.
+
+Without one coordinator, every future end-to-end diagnostic tool or later
+runtime integration would need to duplicate:
+
+- stage ordering;
+- input handoff;
+- short-circuit behavior;
+- error preservation;
+- readiness invocation conditions;
+- final diagnostic assembly.
+
+That duplication could create inconsistent interpretations of valid objective,
+decision and readiness results.
+
+However, a coordinator must not become a new strategic decision authority.
+
+### Decision
+
+A StrategicAdvisoryCycle coordinates one complete advisory strategic pass.
+
+It:
+
+- receives an explicit StrategicGoal and immutable stage inputs;
+- invokes the StrategicObjectiveCycle first;
+- invokes the StrategicDecisionEngine only when an objective was selected and
+  a resolved StrategicEvaluationContext is available;
+- invokes the StrategicExecutionReadinessEvaluator only when the decision cycle
+  selected exactly one decision and a readiness snapshot is supplied;
+- short-circuits deterministically when a stage cannot produce the required
+  next-stage input;
+- returns a StrategicAdvisoryCycleResult preserving every nested result;
+- reports the stopping stage and a summary status;
+- performs no strategic reasoning of its own;
+- performs no execution.
+
+The summary result may distinguish:
+
+- unresolved objective;
+- unavailable decision;
+- readiness not evaluated;
+- ready;
+- not ready;
+- cycle failure.
+
+The summary must not replace, flatten or reinterpret the detailed status of a
+nested stage.
+
+The first implementation receives snapshots explicitly and does not collect
+game state.
+
+It is exposed only through isolated tests and one end-to-end diagnostic tool.
+
+It is not called by the autopilot.
+
+### Consequences
+
+- The complete advisory strategic flow becomes reusable and testable.
+- Diagnostic tools no longer duplicate stage assembly.
+- Objective, decision and readiness responsibilities remain unchanged.
+- Failure and ambiguity remain visible at their original stage.
+- A missing readiness snapshot remains distinct from a blocked or waiting
+  readiness result.
+- Future approval or execution integration can consume one coherent advisory
+  result without coupling directly to every internal stage.
+- Automatic execution remains deferred.
+- Runtime behavior remains unchanged.
+

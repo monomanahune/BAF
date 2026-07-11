@@ -28,6 +28,7 @@
 - BitNode Progression Objective Advisor v1
 - Strategic Objective Cycle v1
 - Strategic Execution Readiness v1
+- Strategic Advisory Cycle v1
 
 ## In Progress
 
@@ -35,15 +36,14 @@
 
 ## Planned
 
-1. Strategic decision cycle diagnostic integration
-2. Strategic execution approval and domain handoff
-3. Infrastructure investment integration
-4. Portfolio Money Manager
-5. Hacknet Manager
-6. Sleeve Manager
-7. Bladeburner Manager
-8. Gang Manager
-9. Corporation Manager
+1. Strategic execution approval and domain handoff
+2. Infrastructure investment integration
+3. Portfolio Money Manager
+4. Hacknet Manager
+5. Sleeve Manager
+6. Bladeburner Manager
+7. Gang Manager
+8. Corporation Manager
 ## Future Improvements
 
 - ETA-based investment optimisation

@@ -334,6 +334,57 @@ into synthetic values.
 
 This preserves the existing rule that domain evaluators produce opportunities while a central component selects, but does not execute, them.
 
+
+### Strategic Advisory Cycle
+
+The Strategic Advisory Cycle coordinates one complete advisory strategic pass.
+
+Typical flow:
+
+```text
+StrategicGoal
+        ↓
+Immutable progression snapshot
+        ↓
+StrategicObjectiveCycle
+        ↓
+Resolved StrategicEvaluationContext
+        ↓
+StrategicDecisionEngine
+        ↓
+StrategicDecisionCycleResult
+        ↓
+Fresh StrategicExecutionReadinessSnapshot
+        ↓
+StrategicExecutionReadinessEvaluator
+        ↓
+StrategicAdvisoryCycleResult
+```
+
+The cycle is an orchestration and diagnostic boundary only.
+
+It delegates:
+
+- objective candidate production and resolution to the StrategicObjectiveCycle;
+- opportunity evaluation and selection to the StrategicDecisionEngine;
+- execution timing assessment to the StrategicExecutionReadinessEvaluator.
+
+It preserves every nested result without replacing or flattening its status.
+
+The cycle stops deterministically when a previous stage cannot produce the
+input required by the next stage. It reports the stopping stage explicitly.
+
+The first version:
+
+- receives all snapshots and contexts explicitly;
+- supports one configured objective candidate source through the existing
+  StrategicObjectiveCycle;
+- invokes readiness only when the decision cycle selected one decision and a
+  readiness snapshot is supplied;
+- performs no repository reads, planning, comparison or execution itself;
+- is exposed only through isolated tests and one end-to-end diagnostic tool;
+- is not called by the autopilot.
+
 ### Strategic Execution Readiness
 
 Strategic Execution Readiness determines whether one selected advisory

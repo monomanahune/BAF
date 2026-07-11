@@ -488,6 +488,58 @@ Therefore a `ready` result:
 - does not remove dry-run or reserve checks;
 - may become obsolete before an executor runs.
 
+
+## Strategic advisory cycle
+
+The StrategicAdvisoryCycle assembles the existing advisory stages into one
+traceable diagnostic flow.
+
+```text
+StrategicGoal
+        ↓
+StrategicObjectiveCycle
+        ↓
+objective selected?
+    no ─────────────→ stop and preserve objective result
+        ↓ yes
+StrategicDecisionEngine
+        ↓
+decision selected?
+    no ─────────────→ stop and preserve decision result
+        ↓ yes
+readiness snapshot supplied?
+    no ─────────────→ readiness-not-evaluated
+        ↓ yes
+StrategicExecutionReadinessEvaluator
+        ↓
+ready | not-ready
+```
+
+The coordinator adds no strategic rule.
+
+It must not:
+
+- produce objective candidates;
+- resolve objectives;
+- evaluate or compare opportunities;
+- reconstruct a StrategicDecision;
+- infer readiness conditions;
+- query repositories;
+- invoke planners, managers, engines or executors;
+- modify tactical policy.
+
+Each nested component remains the sole authority for its own result.
+
+The advisory cycle only:
+
+- validates the presence of the input required by each next stage;
+- invokes stages in the defined order;
+- short-circuits deterministically;
+- preserves nested results, warnings and failures;
+- reports where and why the complete advisory flow stopped.
+
+The first version is diagnostic-only and remains isolated from the autopilot.
+
 ## Advisory boundary
 
 A selected StrategicDecision:

@@ -334,6 +334,28 @@ The first comparison policy uses lexicographic comparison.
 A later policy may use another method only after an explicit architectural
 decision.
 
+
+## Strategic Advisory Cycles
+
+Strategic advisory cycles must:
+
+- coordinate existing strategic stages only;
+- receive an explicit StrategicGoal and immutable input snapshots;
+- invoke the StrategicObjectiveCycle before the StrategicDecisionEngine;
+- invoke readiness only after one decision was selected;
+- preserve every nested result unchanged;
+- expose the stage at which processing stopped;
+- short-circuit deterministically when a required next-stage input is absent;
+- distinguish a missing readiness snapshot from a negative readiness result;
+- remain deterministic for identical inputs and configured components;
+- never duplicate advisor, resolver, evaluator, comparison or readiness rules;
+- never query repositories or construct domain observations;
+- never invoke planners, managers, engines or executors;
+- never authorize execution;
+- remain isolated from the autopilot in v1.
+
+Stable ordering may be used for diagnostic output only.
+
 ## Testing
 
 Every major component must have an isolated test script.
