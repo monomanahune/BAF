@@ -80,6 +80,7 @@ Current implementation:
 - `strategic-objective.ts` defines strategic goal, objective and resolution
   contracts.
 - `strategic-objective-resolver.ts` implements advisory objective resolution.
+- `strategic-objective-cycle.ts` coordinates one advisory objective cycle and preserves diagnostics.
 - a progression-domain advisor produces BitNode progression objective
   candidates from an explicit progression snapshot.
 
@@ -134,9 +135,12 @@ Current implementation:
 - `bitnode-progression-objective-advisor.ts` produces candidates from a
   snapshot and explicit milestones.
 - `framework/tools/bitnode-progression-objectives.ts` prints the advisory
-  candidates and resolver output for manual inspection.
+  cycle, candidates, resolver output and resolved context for manual
+  inspection.
 - `framework/tests/test-bitnode-progression-objective-advisor.ts` covers the
   advisor and advisor-to-resolver flow.
+- `framework/tests/test-strategic-objective-cycle.ts` covers the generic cycle
+  and the real BitNode advisor integration.
 
 
 ### state

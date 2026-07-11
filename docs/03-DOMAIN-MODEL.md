@@ -216,6 +216,7 @@ The resolver:
 - performs no execution.
 
 The first resolver uses lexicographic resolution rather than a weighted score.
+
 ## BitNodeProgressionSnapshot
 
 Represents the immutable factual state used to evaluate progression objectives
@@ -340,6 +341,61 @@ They must not contain execution commands.
 
 The first implementation should define only milestones that can be evaluated
 reliably from the available snapshot.
+
+## StrategicObjectiveCycleResult
+
+Represents the complete result of one advisory objective cycle.
+
+Typical fields include:
+
+- cycle status;
+- StrategicGoal;
+- source identifier;
+- input snapshot metadata;
+- generated StrategicObjectiveCandidates;
+- source diagnostics and warnings;
+- StrategicObjectiveResolution;
+- resolved StrategicEvaluationContext, when an objective was selected;
+- cycle errors;
+- human-readable explanation.
+
+Possible statuses include:
+
+- `selected`;
+- `no-objective`;
+- `ambiguous`;
+- `goal-completed`;
+- `source-failed`;
+- `resolution-failed`.
+
+The result preserves intermediate data for diagnostics.
+
+It does not imply that opportunity evaluation or execution has occurred.
+
+## StrategicObjectiveCycle
+
+Represents the coordinator responsible for one advisory objective resolution
+cycle.
+
+The cycle:
+
+- receives one explicit StrategicGoal;
+- receives one immutable domain snapshot;
+- invokes one configured StrategicObjectiveCandidateSource;
+- passes the generated candidates to the StrategicObjectiveResolver;
+- creates a new immutable StrategicEvaluationContext when an objective is
+  selected;
+- returns one StrategicObjectiveCycleResult;
+- preserves source and resolution diagnostics;
+- performs no opportunity evaluation;
+- performs no execution.
+
+The first implementation supports one candidate source per cycle.
+
+Multi-source candidate aggregation is deferred until more than one real source
+exists.
+
+The cycle must not duplicate milestone rules or resolver logic.
 
 ## StrategicEtaImpact
 

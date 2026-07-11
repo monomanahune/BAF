@@ -138,16 +138,59 @@ Current v1 behavior:
 - candidate order follows the declared milestone order and is never a
   selection rule.
 
+## Strategic objective cycle
+
+The StrategicObjectiveCycle assembles the advisory objective-resolution flow.
+
+```text
+StrategicGoal
+        ↓
+Immutable domain snapshot
+        ↓
+StrategicObjectiveCandidateSource
+        ↓
+StrategicObjectiveCandidates
+        ↓
+StrategicObjectiveResolver
+        ↓
+StrategicObjectiveResolution
+        ↓
+Resolved StrategicEvaluationContext
+```
+
+The cycle is an orchestrator only.
+
+It does not:
+
+- produce candidates itself;
+- contain BitNode progression rules;
+- select an objective independently from the resolver;
+- evaluate StrategicOpportunities;
+- invoke the StrategicDecisionEngine;
+- execute actions.
+
+The cycle preserves all intermediate results so that a diagnostic tool can
+explain:
+
+- which facts were observed;
+- which candidates were produced;
+- why candidates were blocked or completed;
+- how the resolver selected or rejected an objective;
+- which resolved context would be used by later strategic evaluation.
+
+The first version supports one explicit candidate source.
+
+Candidate aggregation across several sources is deferred until a second real
+source exists.
+
 ## Objective resolution cycle
 
 ```text
 StrategicGoal
         ↓
-Observe BitNodeProgressionSnapshot
+StrategicObjectiveCycle
         ↓
-BitNodeProgressionObjectiveAdvisor
-        ↓
-Collect StrategicObjectiveCandidates
+Generate StrategicObjectiveCandidates
         ↓
 Exclude blocked, completed and non-applicable candidates
         ↓
@@ -262,7 +305,7 @@ One strategic decision cycle follows this pipeline:
 ```text
 StrategicGoal
         ↓
-StrategicObjectiveResolver
+StrategicObjectiveCycle
         ↓
 Resolved StrategicEvaluationContext
         ↓

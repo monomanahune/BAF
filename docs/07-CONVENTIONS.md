@@ -47,6 +47,7 @@ Current advisory strategic path:
 
 ```text
 StrategicGoal
+    -> StrategicObjectiveCycle
     -> BitNodeProgressionSnapshot
     -> StrategicObjectiveCandidateSource
     -> StrategicObjectiveResolver
@@ -81,6 +82,12 @@ BitNodeProgressionObjectiveAdvisor -> Domain Planner
 BitNodeProgressionObjectiveAdvisor -> Domain Executor
 BitNodeProgressionObjectiveAdvisor -> Tactical Manager
 BitNodeProgressionObjectiveAdvisor -> Engine
+StrategicObjectiveCycle -> Domain Planner
+StrategicObjectiveCycle -> Domain Executor
+StrategicObjectiveCycle -> StrategicOpportunityEvaluator
+StrategicObjectiveCycle -> StrategicDecisionEngine
+StrategicObjectiveCycle -> Tactical Manager
+StrategicObjectiveCycle -> Engine
 
 
 ## Investment Planning
@@ -114,6 +121,31 @@ Infrastructure executors must:
 - tolerate partial execution and report it explicitly
 
 Executors must not optimise or alter the plan.
+
+## Strategic Objective Cycles
+
+Strategic objective cycles must:
+
+- orchestrate candidate production and objective resolution only;
+- receive an explicit StrategicGoal;
+- consume immutable snapshots;
+- preserve generated candidates and diagnostics;
+- delegate candidate production to a StrategicObjectiveCandidateSource;
+- delegate selection to the StrategicObjectiveResolver;
+- create a new immutable StrategicEvaluationContext only after successful
+  resolution;
+- return explicit no-objective, ambiguous, goal-completed and failure states;
+- remain deterministic for identical inputs;
+- never duplicate advisor milestone rules;
+- never duplicate resolver criteria;
+- never evaluate StrategicOpportunities;
+- never invoke the StrategicDecisionEngine;
+- never execute actions;
+- remain isolated from the autopilot in the first version.
+
+The first cycle implementation supports one candidate source.
+
+Multi-source aggregation requires a later architectural decision.
 
 ## Strategic Objective Candidate Sources
 

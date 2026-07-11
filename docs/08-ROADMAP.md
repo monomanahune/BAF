@@ -26,6 +26,7 @@
 - Strategic Comparison Policy v1
 - Strategic Objective Resolver v1
 - BitNode Progression Objective Advisor v1
+- Strategic Objective Cycle v1
 
 ## In Progress
 
@@ -33,7 +34,7 @@
 
 ## Planned
 
-1. Strategic objective cycle diagnostic integration
+1. Strategic decision cycle diagnostic integration
 2. Strategic execution approval boundary
 3. Infrastructure investment integration
 4. Portfolio Money Manager
@@ -42,7 +43,6 @@
 7. Bladeburner Manager
 8. Gang Manager
 9. Corporation Manager
-
 ## Future Improvements
 
 - ETA-based investment optimisation

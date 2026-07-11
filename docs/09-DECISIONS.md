@@ -592,3 +592,68 @@ It is not called by the autopilot.
 - Additional candidate advisors may later be introduced without changing the
   resolver.
 - Runtime behaviour remains unchanged.
+
+## Decision 0020
+
+Objective candidate production and objective resolution are coordinated by an
+advisory Strategic Objective Cycle.
+
+### Context
+
+The framework can now:
+
+- observe BitNode progression;
+- produce StrategicObjectiveCandidates;
+- resolve one active StrategicObjective;
+- create a resolved StrategicEvaluationContext.
+
+These steps are currently assembled directly by diagnostic tools.
+
+Without a dedicated cycle coordinator, each future tool or runtime integration
+could duplicate:
+
+- source invocation;
+- error handling;
+- diagnostic preservation;
+- resolver invocation;
+- resolved-context construction.
+
+However, the coordinator must not become a new decision component.
+
+### Decision
+
+A StrategicObjectiveCycle coordinates one complete advisory objective cycle.
+
+It:
+
+- receives an explicit StrategicGoal;
+- receives one immutable domain snapshot;
+- invokes one configured StrategicObjectiveCandidateSource;
+- passes generated candidates to the StrategicObjectiveResolver;
+- creates a new immutable StrategicEvaluationContext after successful
+  resolution;
+- returns a StrategicObjectiveCycleResult containing all intermediate
+  diagnostics;
+- performs no opportunity evaluation;
+- performs no execution.
+
+The first implementation supports one candidate source per cycle.
+
+Multi-source candidate aggregation is deferred until at least two real
+candidate sources exist.
+
+The cycle is exposed only through isolated tests and diagnostic tools.
+
+It is not called by the autopilot.
+
+### Consequences
+
+- Objective-cycle orchestration becomes reusable and testable.
+- Diagnostic tools no longer need to assemble advisor and resolver behavior
+  independently.
+- Advisor and resolver responsibilities remain unchanged.
+- Resolved strategic contexts are created consistently.
+- Source and resolution failures remain observable.
+- A later strategic decision cycle can consume the resolved context.
+- Multi-source aggregation is not over-engineered before it is needed.
+- Runtime behavior remains unchanged.

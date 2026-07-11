@@ -86,7 +86,16 @@ export interface StrategicObjectiveCandidateSource<TSnapshot> {
   getCandidates: (
     goal: StrategicGoal,
     snapshot: Readonly<TSnapshot>
-  ) => readonly StrategicObjectiveCandidate[];
+  ) => readonly StrategicObjectiveCandidate[] | StrategicObjectiveCandidateSourceResult;
+}
+
+export interface StrategicObjectiveCandidateSourceResult {
+  readonly source: string;
+  readonly candidates: readonly StrategicObjectiveCandidate[];
+  readonly warnings?: readonly string[];
+  readonly diagnostics?: readonly string[];
+  readonly unavailableFacts?: readonly string[];
+  readonly explanation?: string;
 }
 
 export type ResolvedStrategicEvaluationContext<

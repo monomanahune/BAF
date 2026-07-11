@@ -240,6 +240,51 @@ diagnostic tools.
 
 It is not called by the autopilot.
 
+### Strategic Objective Cycle
+
+The Strategic Objective Cycle coordinates one complete advisory objective
+resolution pass.
+
+Typical flow:
+
+```text
+StrategicGoal
+        ↓
+BitNodeProgressionSnapshot
+        ↓
+BitNodeProgressionObjectiveAdvisor
+        ↓
+StrategicObjectiveCandidates
+        ↓
+StrategicObjectiveResolver
+        ↓
+StrategicObjectiveResolution
+        ↓
+Resolved StrategicEvaluationContext
+```
+
+The cycle does not add progression heuristics.
+
+It delegates candidate production to domain-specific advisors and objective
+selection to the StrategicObjectiveResolver.
+
+It preserves all intermediate results for diagnostics:
+
+- input goal;
+- input snapshot;
+- generated candidates;
+- advisor diagnostics;
+- objective resolution;
+- resolved strategic context, when available;
+- warnings and errors.
+
+The first implementation supports one explicitly configured candidate source.
+
+It is advisory, deterministic and exposed only through tests and diagnostic
+tools.
+
+It is not called by the autopilot and does not execute strategic actions.
+
 ### Strategic Decision Engine
 
 The Strategic Decision Engine transforms domain opportunities into an advisory
@@ -250,13 +295,9 @@ Typical flow:
 ```text
 StrategicGoal
         ↓
-BitNodeProgressionObjectiveAdvisor
+StrategicObjectiveCycle
         ↓
-StrategicObjectiveCandidates
-        ↓
-StrategicObjectiveResolver
-        ↓
-StrategicEvaluationContext
+Resolved StrategicEvaluationContext
         ↓
 Registered StrategicOpportunityEvaluators
         ↓
