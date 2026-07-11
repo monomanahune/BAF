@@ -45,6 +45,14 @@ export async function main(ns: NS): Promise<void> {
     { name: "WorldDaemon reachable", run: runWorldDaemonReachableTest },
     { name: "WorldDaemon not rooted", run: runWorldDaemonNotRootedTest },
     { name: "WorldDaemon already rooted", run: runWorldDaemonRootedTest },
+    { name: "WorldDaemon reachable with insufficient hacking", run: runWorldDaemonReachableWithInsufficientHackingTest },
+    { name: "WorldDaemon not reachable with sufficient hacking", run: runWorldDaemonNotReachableWithSufficientHackingTest },
+    { name: "WorldDaemon eligible with backdoor false", run: runWorldDaemonEligibleWithBackdoorFalseTest },
+    { name: "WorldDaemon backdoored observed", run: runWorldDaemonBackdooredObservedTest },
+    { name: "reach has no hacking prerequisite", run: runReachHasNoHackingPrerequisiteTest },
+    { name: "destroy depends on reach and hacking", run: runDestroyDependsOnParallelMilestonesTest },
+    { name: "current snapshot selects hacking", run: runCurrentSnapshotSelectsHackingTest },
+    { name: "sufficient hacking selects destroy", run: runSufficientHackingSelectsDestroyTest },
     { name: "final objective completed", run: runFinalObjectiveCompletedTest },
     { name: "required information unknown", run: runUnknownInformationTest },
     { name: "candidate blocked by prerequisite", run: runBlockedByPrerequisiteTest },
@@ -257,7 +265,9 @@ function runWorldDaemonReachableTest(): string {
 
 function runWorldDaemonNotRootedTest(): string {
   const candidate = onlyCandidate(candidates([destroyWorldDaemonMilestone()], {
+    hackingLevel: 100,
     worldDaemonReachable: true,
+    worldDaemonRequiredHackingLevel: 100,
     worldDaemonRooted: false,
     worldDaemonBackdoored: false,
   }));
@@ -268,18 +278,161 @@ function runWorldDaemonNotRootedTest(): string {
 
 function runWorldDaemonRootedTest(): string {
   const candidate = onlyCandidate(candidates([destroyWorldDaemonMilestone()], {
+    hackingLevel: 100,
     worldDaemonReachable: true,
+    worldDaemonRequiredHackingLevel: 100,
     worldDaemonRooted: true,
-    worldDaemonBackdoored: true,
+    worldDaemonBackdoored: false,
   }));
   assertCandidate(candidate, "eligible", "destroy-world-daemon");
   return candidate.explanation;
 }
 
+function runWorldDaemonReachableWithInsufficientHackingTest(): string {
+  const result = new BitNodeProgressionObjectiveAdvisor().getCandidates(GOAL, {
+    hackingLevel: 8356,
+    worldDaemonRequiredHackingLevel: 9000,
+    worldDaemonReachable: true,
+    worldDaemonRooted: true,
+    worldDaemonBackdoored: false,
+  });
+  const hacking = find(result, "progression.increase-hacking-level.world-daemon");
+  const reach = find(result, "progression.reach-world-daemon");
+  const destroy = find(result, "progression.destroy-world-daemon");
+
+  assertCandidate(hacking, "eligible", "increase-hacking-level");
+  assertCandidate(reach, "completed", "reach-world-daemon");
+  assertCandidate(destroy, "blocked", "destroy-world-daemon");
+  assertIncludes(
+    destroy.blockingConditions,
+    "Current hacking level 8356 is below required hacking level 9000.",
+    "Expected precise hacking blocker."
+  );
+  assertNotIncludes(destroy.blockingConditions, "backdoored", "Backdoor false must not block destruction.");
+  return destroy.blockingConditions.join("; ");
+}
+
+function runWorldDaemonNotReachableWithSufficientHackingTest(): string {
+  const destroy = find(new BitNodeProgressionObjectiveAdvisor().getCandidates(GOAL, {
+    hackingLevel: 9000,
+    worldDaemonRequiredHackingLevel: 9000,
+    worldDaemonReachable: false,
+    worldDaemonRooted: true,
+    worldDaemonBackdoored: false,
+  }), "progression.destroy-world-daemon");
+
+  assertCandidate(destroy, "blocked", "destroy-world-daemon");
+  assertIncludes(destroy.blockingConditions, "WorldDaemon is not reachable.", "Expected reachability blocker.");
+  return destroy.blockingConditions.join("; ");
+}
+
+function runWorldDaemonEligibleWithBackdoorFalseTest(): string {
+  const destroy = find(new BitNodeProgressionObjectiveAdvisor().getCandidates(GOAL, {
+    hackingLevel: 9000,
+    worldDaemonRequiredHackingLevel: 9000,
+    worldDaemonReachable: true,
+    worldDaemonRooted: true,
+    worldDaemonBackdoored: false,
+  }), "progression.destroy-world-daemon");
+
+  assertCandidate(destroy, "eligible", "destroy-world-daemon");
+  assertNotIncludes(destroy.blockingConditions, "backdoored", "Backdoor false must be normal before final action.");
+  return destroy.explanation;
+}
+
+function runWorldDaemonBackdooredObservedTest(): string {
+  const destroy = find(new BitNodeProgressionObjectiveAdvisor().getCandidates(GOAL, {
+    hackingLevel: 9000,
+    worldDaemonRequiredHackingLevel: 9000,
+    worldDaemonReachable: true,
+    worldDaemonRooted: true,
+    worldDaemonBackdoored: true,
+  }), "progression.destroy-world-daemon");
+
+  assertCandidate(destroy, "completed", "destroy-world-daemon");
+  assertIncludes(destroy.evidence, "WorldDaemon backdoored: true", "Expected explicit backdoor evidence.");
+  return destroy.explanation;
+}
+
+function runReachHasNoHackingPrerequisiteTest(): string {
+  const reach = find(new BitNodeProgressionObjectiveAdvisor().getCandidates(GOAL, {
+    hackingLevel: 8356,
+    worldDaemonRequiredHackingLevel: 9000,
+    worldDaemonReachable: true,
+  }), "progression.reach-world-daemon");
+
+  assertEqual(reach.prerequisiteIds.length, 0, "Expected reach milestone to have no hacking prerequisite.");
+  assertCandidate(reach, "completed", "reach-world-daemon");
+  return "reach-world-daemon has no prerequisite";
+}
+
+function runDestroyDependsOnParallelMilestonesTest(): string {
+  const destroy = find(new BitNodeProgressionObjectiveAdvisor().getCandidates(GOAL, {
+    hackingLevel: 8356,
+    worldDaemonRequiredHackingLevel: 9000,
+    worldDaemonReachable: true,
+    worldDaemonRooted: true,
+    worldDaemonBackdoored: false,
+  }), "progression.destroy-world-daemon");
+
+  assertEqual(
+    destroy.prerequisiteIds.join(","),
+    "progression.reach-world-daemon,progression.increase-hacking-level.world-daemon",
+    "Expected destroy to depend on reach and hacking milestones."
+  );
+  return destroy.prerequisiteIds.join(" + ");
+}
+
+function runCurrentSnapshotSelectsHackingTest(): string {
+  const result = new LexicographicStrategicObjectiveResolver().resolve(
+    GOAL,
+    { availableMoney: 0, financialReserve: 0, horizonSeconds: 0, tacticalPhase: "bitnode-rush" },
+    new BitNodeProgressionObjectiveAdvisor().getCandidates(GOAL, {
+      hackingLevel: 8356,
+      worldDaemonRequiredHackingLevel: 9000,
+      worldDaemonReachable: true,
+      worldDaemonRooted: true,
+      worldDaemonBackdoored: false,
+    })
+  );
+
+  assertEqual(result.status, "selected", "Expected resolver to select a current objective.");
+  assertEqual(
+    result.selectedCandidate?.id,
+    "progression.increase-hacking-level.world-daemon",
+    "Expected hacking milestone to be selected before destruction."
+  );
+  return result.diagnostic;
+}
+
+function runSufficientHackingSelectsDestroyTest(): string {
+  const result = new LexicographicStrategicObjectiveResolver().resolve(
+    GOAL,
+    { availableMoney: 0, financialReserve: 0, horizonSeconds: 0, tacticalPhase: "bitnode-rush" },
+    new BitNodeProgressionObjectiveAdvisor().getCandidates(GOAL, {
+      hackingLevel: 9000,
+      worldDaemonRequiredHackingLevel: 9000,
+      worldDaemonReachable: true,
+      worldDaemonRooted: true,
+      worldDaemonBackdoored: false,
+    })
+  );
+
+  assertEqual(result.status, "selected", "Expected resolver to select destroy objective.");
+  assertEqual(
+    result.selectedCandidate?.id,
+    "progression.destroy-world-daemon",
+    "Expected destroy milestone when reach and hacking are complete."
+  );
+  return result.diagnostic;
+}
+
 function runFinalObjectiveCompletedTest(): string {
   const candidate = onlyCandidate(candidates([destroyWorldDaemonMilestone()], {
+    hackingLevel: 100,
     worldDaemonDestroyed: true,
     worldDaemonReachable: true,
+    worldDaemonRequiredHackingLevel: 100,
     worldDaemonRooted: true,
     worldDaemonBackdoored: true,
   }));
@@ -298,34 +451,37 @@ function runUnknownInformationTest(): string {
 
 function runBlockedByPrerequisiteTest(): string {
   const candidate = onlyCandidate(candidates([
-    createReachWorldDaemonMilestone({
-      id: "reach",
-      prerequisiteIds: ["hack"],
-      requiredHackingLevel: 100,
+    createDestroyWorldDaemonMilestone({
+      id: "destroy",
+      prerequisiteIds: ["hack", "reach"],
     }),
   ], {
     hackingLevel: 99,
-    worldDaemonReachable: false,
+    worldDaemonRequiredHackingLevel: 100,
+    worldDaemonReachable: true,
+    worldDaemonRooted: true,
+    worldDaemonBackdoored: false,
   }));
-  assertCandidate(candidate, "blocked", "reach-world-daemon");
-  assertEqual(candidate.prerequisiteIds.join(","), "hack", "Expected explicit prerequisite id.");
+  assertCandidate(candidate, "blocked", "destroy-world-daemon");
+  assertEqual(candidate.prerequisiteIds.join(","), "hack,reach", "Expected explicit prerequisite ids.");
   return candidate.blockingConditions.join("; ");
 }
 
 function runPrerequisiteChainTest(): string {
   const result = candidates([
     createHackingLevelMilestone({ id: "hack", requiredHackingLevel: 100 }),
-    createReachWorldDaemonMilestone({ id: "reach", prerequisiteIds: ["hack"] }),
-    createDestroyWorldDaemonMilestone({ id: "destroy", prerequisiteIds: ["reach"] }),
+    createReachWorldDaemonMilestone({ id: "reach" }),
+    createDestroyWorldDaemonMilestone({ id: "destroy", prerequisiteIds: ["reach", "hack"] }),
   ], {
     hackingLevel: 99,
+    worldDaemonRequiredHackingLevel: 100,
     worldDaemonReachable: false,
     worldDaemonRooted: false,
     worldDaemonBackdoored: false,
   });
 
-  assertEqual(find(result, "reach").prerequisiteIds.join(","), "hack", "Expected reach prerequisite.");
-  assertEqual(find(result, "destroy").prerequisiteIds.join(","), "reach", "Expected destroy prerequisite.");
+  assertEqual(find(result, "reach").prerequisiteIds.join(","), "", "Expected reach to have no hacking prerequisite.");
+  assertEqual(find(result, "destroy").prerequisiteIds.join(","), "reach,hack", "Expected destroy prerequisites.");
   return result.map((candidate) => `${candidate.id}<-${candidate.prerequisiteIds.join("+") || "none"}`).join(" | ");
 }
 
@@ -336,6 +492,7 @@ function runStableOrderTest(): string {
     createDestroyWorldDaemonMilestone({ id: "third" }),
   ], {
     hackingLevel: 99,
+    worldDaemonRequiredHackingLevel: 100,
     worldDaemonReachable: false,
     worldDaemonRooted: false,
     worldDaemonBackdoored: false,
@@ -396,16 +553,12 @@ function runNoRuntimeCallTest(): string {
 function runAdvisorToResolverIntegrationTest(): string {
   const advisor = new BitNodeProgressionObjectiveAdvisor([
     createHackingLevelMilestone({ id: "hack", requiredHackingLevel: 100 }),
-    createReachWorldDaemonMilestone({
-      id: "reach",
-      prerequisiteIds: ["hack"],
-      requiredHackingLevel: 100,
-    }),
+    createReachWorldDaemonMilestone({ id: "reach" }),
   ]);
   const result = new LexicographicStrategicObjectiveResolver().resolve(
     GOAL,
     { availableMoney: 0, financialReserve: 0, horizonSeconds: 0, tacticalPhase: "bitnode-rush" },
-    advisor.getCandidates(GOAL, { hackingLevel: 99, worldDaemonReachable: false })
+    advisor.getCandidates(GOAL, { hackingLevel: 99, worldDaemonRequiredHackingLevel: 100, worldDaemonReachable: false })
   );
 
   assertEqual(result.status, "selected", "Expected resolver to select an advisor-produced candidate.");
@@ -420,6 +573,7 @@ function runDiagnosticPreservationTest(): string {
   ], {
     hackingLevel: 100,
     worldDaemonReachable: true,
+    worldDaemonRequiredHackingLevel: 100,
     worldDaemonRooted: false,
     worldDaemonBackdoored: false,
   });
@@ -523,6 +677,16 @@ function assertIncludes(
   message: string
 ): void {
   if (!values.some((value) => value.includes(fragment))) {
+    throw new Error(`${message} Values: ${values.join(" | ")}`);
+  }
+}
+
+function assertNotIncludes(
+  values: readonly string[],
+  fragment: string,
+  message: string
+): void {
+  if (values.some((value) => value.includes(fragment))) {
     throw new Error(`${message} Values: ${values.join(" | ")}`);
   }
 }

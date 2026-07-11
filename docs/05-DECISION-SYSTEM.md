@@ -126,6 +126,10 @@ Current v1 behavior:
 
 - default milestones cover the generic WorldDaemon path;
 - the WorldDaemon hacking threshold is read from the progression snapshot;
+- WorldDaemon reachability and hacking-level readiness are modelled as
+  parallel prerequisites of destruction;
+- a missing WorldDaemon backdoor is not a blocker because installing it is the
+  final completion action;
 - faction, reputation, augmentation and reset milestones require explicit
   milestone configuration;
 - missing required observations produce blocked candidates with readable

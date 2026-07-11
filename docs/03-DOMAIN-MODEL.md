@@ -309,6 +309,14 @@ The default WorldDaemon hacking milestone uses the observed
 `worldDaemonRequiredHackingLevel` from the snapshot.
 It must not rely on a fixed generic threshold.
 
+For WorldDaemon progression, reachability and hacking-level readiness are
+parallel facts.
+`reach-world-daemon` does not depend on the WorldDaemon backdoor hacking
+requirement.
+`destroy-world-daemon` depends on both reachability and the hacking milestone.
+`backdoored=false` is the normal state before the final action and is not a
+blocker.
+
 ## ProgressionMilestone
 
 Represents one declarative milestone known by the progression advisor.

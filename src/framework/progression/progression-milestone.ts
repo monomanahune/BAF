@@ -375,10 +375,18 @@ export function createDestroyWorldDaemonMilestone(
     objective: "destroy-world-daemon",
     necessity: options.necessity ?? "mandatory",
     evaluate: (snapshot) => {
+      const requiredHackingLevel = snapshot.worldDaemonRequiredHackingLevel;
+      const currentHackingLevel = snapshot.hackingLevel;
+      const hackingRequirementSatisfied = requiredHackingLevel !== undefined &&
+        currentHackingLevel !== undefined &&
+        currentHackingLevel >= requiredHackingLevel;
       const evidence = [
         `WorldDaemon destroyed: ${formatUnknown(snapshot.worldDaemonDestroyed)}`,
         `WorldDaemon reachable: ${formatUnknown(snapshot.worldDaemonReachable)}`,
         `WorldDaemon rooted: ${formatUnknown(snapshot.worldDaemonRooted)}`,
+        `WorldDaemon required hacking level: ${formatUnknown(requiredHackingLevel)}`,
+        `current hacking level: ${formatUnknown(currentHackingLevel)}`,
+        `hacking requirement satisfied: ${formatUnknown(hackingRequirementSatisfied)}`,
         `WorldDaemon backdoored: ${formatUnknown(snapshot.worldDaemonBackdoored)}`,
       ];
 
@@ -390,34 +398,51 @@ export function createDestroyWorldDaemonMilestone(
         };
       }
 
-      if (snapshot.worldDaemonReachable === undefined) {
-        return unknown("WorldDaemon reachability", evidence);
+      if (snapshot.worldDaemonBackdoored === true) {
+        return {
+          status: "completed",
+          evidence,
+          explanation: "WorldDaemon backdoor is already observed; the final destruction action appears to have been performed.",
+        };
       }
 
-      if (!snapshot.worldDaemonReachable) {
-        return blocked("WorldDaemon is not reachable.", evidence);
+      const blockingConditions: string[] = [];
+
+      if (snapshot.worldDaemonReachable === undefined) {
+        blockingConditions.push("WorldDaemon reachability is unknown.");
+      } else if (!snapshot.worldDaemonReachable) {
+        blockingConditions.push("WorldDaemon is not reachable.");
       }
 
       if (snapshot.worldDaemonRooted === undefined) {
-        return unknown("WorldDaemon root access", evidence);
+        blockingConditions.push("WorldDaemon root access is unknown.");
+      } else if (!snapshot.worldDaemonRooted) {
+        blockingConditions.push("WorldDaemon is not rooted.");
       }
 
-      if (!snapshot.worldDaemonRooted) {
-        return blocked("WorldDaemon is not rooted.", evidence);
+      if (requiredHackingLevel === undefined) {
+        blockingConditions.push("WorldDaemon required hacking level is unknown.");
+      } else if (currentHackingLevel === undefined) {
+        blockingConditions.push("Current hacking level is unknown.");
+      } else if (currentHackingLevel < requiredHackingLevel) {
+        blockingConditions.push(
+          `Current hacking level ${currentHackingLevel} is below required hacking level ${requiredHackingLevel}.`
+        );
       }
 
-      if (snapshot.worldDaemonBackdoored === undefined) {
-        return unknown("WorldDaemon backdoor status", evidence);
-      }
-
-      if (!snapshot.worldDaemonBackdoored) {
-        return blocked("WorldDaemon is not backdoored.", evidence);
+      if (blockingConditions.length > 0) {
+        return {
+          status: "blocked",
+          blockingConditions,
+          evidence,
+          explanation: blockingConditions.join(" "),
+        };
       }
 
       return {
         status: "eligible",
         evidence,
-        explanation: "WorldDaemon is reachable, rooted and backdoored; BitNode completion can be pursued.",
+        explanation: "WorldDaemon is reachable and rooted, and the hacking requirement is satisfied; the final backdoor action can complete the BitNode.",
       };
     },
   });
@@ -436,12 +461,11 @@ export function createDefaultBitNodeProgressionMilestones(): readonly Progressio
     createReachWorldDaemonMilestone({
       id: reachMilestoneId,
       supportedGoals: BITNODE_GOALS,
-      prerequisiteIds: [hackingMilestoneId],
       relevantRunStates: ["bitnode-rush"],
     }),
     createDestroyWorldDaemonMilestone({
       supportedGoals: ["complete-bitnode"],
-      prerequisiteIds: [reachMilestoneId],
+      prerequisiteIds: [reachMilestoneId, hackingMilestoneId],
       relevantRunStates: ["bitnode-rush"],
     }),
   ]);

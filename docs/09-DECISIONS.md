@@ -568,6 +568,12 @@ facts.
 The WorldDaemon hacking threshold is treated as an observed snapshot fact,
 because BitNode multipliers can change it.
 
+WorldDaemon reachability and the hacking level required for the final
+backdoor action are separate conditions.
+The destruction milestone depends on both conditions.
+It does not treat `backdoored=false` as a blocker, because installing the
+WorldDaemon backdoor is the final action for the hacking completion path.
+
 Unknown required observations are reported as blocked candidates with evidence.
 Candidate order follows declared milestone order and is diagnostic only.
 
