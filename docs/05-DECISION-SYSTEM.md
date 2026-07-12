@@ -245,6 +245,51 @@ The BitNodeProgressionObjectiveAdvisor must not:
 - connect to WorldDaemon;
 - destroy the current BitNode.
 
+## Augmentation observation
+
+The augmentation strategic domain begins with a factual observation boundary.
+
+```text
+Bitburner augmentation state
+        ↓
+AugmentationRepository
+        ↓
+AugmentationObserver
+        ↓
+AugmentationObservationResult
+        ↓
+AugmentationSnapshot
+```
+
+This first increment answers only:
+
+```text
+Which augmentation facts are currently observable?
+```
+
+It does not answer:
+
+```text
+Which augmentations should be bought?
+In which order should they be bought?
+Should they be installed now?
+Should the current run be reset?
+```
+
+The snapshot preserves ownership, faction offers, prices, reputation
+requirements and prerequisites when those facts are accessible.
+
+Missing Singularity access or unavailable augmentation facts produce explicit
+partial or unavailable diagnostics. Unknown information is never interpreted
+as zero, false or satisfied.
+
+Repeatable augmentation ownership is represented with multiplicity or an
+observable level, not as a simple owned/not-owned flag.
+
+Observation remains domain-specific and is not yet a
+StrategicOpportunityEvaluator. Purchase planning is the next independent
+increment.
+
 ## Strategic opportunity evaluation
 
 Each strategic domain may expose one or more opportunity evaluators.

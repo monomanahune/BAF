@@ -31,21 +31,27 @@
 - Strategic Advisory Cycle v1
 - Strategic Execution Gateway v1
 - Infrastructure Strategic Execution Adapter v1
+- Augmentation Observation architecture v1
 
 ## In Progress
 
-- ETA-driven optimisation
+- Augmentation Observation implementation v1
 
 ## Planned
 
-1. Infrastructure investment integration
-2. Augmentation strategic opportunity evaluator
-3. Portfolio Money Manager
-4. Hacknet Manager
-5. Sleeve Manager
-6. Bladeburner Manager
-7. Gang Manager
-8. Corporation Manager
+1. Augmentation Purchase Planner v1
+2. Augmentation Strategic Opportunity Evaluator v1
+3. Augmentation purchasing execution boundary
+4. Augmentation installation planning and execution boundary
+5. Augmentation reset planning and execution boundary
+6. Infrastructure investment Autopilot integration
+7. ETA-driven optimisation
+8. Portfolio Money Manager
+9. Hacknet Manager
+10. Sleeve Manager
+11. Bladeburner Manager
+12. Gang Manager
+13. Corporation Manager
 ## Future Improvements
 
 - ETA-based investment optimisation

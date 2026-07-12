@@ -25,6 +25,136 @@ It is not currently used by the strategic decision system.
 A StrategicDecision is advisory and must not be treated as an executable
 action.
 
+## AugmentationObservation
+
+Represents one factual augmentation as observed from the game.
+
+Typical fields include:
+
+- augmentation name;
+- factions currently known to offer it;
+- current price, when observable;
+- faction reputation requirement, when observable;
+- declared prerequisite augmentation names;
+- installed ownership count;
+- purchased but not installed ownership count;
+- repeatable status or observable level information;
+- source capability and observation warnings.
+
+The model contains observations only.
+
+It must not contain a desirability score, purchase priority, target flag,
+affordability decision, planned order or reset recommendation.
+
+Unknown values remain explicitly absent or unknown.
+
+For repeatable augmentations, ownership multiplicity must be preserved rather
+than collapsed into a boolean.
+
+## AugmentationSnapshot
+
+Represents the immutable factual augmentation state captured at one instant.
+
+Typical information includes:
+
+- observation timestamp;
+- installed augmentation ownership, preserving multiplicity;
+- purchased but not installed augmentation ownership, preserving multiplicity;
+- joined factions used as observation sources;
+- visible faction augmentation offers;
+- normalized AugmentationObservations;
+- capability availability;
+- snapshot warnings.
+
+The snapshot is deterministic for identical repository observations.
+Collections use stable ordering for reproducible diagnostics and tests.
+
+The snapshot must not:
+
+- choose augmentation objectives;
+- define a target augmentation portfolio;
+- compute a purchase plan;
+- decide whether an augmentation is strategically useful;
+- decide whether money or reputation is sufficient;
+- determine installation or reset readiness;
+- perform any game mutation.
+
+## AugmentationObservationResult
+
+Represents the complete outcome of one augmentation observation pass.
+
+Typical fields include:
+
+- observation status;
+- observation timestamp;
+- produced AugmentationSnapshot, when available;
+- repository capability status;
+- warnings;
+- errors;
+- human-readable explanation.
+
+Supported statuses are:
+
+- `complete`;
+- `partial`;
+- `unavailable`;
+- `failed`.
+
+A partial result preserves all reliable facts that were successfully observed.
+An unavailable result reports that the required game capability cannot be used.
+A failed result represents an unexpected observation failure.
+
+Neither partial nor unavailable observations may be completed with synthetic
+values.
+
+## AugmentationRepository
+
+Represents the read-only boundary used to obtain augmentation facts from
+Bitburner.
+
+The repository may read:
+
+- installed and purchased augmentations;
+- joined factions;
+- faction augmentation offers;
+- augmentation prices;
+- faction reputation requirements;
+- augmentation prerequisites;
+- other directly observable metadata required by the snapshot.
+
+The repository:
+
+- performs no purchases, installations or resets;
+- contains no ranking, planning or strategic policy;
+- reports inaccessible APIs and missing observations explicitly;
+- must not invent fallback values;
+- may use script-scoped caching under the existing repository convention.
+
+## AugmentationObserver
+
+Represents the domain component that coordinates augmentation repository reads
+and assembles one AugmentationObservationResult.
+
+The observer:
+
+- consumes an AugmentationRepository;
+- combines directly observed ownership, offers and metadata;
+- preserves unknown and unavailable facts;
+- normalizes duplicate factual records without losing ownership multiplicity;
+- applies deterministic ordering;
+- returns complete diagnostics;
+- performs no execution.
+
+The observer must not:
+
+- select a target augmentation set;
+- calculate purchase order;
+- evaluate strategic opportunity;
+- invoke a purchase planner;
+- buy or install augmentations;
+- trigger or recommend a reset;
+- resolve a StrategicObjective.
+
 ## StrategicOpportunity
 
 Represents a long-term opportunity that may be evaluated by a future strategic

@@ -948,3 +948,74 @@ called by the autopilot.
 - No generic adapter registry, queue or retry engine is introduced yet.
 - Automatic infrastructure execution and autopilot integration remain
   deferred.
+
+## Decision 0025
+
+Augmentation observation is introduced before augmentation planning or
+execution.
+
+### Context
+
+Infrastructure has validated the complete strategic architecture through one
+real domain, including planning, opportunity evaluation and a manual execution
+adapter.
+
+The next objective is to verify that the strategic architecture can be reused
+for augmentations without coupling the generic strategy package to
+augmentation-specific rules.
+
+Augmentations introduce domain characteristics that differ from purchased
+servers:
+
+- offers are distributed across factions;
+- availability depends on faction membership and reputation;
+- augmentations may have prerequisite relationships;
+- ownership has installed and purchased-but-not-installed states;
+- NeuroFlux Governor and future repeatable cases require multiplicity or level
+  preservation;
+- some observations depend on Singularity capabilities;
+- purchasing, installation and reset are separate irreversible concerns.
+
+Starting directly with a purchase planner would mix factual acquisition with
+policy and would make unavailable game information difficult to diagnose.
+
+### Decision
+
+The augmentation domain begins with a dedicated observation increment.
+
+It introduces:
+
+- a read-only AugmentationRepository boundary;
+- immutable AugmentationObservation models;
+- an immutable AugmentationSnapshot;
+- an AugmentationObserver;
+- an AugmentationObservationResult with `complete`, `partial`, `unavailable`
+  and `failed` statuses;
+- isolated tests and a diagnostic tool.
+
+The repository reads directly observable augmentation facts and reports
+unavailable capabilities explicitly.
+
+The observer assembles and normalizes those facts, preserves unknown values,
+preserves repeatable ownership multiplicity and applies deterministic ordering.
+
+The observer performs no purchase planning, strategic evaluation or execution.
+
+The first implementation is not called by the Autopilot and is not registered
+as a StrategicOpportunityEvaluator.
+
+Purchasing, installation and reset remain separate future architectural
+concerns.
+
+### Consequences
+
+- Augmentation planning will consume a stable, explicit factual snapshot.
+- Missing Singularity access and partial observations remain diagnosable.
+- Repeatable augmentations are represented without lossy boolean ownership.
+- The augmentation domain can evolve incrementally without changing generic
+  strategy contracts.
+- Purchase policy remains independently testable from game-state acquisition.
+- No generic cross-domain observation abstraction is introduced before a second
+  domain demonstrates a genuine need for one.
+- Runtime and Autopilot behavior remain unchanged.
+

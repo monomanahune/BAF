@@ -588,6 +588,55 @@ The policy returns an ambiguous result when no unique winner can be justified.
 
 It must not contain hidden domain-specific priorities.
 
+### Augmentation Observation
+
+Augmentation Observation is the first increment of the augmentation strategic
+domain.
+
+It establishes a deterministic factual view of the augmentations currently
+visible to the framework without selecting, ranking or purchasing them.
+
+Typical flow:
+
+```text
+Bitburner augmentation APIs
+        ↓
+AugmentationRepository
+        ↓
+AugmentationObserver
+        ↓
+AugmentationObservationResult
+        ↓
+Immutable AugmentationSnapshot
+```
+
+The AugmentationRepository reads augmentation-related game state only. It
+reports unavailable capabilities explicitly and contains no purchase or
+progression policy.
+
+The AugmentationObserver coordinates repository reads and produces one
+immutable snapshot containing factual observations such as:
+
+- installed augmentations;
+- purchased but not yet installed augmentations;
+- joined factions and their visible augmentation offers;
+- augmentation prices and faction reputation requirements;
+- declared augmentation prerequisites;
+- repeatable augmentation ownership multiplicity or level when observable;
+- observation timestamp, capability status, warnings and errors.
+
+The observer may normalize representation and deterministic ordering, but it
+must not infer a target augmentation set, construct a purchase path, calculate
+a strategic value, decide affordability or determine reset readiness.
+
+The observation result distinguishes complete, partial, unavailable and failed
+observation. Missing Singularity access or inaccessible facts remain explicit
+and must never be replaced by guessed values.
+
+The first version is exposed only through isolated tests and a diagnostic tool.
+It is not called by the Autopilot and is not yet registered as a strategic
+opportunity evaluator.
+
 ### Managers
 Orchestrate engines. Never execute scripts directly.
 

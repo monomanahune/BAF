@@ -245,6 +245,43 @@ Strategic execution readiness evaluators must not:
 A domain executor must still validate its exact plan immediately before any
 mutation.
 
+## Augmentation Observation
+
+Augmentation repositories must:
+
+- read augmentation state only;
+- expose inaccessible Singularity capabilities explicitly;
+- preserve unknown values instead of inventing defaults;
+- preserve repeatable augmentation ownership multiplicity;
+- perform no purchase, installation or reset mutation;
+- contain no ranking, target selection or planning logic.
+
+Augmentation observers must:
+
+- consume repository observations only;
+- produce immutable AugmentationSnapshots;
+- return complete, partial, unavailable or failed results explicitly;
+- preserve reliable partial observations and all diagnostics;
+- normalize factual duplicates without losing ownership multiplicity;
+- use deterministic ordering for factions, augmentations and prerequisites;
+- remain deterministic for identical repository inputs;
+- remain independently testable;
+- remain isolated from the Autopilot in v1.
+
+Augmentation observers must not:
+
+- select desirable augmentations;
+- calculate affordability or reputation progression;
+- create a target augmentation portfolio;
+- produce a purchase sequence;
+- evaluate a StrategicOpportunity;
+- resolve a StrategicObjective;
+- buy or install augmentations;
+- decide or trigger an augmentation reset.
+
+Observation, purchase planning, purchasing, installation and reset are separate
+architectural concerns.
+
 ## Strategic Opportunity Evaluators
 
 Strategic opportunity evaluators must:

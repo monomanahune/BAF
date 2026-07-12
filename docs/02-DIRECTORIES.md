@@ -147,7 +147,42 @@ Example:
 - `framework/augmentations/augmentation-repository.ts`
 
 ### augmentations
-Augmentation models, planners, analyzers and repositories.
+
+Responsible for factual augmentation observation and, in later increments,
+purchase planning and strategic opportunity evaluation.
+
+The first implemented increment is observation only.
+
+Suggested responsibilities include:
+
+- augmentation repository contracts and Bitburner-backed reads;
+- immutable augmentation offer and ownership observations;
+- augmentation snapshot assembly;
+- capability, warning and error diagnostics;
+- deterministic normalization and ordering;
+- an isolated diagnostic tool and tests.
+
+Current architectural boundary:
+
+```text
+AugmentationRepository
+        ↓
+AugmentationObserver
+        ↓
+AugmentationObservationResult
+        ↓
+AugmentationSnapshot
+```
+
+The package must not yet contain purchase execution, installation execution,
+reset execution or a strategic execution adapter.
+
+Observation must remain distinct from purchase planning. The observer records
+prices, reputation requirements, prerequisites, ownership and faction offers,
+but it does not select a target set or produce a purchase sequence.
+
+Repeatable augmentations must preserve observable multiplicity or level rather
+than being silently deduplicated.
 
 ### progress
 Snapshots, metrics, ETA prediction.
