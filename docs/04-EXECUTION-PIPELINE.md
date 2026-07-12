@@ -18,9 +18,9 @@ Autopilot
 Each layer has a single responsibility.
 
 
-## Strategic advisory pipeline
+## Strategic advisory and execution pipeline
 
-The strategic advisory pipeline is separate from the tactical runtime pipeline.
+The strategic pipeline remains separate from the tactical runtime pipeline.
 
 ```text
 StrategicGoal
@@ -30,15 +30,20 @@ StrategicGoal
 → StrategicDecisionCycleResult
 → StrategicExecutionReadinessEvaluator
 → StrategicAdvisoryCycleResult
-→ Explicit StrategicExecutionApproval
+→ StrategicExecutionApproval
 → StrategicExecutionGateway
 → StrategicExecutionHandoffResult
-→ Future domain-specific execution adapter
+→ InfrastructureStrategicExecutionAdapter
+→ PurchasedServerExecutor
+→ PurchasedServerExecutionResult
+→ StrategicExecutionResult
 ```
 
-The StrategicAdvisoryCycle coordinates this flow for diagnostics and tests.
+The StrategicAdvisoryCycle coordinates advisory reasoning only.
 
-It is not part of the Autopilot execution loop and does not invoke any executor.
+The StrategicExecutionGateway validates explicit approval and creates an
+immutable handoff only.
 
-The Strategic Execution Gateway creates a handoff only. It does not resolve a
-domain plan or invoke a domain executor.
+The InfrastructureStrategicExecutionAdapter is the first component in this
+pipeline allowed to invoke a domain executor. It remains manual and isolated
+from the autopilot in v1.

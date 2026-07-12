@@ -30,6 +30,7 @@
 - Strategic Execution Readiness v1
 - Strategic Advisory Cycle v1
 - Strategic Execution Gateway v1
+- Infrastructure Strategic Execution Adapter v1
 
 ## In Progress
 
@@ -37,8 +38,8 @@
 
 ## Planned
 
-1. Infrastructure strategic execution adapter
-2. Infrastructure investment integration
+1. Infrastructure investment integration
+2. Augmentation strategic opportunity evaluator
 3. Portfolio Money Manager
 4. Hacknet Manager
 5. Sleeve Manager

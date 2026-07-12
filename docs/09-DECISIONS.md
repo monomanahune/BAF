@@ -848,8 +848,6 @@ It is not called by the autopilot.
 - Automatic execution remains deferred.
 - Runtime behavior remains unchanged.
 
-
-
 ## Decision 0023
 
 Strategic execution approval and domain execution handoff are explicit and
@@ -857,49 +855,96 @@ separate from readiness and execution.
 
 ### Context
 
-The framework can now produce a complete StrategicAdvisoryCycleResult containing
-a resolved objective, selected decision, source opportunity and readiness
-result. A `ready` result means current readiness facts are satisfied; it does
-not mean an irreversible action was approved.
-
-Passing a ready decision directly to an executor would collapse execution
-suitability, explicit approval and domain request translation into one implicit
-step.
+A ready advisory decision is not automatically approved for execution.
 
 ### Decision
 
-A StrategicExecutionGateway is introduced after the StrategicAdvisoryCycle.
-It receives one complete advisory result, zero or one explicit
-StrategicExecutionApproval and immutable gateway options.
-
-The first version accepts manual explicit approval only. It validates that the
-cycle contains exactly one selected decision, readiness is exactly `ready`, the
-approval identifies the same cycle, decision and opportunity, goal, objective
-and domain remain consistent, the approval is not expired and traceability is
-complete.
-
-When validation succeeds, it creates one immutable StrategicExecutionHandoff
-containing identifiers, timestamps and traceability only. It contains no
-untyped execution payload and no recalculated domain plan.
-
-The gateway does not infer approval, replace decisions, reevaluate readiness,
-retrieve or modify plans, choose an executor or perform side effects.
-
-A future domain-specific adapter will consume the handoff, resolve the immutable
-domain plan associated with the opportunity and invoke the appropriate existing
-executor. The executor retains final immediate validation responsibility.
-
-The gateway is exposed only through isolated tests and a diagnostic tool and is
-not called by the autopilot.
+A StrategicExecutionGateway validates an explicit manual approval and produces
+an immutable StrategicExecutionHandoff. The gateway performs no domain
+execution and remains isolated from the autopilot.
 
 ### Consequences
 
-- Readiness and approval remain distinct facts.
-- Missing, rejected, stale and mismatched approvals are observable.
-- Handoffs are immutable and auditable.
-- The generic strategy package remains free of domain execution payloads.
-- Domain translation remains inside each domain.
-- Existing executor safety rules remain authoritative.
-- Infrastructure can become the first concrete execution adapter.
-- Automatic approval and autopilot integration remain deferred.
+- Readiness and approval remain separate facts.
+- Handoffs are traceable and immutable.
+- Domain execution remains a downstream responsibility.
 - Runtime behavior remains unchanged.
+
+## Decision 0024
+
+The first strategic execution integration is a domain-specific infrastructure
+adapter and all adapters return a shared StrategicExecutionResult envelope.
+
+### Context
+
+The generic strategic pipeline can now select a decision, evaluate readiness,
+validate approval and create a handoff.
+
+The framework already contains a real operational subsystem for purchased
+servers:
+
+- InfrastructureOpportunityEvaluator;
+- PurchasedServerPlanner;
+- PurchasedServerExecutor;
+- PurchasedServerExecutionResult.
+
+Connecting the generic gateway directly to PurchasedServerExecutor would make
+the strategy package depend on infrastructure details. Creating a generic
+executor registry before a second domain exists would be premature.
+
+The framework also needs a common post-execution representation, but domain
+execution results must retain their typed detail.
+
+### Decision
+
+An InfrastructureStrategicExecutionAdapter is introduced inside
+`framework/infrastructure`.
+
+It:
+
+- accepts an approved infrastructure StrategicExecutionHandoff;
+- resolves the exact immutable PurchasedServerPlan referenced by the selected
+  opportunity;
+- validates handoff, opportunity and plan traceability;
+- invokes PurchasedServerExecutor with explicit options;
+- maps PurchasedServerExecutionResult to StrategicExecutionResult;
+- preserves the complete typed PurchasedServerExecutionResult.
+
+A shared StrategicExecutionResult contract is introduced in
+`framework/strategy` as a generic immutable execution envelope.
+
+Its supported summary statuses are:
+
+```text
+completed
+partially-completed
+failed
+cancelled
+stale
+invalid
+dry-run
+```
+
+The adapter must not:
+
+- call InfrastructureOpportunityEvaluator;
+- call PurchasedServerPlanner;
+- recalculate or modify plans;
+- choose another decision or executor;
+- infer readiness or approval;
+- know about other strategic domains.
+
+The first version is manually invoked through an isolated tool and is not
+called by the autopilot.
+
+### Consequences
+
+- The strategic architecture is validated against a real operational domain.
+- Generic strategy remains independent from infrastructure execution details.
+- Existing purchased-server executor safety remains authoritative.
+- Future adapters can reuse StrategicExecutionResult without sharing domain
+  execution logic.
+- Typed domain results remain available for complete diagnostics.
+- No generic adapter registry, queue or retry engine is introduced yet.
+- Automatic infrastructure execution and autopilot integration remain
+  deferred.

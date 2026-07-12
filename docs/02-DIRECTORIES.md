@@ -122,10 +122,7 @@ Current implementation:
   conservative advisory readiness evaluator.
 - `strategic-execution-gateway.ts` defines explicit approval, handoff contracts
   and the non-executing strategic gateway.
-- `framework/tools/strategic-execution-gateway.ts` prints approval and handoff
-  diagnostics for manual inspection.
-- `framework/tests/test-strategic-execution-gateway.ts` covers approval,
-  readiness, traceability, staleness and payload-boundary rules.
+- `strategic-execution-result.ts` defines the shared post-execution result envelope.
 - a progression-domain advisor produces BitNode progression objective
   candidates from an explicit progression snapshot.
 
@@ -212,6 +209,35 @@ The package may also expose an infrastructure opportunity evaluator.
 
 This evaluator adapts infrastructure recommendations and purchased server
 plans to the shared strategic opportunity model.
+
+### infrastructure strategic execution adapter
+
+The infrastructure package contains the first concrete strategic execution
+adapter.
+
+Suggested implementation responsibilities include:
+
+- validating infrastructure handoffs;
+- resolving a referenced immutable PurchasedServerPlan;
+- invoking PurchasedServerExecutor;
+- mapping PurchasedServerExecutionResult to StrategicExecutionResult;
+- preserving typed domain diagnostics.
+
+The adapter remains domain-specific and must not be moved into
+`framework/strategy`.
+
+The strategy package owns only the generic StrategicExecutionResult contract.
+
+Current implementation:
+
+- `purchased-server-plan-fingerprint.ts` computes a deterministic fingerprint
+  from immutable PurchasedServerPlan fields used for handoff validation.
+- `infrastructure-strategic-execution-adapter.ts` validates approved
+  infrastructure handoffs and invokes only PurchasedServerExecutor.
+- `framework/tools/infrastructure-strategic-execute.ts` runs the adapter
+  manually, dry-run by default.
+- `framework/tests/test-infrastructure-strategic-execution-adapter.ts` covers
+  validation, status mapping and preservation of the typed domain result.
 
 ### types
 Shared framework type aliases for game concepts.

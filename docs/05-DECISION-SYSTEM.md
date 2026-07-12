@@ -464,40 +464,6 @@ The evaluator does not read repositories or game state itself.
 The first implementation is exposed only through tests and a diagnostic tool.
 It is not integrated into the autopilot.
 
-## Strategic execution approval and handoff
-
-A readiness result answers whether a selected decision is currently suitable
-to approach execution. It does not prove that execution was explicitly
-approved.
-
-```text
-StrategicAdvisoryCycleResult
-        ↓
-Readiness = ready
-        ↓
-Explicit StrategicExecutionApproval
-        ↓
-StrategicExecutionGateway
-        ↓
-StrategicExecutionHandoffResult
-```
-
-The gateway answers whether this exact ready decision received a valid explicit
-approval and whether a traceable domain handoff can be created. It does not
-answer how the domain action should be executed.
-
-The first version supports manual explicit approval only. Missing approval,
-rejection, stale approval and mismatched approval remain distinct diagnostic
-outcomes.
-
-A successful handoff preserves cycle, decision, opportunity, goal, objective
-and domain identity. It contains no untyped execution payload, does not resolve
-or alter a domain plan, does not choose or invoke an executor and does not
-bypass the executor's final validation.
-
-A later domain-specific execution adapter may consume the handoff and resolve
-the immutable plan associated with the selected opportunity.
-
 ## Readiness and executor validation
 
 Strategic readiness and executor validation are different boundaries.
@@ -580,16 +546,8 @@ A selected StrategicDecision:
 
 - records what the framework currently recommends;
 - explains the source opportunity and expected impact;
-- may later be reviewed by a readiness evaluator and approval gateway;
+- may later be reviewed by a planner, approval component or executor;
 - does not authorize execution by itself.
-
-A `ready` StrategicExecutionReadinessResult confirms only that current explicit
-readiness facts are satisfied. It does not represent approval.
-
-An approved StrategicExecutionHandoff proves explicit approval and preserves
-traceability. It is still not an execution command and must be consumed by a
-domain-specific adapter and revalidated by the domain executor immediately
-before mutation.
 
 The StrategicDecisionEngine must not:
 
@@ -600,3 +558,32 @@ The StrategicDecisionEngine must not:
 - invoke domain executors;
 - modify tactical execution policy;
 - alter plans returned by domain planners.
+
+## Infrastructure strategic execution adapter
+
+The first concrete strategic execution adapter belongs to the infrastructure
+domain.
+
+```text
+Approved StrategicExecutionHandoff
+        ↓
+InfrastructureStrategicExecutionAdapter
+        ↓
+PurchasedServerExecutor
+        ↓
+StrategicExecutionResult
+```
+
+The adapter is an anti-corruption boundary between generic strategic contracts
+and the existing purchased-server execution subsystem.
+
+It resolves and validates the exact plan already selected through the source
+opportunity. It must not produce a new plan or reconsider the strategic
+selection.
+
+The generic StrategicExecutionResult provides shared traceability and a common
+summary status. The complete PurchasedServerExecutionResult remains attached as
+typed domain data and remains authoritative for action-level diagnostics.
+
+Execution remains manually triggered in v1. The autopilot does not invoke the
+gateway, adapter or PurchasedServerExecutor.

@@ -439,6 +439,67 @@ The first version:
 - is exposed only through isolated tests and a diagnostic tool;
 - is not called by the autopilot.
 
+### Infrastructure Strategic Execution Adapter
+
+The Infrastructure Strategic Execution Adapter is the first concrete bridge
+between an approved strategic handoff and an existing domain executor.
+
+Typical flow:
+
+```text
+Approved StrategicExecutionHandoff
+        ↓
+InfrastructureStrategicExecutionAdapter
+        ↓
+Referenced PurchasedServerPlan
+        ↓
+PurchasedServerExecutor
+        ↓
+PurchasedServerExecutionResult
+        ↓
+StrategicExecutionResult
+```
+
+The adapter belongs to `framework/infrastructure`, not to the generic strategy
+package.
+
+It is responsible for:
+
+- verifying that the handoff targets the infrastructure domain;
+- resolving the exact purchased-server plan referenced by the selected
+  opportunity;
+- validating plan identity and traceability;
+- invoking the existing PurchasedServerExecutor with explicit execution
+  options;
+- translating PurchasedServerExecutionResult into the shared
+  StrategicExecutionResult model;
+- preserving all domain execution diagnostics.
+
+The adapter must not:
+
+- call the InfrastructureOpportunityEvaluator;
+- call the PurchasedServerPlanner;
+- recalculate or optimise a plan;
+- replace the selected decision or opportunity;
+- alter readiness or approval;
+- select another executor;
+- know about non-infrastructure domains.
+
+The first version is manual and isolated from the autopilot. It may be exposed
+through a dedicated tool requiring an approved handoff and explicit execution
+options.
+
+### Strategic Execution Result
+
+StrategicExecutionResult is the shared post-execution envelope returned by
+future domain-specific strategic execution adapters.
+
+It preserves generic traceability and summary status while retaining the
+original typed domain execution result.
+
+It does not replace domain execution models and must not flatten their detailed
+diagnostics.
+
 ### Strategic Execution Readiness
 
 Strategic Execution Readiness determines whether one selected advisory

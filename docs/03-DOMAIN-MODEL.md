@@ -791,6 +791,76 @@ The gateway must not:
 The first implementation accepts explicit manual approval only and remains
 isolated from the autopilot.
 
+## StrategicExecutionResult
+
+Represents the generic outcome returned after one approved strategic handoff
+has been processed by a domain-specific execution adapter.
+
+Typical fields include:
+
+- execution identifier;
+- execution status;
+- execution timestamp;
+- advisory cycle identifier;
+- approval identifier;
+- handoff identifier;
+- decision identifier;
+- opportunity identifier;
+- strategic domain;
+- StrategicGoal;
+- StrategicObjective;
+- executor identifier;
+- whether execution was a dry run;
+- generic warnings and errors;
+- retry recommendation;
+- human-readable explanation;
+- original typed domain execution result.
+
+Supported statuses are:
+
+- `completed`;
+- `partially-completed`;
+- `failed`;
+- `cancelled`;
+- `stale`;
+- `invalid`;
+- `dry-run`.
+
+The generic status summarizes the domain result but must not replace or discard
+its detailed status, actions, costs, failures or diagnostics.
+
+The result is immutable and represents an observed execution outcome. It does
+not authorize another execution.
+
+## InfrastructureStrategicExecutionAdapter
+
+Represents the domain-specific adapter that consumes one approved
+StrategicExecutionHandoff for a purchased-server opportunity.
+
+The adapter receives:
+
+- one approved and unexpired StrategicExecutionHandoff;
+- the exact PurchasedServerPlan referenced by the source opportunity, or a
+  deterministic plan resolver supplied by the infrastructure domain;
+- explicit PurchasedServerExecutionOptions;
+- the existing PurchasedServerExecutor.
+
+The adapter validates:
+
+- handoff status and expiration;
+- infrastructure domain identity;
+- decision and opportunity traceability;
+- plan identifier and plan fingerprint or equivalent immutable identity;
+- consistency between plan cost and opportunity cost;
+- consistency between plan reserve and approved readiness facts;
+- execution option compatibility.
+
+It then invokes the PurchasedServerExecutor without changing the plan and maps
+the typed PurchasedServerExecutionResult to StrategicExecutionResult.
+
+The adapter must never recalculate the plan or call the planner or opportunity
+evaluator.
+
 ## StrategicExecutionReadinessCondition
 
 Represents one explicit condition that affects whether a selected strategic

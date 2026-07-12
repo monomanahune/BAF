@@ -9,6 +9,7 @@ import type {
   StrategicOpportunityEvaluator,
 } from "../strategy/strategic-evaluator";
 import { analyzeInfrastructureUpgrades } from "./infrastructure-upgrade-analyzer";
+import { getPurchasedServerPlanFingerprint } from "./purchased-server-plan-fingerprint";
 import { planPurchasedServers, type PurchasedServerPlan } from "./purchased-server-planner";
 
 export interface InfrastructureStrategicOpportunity extends StrategicOpportunity {
@@ -25,6 +26,7 @@ export interface InfrastructureStrategicOpportunity extends StrategicOpportunity
   relativeCapacityIncrease: number;
   ramEfficiency: number;
   scope: "purchased-servers";
+  planFingerprint: string;
 }
 
 export interface InfrastructureStrategicOpportunityEvaluation {
@@ -189,6 +191,7 @@ function createPurchasedServerOpportunity(
     relativeCapacityIncrease,
     ramEfficiency: plan.efficiency,
     scope: "purchased-servers",
+    planFingerprint: getPurchasedServerPlanFingerprint(plan),
   };
 }
 

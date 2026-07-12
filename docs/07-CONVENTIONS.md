@@ -62,10 +62,6 @@ StrategicGoal
     -> StrategicExecutionReadinessSnapshot
     -> StrategicExecutionReadinessEvaluator
     -> StrategicExecutionReadinessResult
-    -> StrategicExecutionApproval
-    -> StrategicExecutionGateway
-    -> StrategicExecutionHandoffResult
-    -> StrategicExecutionHandoff
 ```
 
 Forbidden:
@@ -101,13 +97,6 @@ StrategicExecutionReadinessEvaluator -> Domain Planner
 StrategicExecutionReadinessEvaluator -> Domain Executor
 StrategicExecutionReadinessEvaluator -> Tactical Manager
 StrategicExecutionReadinessEvaluator -> Engine
-StrategicExecutionGateway -> StrategicOpportunityEvaluator
-StrategicExecutionGateway -> StrategicComparisonPolicy
-StrategicExecutionGateway -> StrategicObjectiveResolver
-StrategicExecutionGateway -> Domain Planner
-StrategicExecutionGateway -> Domain Executor
-StrategicExecutionGateway -> Tactical Manager
-StrategicExecutionGateway -> Engine
 
 
 ## Investment Planning
@@ -256,30 +245,6 @@ Strategic execution readiness evaluators must not:
 A domain executor must still validate its exact plan immediately before any
 mutation.
 
-## Strategic Execution Approval and Handoff
-
-Strategic execution gateways must:
-
-- receive one complete StrategicAdvisoryCycleResult;
-- require exactly one selected StrategicDecision and readiness status `ready`;
-- receive zero or one explicit StrategicExecutionApproval;
-- validate cycle, decision, opportunity, domain, goal and objective identity;
-- reject expired or stale approvals;
-- create one immutable StrategicExecutionHandoff only after validation;
-- return `approved`, `not-approved`, `not-ready`, `stale`, `invalid` or
-  `handoff-failed`;
-- remain deterministic and perform no execution;
-- remain isolated from the autopilot in v1.
-
-Strategic execution gateways must not infer approval from readiness, approve
-automatically, replace a decision, reevaluate readiness, retrieve or modify a
-domain plan, contain untyped execution payloads, select an executor, query
-repositories or invoke planners, managers, engines or executors.
-
-Domain-specific execution adapters remain inside their domain package. The
-domain executor must validate the exact referenced plan and current game state
-immediately before mutation.
-
 ## Strategic Opportunity Evaluators
 
 Strategic opportunity evaluators must:
@@ -394,3 +359,47 @@ Stable ordering may be used for diagnostic output only.
 ## Testing
 
 Every major component must have an isolated test script.
+
+## Strategic Execution Adapters
+
+Domain-specific strategic execution adapters must:
+
+- live inside their domain package;
+- accept only an approved StrategicExecutionHandoff for their own domain;
+- validate handoff expiration and traceability;
+- resolve the exact immutable domain plan referenced by the opportunity;
+- invoke only the executor explicitly associated with that plan type;
+- preserve executor options supplied explicitly by the caller;
+- map the typed domain execution result to StrategicExecutionResult;
+- preserve the complete typed domain result;
+- remain deterministic apart from the underlying executor side effects;
+- support dry-run whenever the domain executor supports it;
+- remain isolated from the autopilot until a later architectural decision.
+
+Adapters must not:
+
+- call opportunity evaluators;
+- call domain planners;
+- recalculate, optimise or mutate plans;
+- compare or replace strategic decisions;
+- infer approval;
+- reevaluate readiness;
+- choose between several executors;
+- hide partial execution or domain failures;
+- convert domain diagnostics into a lossy generic status only.
+
+The InfrastructureStrategicExecutionAdapter must additionally:
+
+- accept infrastructure handoffs only;
+- resolve one PurchasedServerPlan;
+- invoke PurchasedServerExecutor only;
+- preserve PurchasedServerExecutionResult in full;
+- enforce existing purchased-server execution safety rules.
+
+## Strategic Execution Results
+
+StrategicExecutionResult is a shared envelope, not a replacement for domain
+execution results.
+
+It must preserve cycle, approval, handoff, decision and opportunity
+traceability and must never discard typed domain diagnostics.
