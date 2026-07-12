@@ -1,11 +1,11 @@
 import type { NS } from "@ns";
 import { AugmentationObserver } from "../augmentations/augmentation-observer";
 import {
-  AugmentationRepositoryReadError,
   type AugmentationCapability,
   type AugmentationCapabilityObservation,
   type AugmentationObservationResult,
   type AugmentationRepository,
+  type AugmentationRepositoryReadResult,
 } from "../augmentations/augmentation-observation";
 
 type TestCase = {
@@ -18,14 +18,19 @@ const OBSERVED_AT = 12345;
 export async function main(ns: NS): Promise<void> {
   const tests: readonly TestCase[] = [
     { name: "complete observation", run: runCompleteObservationTest },
+    { name: "available empty observation", run: runAvailableEmptyObservationTest },
     { name: "multi-faction offer merge", run: runMultiFactionMergeTest },
     { name: "installed vs purchased", run: runInstalledPurchasedTest },
+    { name: "purchased derivation requires installed facts", run: runPurchasedDerivationRequiresInstalledTest },
     { name: "repeatable multiplicity", run: runRepeatableMultiplicityTest },
     { name: "deterministic sorting", run: runDeterministicSortingTest },
     { name: "partial observation preserves facts", run: runPartialObservationTest },
     { name: "singularity unavailable", run: runUnavailableTest },
-    { name: "unexpected failure", run: runUnexpectedFailureTest },
+    { name: "non-fatal read failure", run: runNonFatalReadFailureTest },
+    { name: "fundamental failure", run: runFundamentalFailureTest },
+    { name: "inconsistent ownership failure", run: runInconsistentOwnershipTest },
     { name: "unknown values remain null", run: runUnknownValuesTest },
+    { name: "diagnostics preserved", run: runDiagnosticsTest },
     { name: "reproducible result", run: runReproducibilityTest },
   ];
   let failures = 0;
@@ -57,6 +62,22 @@ function runCompleteObservationTest(): string {
   return result.explanation;
 }
 
+function runAvailableEmptyObservationTest(): string {
+  const result = observe(fakeRepository({
+    installed: [],
+    ownedWithPurchased: [],
+    factions: [],
+    offers: {},
+  }));
+  const snapshot = requireSnapshot(result);
+
+  assertEqual(result.status, "complete", "Expected complete empty observation.");
+  assertEqual(snapshot.augmentations.length, 0, "Expected no augmentations.");
+  assertEqual(snapshot.joinedFactions.length, 0, "Expected no joined factions.");
+  assertEqual(result.warnings.length, 0, "Expected no warnings.");
+  return "empty collections were observed as available";
+}
+
 function runMultiFactionMergeTest(): string {
   const result = observe();
   const augmentation = requireAugmentation(result, "Aug A");
@@ -73,6 +94,18 @@ function runInstalledPurchasedTest(): string {
   assertEqual(augmentation.installedCount, 1, "Expected installed count.");
   assertEqual(augmentation.purchasedCount, 1, "Expected purchased-not-installed count.");
   return `installed=${augmentation.installedCount} purchased=${augmentation.purchasedCount}`;
+}
+
+function runPurchasedDerivationRequiresInstalledTest(): string {
+  const result = observe(fakeRepository({
+    installedUnavailable: true,
+  }));
+  const snapshot = requireSnapshot(result);
+
+  assertEqual(result.status, "partial", "Expected partial result.");
+  assertEqual(snapshot.purchasedAugmentations.length, 0, "Expected no derived purchased observations.");
+  assertEqual(result.warnings.some((warning) => warning.capability === "installed-augmentations"), true, "Expected missing installed warning.");
+  return "purchased ownership was not derived from incomplete source observations";
 }
 
 function runRepeatableMultiplicityTest(): string {
@@ -120,7 +153,18 @@ function runUnavailableTest(): string {
   return result.explanation;
 }
 
-function runUnexpectedFailureTest(): string {
+function runNonFatalReadFailureTest(): string {
+  const result = observe(fakeRepository({
+    offerErrors: new Set(["Faction A"]),
+  }));
+
+  assertEqual(result.status, "partial", "Expected partial result.");
+  assertEqual(result.snapshot !== null, true, "Expected reliable partial snapshot.");
+  assertEqual(result.warnings.some((warning) => warning.capability === "faction-offers"), true, "Expected offer warning.");
+  return result.explanation;
+}
+
+function runFundamentalFailureTest(): string {
   const repository = fakeRepository();
   repository.getCapabilities = () => {
     throw new Error("capabilities exploded");
@@ -131,6 +175,18 @@ function runUnexpectedFailureTest(): string {
   assertEqual(result.snapshot, null, "Expected no snapshot.");
   assertEqual(result.errors[0]?.kind, "unexpected-error", "Expected unexpected error.");
   return result.explanation;
+}
+
+function runInconsistentOwnershipTest(): string {
+  const result = observe(fakeRepository({
+    installed: ["Aug A", "Aug A"],
+    ownedWithPurchased: ["Aug A"],
+  }));
+
+  assertEqual(result.status, "failed", "Expected failed result.");
+  assertEqual(result.snapshot, null, "Expected no snapshot.");
+  assertEqual(result.errors[0]?.subject, "Aug A", "Expected Aug A ownership error.");
+  return result.errors[0]?.message ?? result.explanation;
 }
 
 function runUnknownValuesTest(): string {
@@ -148,6 +204,21 @@ function runUnknownValuesTest(): string {
   return "unknown facts preserved as null";
 }
 
+function runDiagnosticsTest(): string {
+  const result = observe(fakeRepository({
+    priceUnavailable: new Set(["Aug B"]),
+    reputationErrors: new Set(["Aug B"]),
+  }));
+  const augmentation = requireAugmentation(result, "Aug B");
+
+  assertEqual(result.status, "partial", "Expected partial diagnostics.");
+  assertEqual(result.warnings.some((warning) => warning.kind === "capability-unavailable"), true, "Expected unavailable diagnostic.");
+  assertEqual(result.warnings.some((warning) => warning.kind === "unexpected-error"), true, "Expected failed diagnostic.");
+  assertEqual(augmentation.unavailableFacts.includes("augmentation-price"), true, "Expected unavailable price fact.");
+  assertEqual(augmentation.unavailableFacts.includes("augmentation-reputation"), true, "Expected failed reputation fact.");
+  return "warnings and unavailable facts preserved";
+}
+
 function runReproducibilityTest(): string {
   const first = observe();
   const second = observe();
@@ -162,23 +233,32 @@ function observe(repository: AugmentationRepository = fakeRepository()): Augment
 
 interface FakeRepositoryOptions {
   readonly singularityAvailable?: boolean;
+  readonly installedUnavailable?: boolean;
+  readonly installed?: readonly string[];
+  readonly ownedWithPurchased?: readonly string[];
+  readonly factions?: readonly string[];
+  readonly offers?: Readonly<Record<string, readonly string[]>>;
+  readonly offerErrors?: ReadonlySet<string>;
   readonly priceErrors?: ReadonlySet<string>;
+  readonly priceUnavailable?: ReadonlySet<string>;
   readonly reputationErrors?: ReadonlySet<string>;
+  readonly reputationUnavailable?: ReadonlySet<string>;
   readonly prerequisiteErrors?: ReadonlySet<string>;
+  readonly prerequisiteUnavailable?: ReadonlySet<string>;
 }
 
 function fakeRepository(options: FakeRepositoryOptions = {}): AugmentationRepository {
   const singularityAvailable = options.singularityAvailable ?? true;
-  const installed = ["NeuroFlux Governor", "Aug A", "NeuroFlux Governor"];
-  const ownedWithPurchased = [
+  const installed = options.installed ?? ["NeuroFlux Governor", "Aug A", "NeuroFlux Governor"];
+  const ownedWithPurchased = options.ownedWithPurchased ?? [
     "NeuroFlux Governor",
     "Aug A",
     "NeuroFlux Governor",
     "Aug A",
     "NeuroFlux Governor",
   ];
-  const factions = ["Faction B", "Faction A"];
-  const offers: Record<string, string[]> = {
+  const factions = options.factions ?? ["Faction B", "Faction A"];
+  const offers: Readonly<Record<string, readonly string[]>> = options.offers ?? {
     "Faction B": ["Aug A", "NeuroFlux Governor"],
     "Faction A": ["Aug B", "Aug A"],
   };
@@ -200,50 +280,107 @@ function fakeRepository(options: FakeRepositoryOptions = {}): AugmentationReposi
 
   return {
     getCapabilities: () => capabilities(singularityAvailable),
-    getInstalledAugmentations: () => requireAvailable(singularityAvailable, "installed-augmentations", installed),
-    getOwnedAugmentationsIncludingPurchased: () => requireAvailable(singularityAvailable, "purchased-augmentations", ownedWithPurchased),
-    getJoinedFactions: () => factions,
-    getAugmentationsFromFaction: (faction: string) => requireAvailable(singularityAvailable, "faction-offers", offers[faction] ?? [], faction),
-    getAugmentationPrice: (name: string) => {
-      if (options.priceErrors?.has(name)) {
-        throw new AugmentationRepositoryReadError("partial-data", "augmentation-price", `No price for ${name}.`, name);
+    getInstalledAugmentations: () => options.installedUnavailable
+      ? unavailable("installed-augmentations", "installed-augmentations unavailable.")
+      : readAvailable(singularityAvailable, "installed-augmentations", installed),
+    getOwnedAugmentationsIncludingPurchased: () => readAvailable(singularityAvailable, "purchased-augmentations", ownedWithPurchased),
+    getJoinedFactions: () => available(factions),
+    getAugmentationsFromFaction: (faction: string) => {
+      if (options.offerErrors?.has(faction)) {
+        return failed("faction-offers", `Offer read failed for ${faction}.`, faction);
       }
 
-      return prices[name];
+      return readAvailable(singularityAvailable, "faction-offers", offers[faction] ?? [], faction);
+    },
+    getAugmentationPrice: (name: string) => {
+      if (options.priceUnavailable?.has(name)) {
+        return unavailable("augmentation-price", `No price capability for ${name}.`, name);
+      }
+
+      if (options.priceErrors?.has(name)) {
+        return failed("augmentation-price", `No price for ${name}.`, name);
+      }
+
+      return available(prices[name]);
     },
     getAugmentationReputationRequirement: (name: string) => {
-      if (options.reputationErrors?.has(name)) {
-        throw new AugmentationRepositoryReadError("partial-data", "augmentation-reputation", `No reputation for ${name}.`, name);
+      if (options.reputationUnavailable?.has(name)) {
+        return unavailable("augmentation-reputation", `No reputation capability for ${name}.`, name);
       }
 
-      return reputation[name];
+      if (options.reputationErrors?.has(name)) {
+        return failed("augmentation-reputation", `No reputation for ${name}.`, name);
+      }
+
+      return available(reputation[name]);
     },
     getAugmentationPrerequisites: (name: string) => {
-      if (options.prerequisiteErrors?.has(name)) {
-        throw new AugmentationRepositoryReadError("partial-data", "augmentation-prerequisites", `No prerequisites for ${name}.`, name);
+      if (options.prerequisiteUnavailable?.has(name)) {
+        return unavailable("augmentation-prerequisites", `No prerequisites capability for ${name}.`, name);
       }
 
-      return prerequisites[name];
+      if (options.prerequisiteErrors?.has(name)) {
+        return failed("augmentation-prerequisites", `No prerequisites for ${name}.`, name);
+      }
+
+      return available(prerequisites[name]);
     },
   };
 }
 
-function requireAvailable<T>(
+function readAvailable<T>(
   available: boolean,
   capability: AugmentationCapability,
   value: readonly T[],
   subject?: string
-): readonly T[] {
+): AugmentationRepositoryReadResult<readonly T[]> {
   if (!available) {
-    throw new AugmentationRepositoryReadError(
-      "capability-unavailable",
-      capability,
-      `${capability} unavailable.`,
-      subject
-    );
+    return unavailable(capability, `${capability} unavailable.`, subject);
   }
 
-  return value;
+  return {
+    status: "available",
+    value,
+  };
+}
+
+function available<T>(value: T): AugmentationRepositoryReadResult<T> {
+  return {
+    status: "available",
+    value,
+  };
+}
+
+function unavailable<T>(
+  capability: AugmentationCapability,
+  message: string,
+  subject?: string
+): AugmentationRepositoryReadResult<T> {
+  return {
+    status: "unavailable",
+    issue: {
+      kind: "capability-unavailable",
+      capability,
+      subject,
+      message,
+    },
+  };
+}
+
+function failed<T>(
+  capability: AugmentationCapability,
+  message: string,
+  subject?: string
+): AugmentationRepositoryReadResult<T> {
+  return {
+    status: "failed",
+    issue: {
+      kind: "unexpected-error",
+      capability,
+      subject,
+      message,
+    },
+  };
 }
 
 function capabilities(available: boolean): readonly AugmentationCapabilityObservation[] {

@@ -155,6 +155,86 @@ The observer must not:
 - trigger or recommend a reset;
 - resolve a StrategicObjective.
 
+## AugmentationCapabilityObservation
+
+Represents whether one augmentation-related fact can be observed.
+
+Typical information includes:
+
+- capability or read identifier;
+- status;
+- optional diagnostic explanation;
+- optional error information.
+
+Supported statuses are:
+
+- `available`;
+- `unavailable`;
+- `failed`.
+
+`unavailable` represents an expected inaccessible capability, such as a missing
+required Bitburner API.
+
+`failed` represents an unexpected error while attempting a supported read.
+
+Capability status is factual metadata. The observer must not infer that an
+unavailable collection is empty or that an unavailable numeric value is zero.
+
+## AugmentationOwnershipObservation
+
+Represents ownership multiplicity for one augmentation.
+
+Typical fields include:
+
+- augmentation name;
+- installed count;
+- purchased-but-not-installed count;
+- optional repeatable or level metadata when directly observable.
+
+Counts must be non-negative integers.
+
+Purchased-but-not-installed ownership is derived only when both installed
+ownership and all-owned-including-purchases observations are available. It is
+calculated as a multiset difference by augmentation name.
+
+An inconsistent negative difference is a structural observation failure and
+must not be silently clamped to zero.
+
+## Augmentation repository read result
+
+Each logical repository read must distinguish:
+
+- a successfully observed value;
+- an unavailable capability;
+- an unexpected read failure.
+
+A successful empty collection means that the collection was observed and is
+empty.
+
+It is not equivalent to an unavailable collection.
+
+The exact shared repository result type may reuse an existing core convention
+when that convention already preserves these three states. No new generic
+result abstraction should be introduced solely for Augmentations.
+
+## Augmentation snapshot completeness
+
+A snapshot may be produced from partial information.
+
+For every augmentation record:
+
+- known fields contain directly observed or mechanically normalized facts;
+- unknown fields remain absent;
+- offering factions are the stable union of successfully observed faction
+  offers;
+- prerequisites are normalized and sorted only when observed;
+- ownership multiplicity is retained separately from offer metadata.
+
+The observer must not fabricate augmentation records solely because a metadata
+read was attempted. An augmentation enters the normalized set only when it was
+observed in ownership, a faction offer, or another successfully observed
+authoritative collection.
+
 ## StrategicOpportunity
 
 Represents a long-term opportunity that may be evaluated by a future strategic

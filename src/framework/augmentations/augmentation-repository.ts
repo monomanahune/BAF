@@ -3,10 +3,12 @@ import { Repository } from "../core/repository";
 import { Augmentation } from "../augmentations/augmentation";
 import { hasSingularityAccess } from "../common/singularity";
 import {
-  AugmentationRepositoryReadError,
   type AugmentationCapability,
   type AugmentationCapabilityObservation,
+  type AugmentationObservationIssueKind,
+  type AugmentationObservationIssue,
   type AugmentationRepository as AugmentationObservationRepository,
+  type AugmentationRepositoryReadResult,
 } from "./augmentation-observation";
 import type {
   AugmentationName,
@@ -51,56 +53,88 @@ export class AugmentationRepository extends Repository implements AugmentationOb
   }
 
   public getCapabilities(): readonly AugmentationCapabilityObservation[] {
-    const singularityAvailable = hasAugmentationObservationAccess(this.ns);
-    const status = singularityAvailable ? "available" : "unavailable";
-    const explanation = singularityAvailable
-      ? "Singularity augmentation observation APIs are available."
-      : "Singularity augmentation observation APIs are unavailable.";
+    const singularity = (this.ns as any).singularity;
+    const singularityAvailable = Boolean(singularity);
+    const ownedStatus = hasFunction(singularity, "getOwnedAugmentations") ? "available" : "unavailable";
+    const offerStatus = hasFunction(singularity, "getAugmentationsFromFaction") ? "available" : "unavailable";
+    const priceStatus = hasFunction(singularity, "getAugmentationPrice") ? "available" : "unavailable";
+    const reputationStatus = hasFunction(singularity, "getAugmentationRepReq") ? "available" : "unavailable";
+    const prerequisiteStatus = hasFunction(singularity, "getAugmentationPrereq") ? "available" : "unavailable";
 
     return Object.freeze([
-      capability("singularity", status, explanation),
-      capability("installed-augmentations", status, explanation),
-      capability("purchased-augmentations", status, explanation),
+      capability(
+        "singularity",
+        singularityAvailable ? "available" : "unavailable",
+        singularityAvailable
+          ? "Singularity namespace is available."
+          : "Singularity namespace is unavailable."
+      ),
+      capability("installed-augmentations", ownedStatus, capabilityExplanation("getOwnedAugmentations", ownedStatus)),
+      capability("purchased-augmentations", ownedStatus, capabilityExplanation("getOwnedAugmentations", ownedStatus)),
       capability("joined-factions", "available", "Joined factions are available from getPlayer()."),
-      capability("faction-offers", status, explanation),
-      capability("augmentation-price", status, explanation),
-      capability("augmentation-reputation", status, explanation),
-      capability("augmentation-prerequisites", status, explanation),
+      capability("faction-offers", offerStatus, capabilityExplanation("getAugmentationsFromFaction", offerStatus)),
+      capability("augmentation-price", priceStatus, capabilityExplanation("getAugmentationPrice", priceStatus)),
+      capability("augmentation-reputation", reputationStatus, capabilityExplanation("getAugmentationRepReq", reputationStatus)),
+      capability("augmentation-prerequisites", prerequisiteStatus, capabilityExplanation("getAugmentationPrereq", prerequisiteStatus)),
     ]);
   }
 
-  public getInstalledAugmentations(): readonly string[] {
-    this.ensureObservationAccess("installed-augmentations");
-    return [...this.ns.singularity.getOwnedAugmentations(false)];
+  public getInstalledAugmentations(): AugmentationRepositoryReadResult<readonly string[]> {
+    return readObservation(
+      this.ns,
+      "installed-augmentations",
+      undefined,
+      () => [...this.ns.singularity.getOwnedAugmentations(false)]
+    );
   }
 
-  public getOwnedAugmentationsIncludingPurchased(): readonly string[] {
-    this.ensureObservationAccess("purchased-augmentations");
-    return [...this.ns.singularity.getOwnedAugmentations(true)];
+  public getOwnedAugmentationsIncludingPurchased(): AugmentationRepositoryReadResult<readonly string[]> {
+    return readObservation(
+      this.ns,
+      "purchased-augmentations",
+      undefined,
+      () => [...this.ns.singularity.getOwnedAugmentations(true)]
+    );
   }
 
-  public getJoinedFactions(): readonly string[] {
-    return [...this.ns.getPlayer().factions].map((faction) => String(faction));
+  public getJoinedFactions(): AugmentationRepositoryReadResult<readonly string[]> {
+    return readAvailable(() => [...this.ns.getPlayer().factions].map((faction) => String(faction)), "joined-factions");
   }
 
-  public getAugmentationsFromFaction(faction: string): readonly string[] {
-    this.ensureObservationAccess("faction-offers", faction);
-    return [...this.ns.singularity.getAugmentationsFromFaction(faction as FactionName)];
+  public getAugmentationsFromFaction(faction: string): AugmentationRepositoryReadResult<readonly string[]> {
+    return readObservation(
+      this.ns,
+      "faction-offers",
+      faction,
+      () => [...this.ns.singularity.getAugmentationsFromFaction(faction as FactionName)]
+    );
   }
 
-  public getAugmentationPrice(name: string): number {
-    this.ensureObservationAccess("augmentation-price", name);
-    return this.ns.singularity.getAugmentationPrice(name);
+  public getAugmentationPrice(name: string): AugmentationRepositoryReadResult<number> {
+    return readObservation(
+      this.ns,
+      "augmentation-price",
+      name,
+      () => this.ns.singularity.getAugmentationPrice(name)
+    );
   }
 
-  public getAugmentationReputationRequirement(name: string): number {
-    this.ensureObservationAccess("augmentation-reputation", name);
-    return this.ns.singularity.getAugmentationRepReq(name);
+  public getAugmentationReputationRequirement(name: string): AugmentationRepositoryReadResult<number> {
+    return readObservation(
+      this.ns,
+      "augmentation-reputation",
+      name,
+      () => this.ns.singularity.getAugmentationRepReq(name)
+    );
   }
 
-  public getAugmentationPrerequisites(name: string): readonly string[] {
-    this.ensureObservationAccess("augmentation-prerequisites", name);
-    return [...this.ns.singularity.getAugmentationPrereq(name)];
+  public getAugmentationPrerequisites(name: string): AugmentationRepositoryReadResult<readonly string[]> {
+    return readObservation(
+      this.ns,
+      "augmentation-prerequisites",
+      name,
+      () => [...this.ns.singularity.getAugmentationPrereq(name)]
+    );
   }
 
   protected refresh(): void {
@@ -148,19 +182,6 @@ export class AugmentationRepository extends Repository implements AugmentationOb
       }
     }
   }
-
-  private ensureObservationAccess(capabilityName: AugmentationCapability, subject?: string): void {
-    if (hasAugmentationObservationAccess(this.ns)) {
-      return;
-    }
-
-    throw new AugmentationRepositoryReadError(
-      "capability-unavailable",
-      capabilityName,
-      `Singularity capability ${capabilityName} is unavailable.`,
-      subject
-    );
-  }
 }
 
 function capability(
@@ -173,6 +194,96 @@ function capability(
     status,
     explanation,
   });
+}
+
+function readObservation<T>(
+  ns: NS,
+  capabilityName: AugmentationCapability,
+  subject: string | undefined,
+  read: () => T
+): AugmentationRepositoryReadResult<T> {
+  if (!isCapabilityAvailable(ns, capabilityName)) {
+    return {
+      status: "unavailable",
+      issue: issue(
+        "capability-unavailable",
+        capabilityName,
+        `Singularity capability ${capabilityName} is unavailable.`,
+        subject
+      ),
+    };
+  }
+
+  return readAvailable(read, capabilityName, subject);
+}
+
+function readAvailable<T>(
+  read: () => T,
+  capabilityName: AugmentationCapability,
+  subject?: string
+): AugmentationRepositoryReadResult<T> {
+  try {
+    return Object.freeze({
+      status: "available" as const,
+      value: read(),
+    });
+  } catch (error) {
+    return Object.freeze({
+      status: "failed" as const,
+      issue: issue(
+        "unexpected-error",
+        capabilityName,
+        error instanceof Error ? error.message : String(error),
+        subject
+      ),
+    });
+  }
+}
+
+function issue(
+  kind: AugmentationObservationIssueKind,
+  capabilityName: AugmentationCapability,
+  message: string,
+  subject?: string
+): AugmentationObservationIssue {
+  return Object.freeze({
+    kind,
+    capability: capabilityName,
+    subject,
+    message,
+  });
+}
+
+function isCapabilityAvailable(ns: NS, capabilityName: AugmentationCapability): boolean {
+  const singularity = (ns as any).singularity;
+
+  switch (capabilityName) {
+    case "singularity":
+      return Boolean(singularity);
+    case "installed-augmentations":
+    case "purchased-augmentations":
+      return hasFunction(singularity, "getOwnedAugmentations");
+    case "faction-offers":
+      return hasFunction(singularity, "getAugmentationsFromFaction");
+    case "augmentation-price":
+      return hasFunction(singularity, "getAugmentationPrice");
+    case "augmentation-reputation":
+      return hasFunction(singularity, "getAugmentationRepReq");
+    case "augmentation-prerequisites":
+      return hasFunction(singularity, "getAugmentationPrereq");
+    case "joined-factions":
+      return typeof ns.getPlayer === "function";
+  }
+}
+
+function hasFunction(target: unknown, name: string): boolean {
+  return Boolean(target && typeof (target as Record<string, unknown>)[name] === "function");
+}
+
+function capabilityExplanation(apiName: string, status: AugmentationCapabilityObservation["status"]): string {
+  return status === "available"
+    ? `${apiName} is available.`
+    : `${apiName} is unavailable.`;
 }
 
 function hasAugmentationObservationAccess(ns: NS): boolean {

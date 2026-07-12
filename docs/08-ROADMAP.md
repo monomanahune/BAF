@@ -2,76 +2,153 @@
 
 ## Completed
 
-- Execution Engine
-- Thread Scheduler
-- XP Engine
-- Share Engine
-- Prepare Engine
-- Money Manager
-- XP Manager
-- Share Manager
-- Infrastructure Manager
-- Runtime Manager
-- Target Manager
-- Faction Manager / Faction Engine split
-- Infrastructure upgrade analysis
-- Bottleneck Analyzer
-- Progress subsystem
-- Purchased Server Planner
-- Purchased Server Plan Validation
-- Purchased Server Executor
-- Strategic Decision Models
-- Infrastructure Strategic Opportunity Evaluator
-- Strategic Decision Engine v1
-- Strategic Comparison Policy v1
-- Strategic Objective Resolver v1
-- BitNode Progression Objective Advisor v1
-- Strategic Objective Cycle v1
-- Strategic Execution Readiness v1
-- Strategic Advisory Cycle v1
-- Strategic Execution Gateway v1
-- Infrastructure Strategic Execution Adapter v1
-- Augmentation Observation architecture v1
+* Execution Engine
+* Thread Scheduler
+* XP Engine
+* Share Engine
+* Prepare Engine
+* Money Manager
+* XP Manager
+* Share Manager
+* Infrastructure Manager
+* Runtime Manager
+* Target Manager
+* Faction Manager / Faction Engine split
+* Infrastructure upgrade analysis
+* Bottleneck Analyzer
+* Progress subsystem
+* Purchased Server Planner
+* Purchased Server Plan Validation
+* Purchased Server Executor
+* Strategic Decision Models
+* Infrastructure Strategic Opportunity Evaluator
+* Strategic Decision Engine v1
+* Strategic Comparison Policy v1
+* Strategic Objective Resolver v1
+* BitNode Progression Objective Advisor v1
+* Strategic Objective Cycle v1
+* Strategic Execution Readiness v1
+* Strategic Advisory Cycle v1
+* Strategic Execution Gateway v1
+* Infrastructure Strategic Execution Adapter v1
+* Augmentation Observation architecture v1
 
 ## In Progress
 
-- Augmentation Observation implementation v1
+### Augmentation Observation implementation v1
 
-## Planned
+Definition of completion:
+
+* all augmentation-related Bitburner reads are isolated behind the
+  AugmentationRepository;
+* the AugmentationObserver produces immutable deterministic snapshots;
+* complete, partial, unavailable and failed outcomes are implemented;
+* missing capabilities and failed reads remain distinct from observed empty
+  values;
+* installed and purchased-but-not-installed ownership preserve multiplicity;
+* faction offers, prerequisites and metadata are normalized deterministically;
+* reliable facts survive partial observation;
+* isolated tests cover status aggregation, ownership multiset handling,
+  repeatable augmentations, duplicates, unknown facts and deterministic order;
+* one read-only diagnostic tool exposes the complete observation result;
+* no planner, evaluator, purchase, installation, reset or Autopilot integration
+  is introduced.
+
+Completion gate:
+
+* implementation summary reviewed;
+* all dedicated tests passing;
+* diagnostic output manually inspected in Bitburner;
+* architecture review confirms that observation contains no purchase policy.
+
+Only after this gate is satisfied may the Augmentation Purchase Planner v1
+become the active milestone.
+
+
+## Next Milestone
+
+Complete the first reusable strategic domain after Infrastructure.
 
 1. Augmentation Purchase Planner v1
 2. Augmentation Strategic Opportunity Evaluator v1
-3. Augmentation purchasing execution boundary
-4. Augmentation installation planning and execution boundary
-5. Augmentation reset planning and execution boundary
-6. Infrastructure investment Autopilot integration
-7. ETA-driven optimisation
-8. Portfolio Money Manager
-9. Hacknet Manager
-10. Sleeve Manager
-11. Bladeburner Manager
-12. Gang Manager
-13. Corporation Manager
+
+At this point, the strategic architecture will have two complete advisory domains:
+
+* Infrastructure
+* Augmentations
+
+No execution integration is introduced yet.
+
+
+## Next Major Milestone
+
+Make the framework capable of autonomously starting a new BitNode.
+
+Objectives:
+
+* introduce an Early BitNode Bootstrap runtime;
+* support execution on the initial Home RAM;
+* progressively unlock existing framework capabilities;
+* perform a deterministic handoff to the full Autopilot when enough RAM becomes available.
+
+The objective is to validate the deployment architecture without modifying the strategic architecture.
+
+
+## Following Milestone
+
+Integrate the existing strategic pipeline into the runtime.
+
+Incremental integration:
+
+1. Advisory Strategic Cycle
+2. Diagnostic reporting
+3. Automatic readiness evaluation
+4. Controlled execution integration
+
+The first integration remains conservative and observable.
+
+
+## Future Strategic Domains
+
+Only after the previous milestones are completed:
+
+1. Hacknet
+2. Sleeves
+3. Gang
+4. Corporation
+5. Bladeburner
+
+Each new domain follows the established pattern:
+
+```text
+Observation
+        ↓
+Planner
+        ↓
+Strategic Opportunity Evaluator
+        ↓
+Execution Adapter
+```
+
 ## Future Improvements
 
-- ETA-based investment optimisation
-- Automatic infrastructure upgrades
-- Dynamic portfolio allocation
-- Adaptive XP target selection
-- Multi-objective optimisation
+* ETA-based investment optimisation
+* Automatic infrastructure upgrades
+* Dynamic portfolio allocation
+* Adaptive XP target selection
+* Multi-objective optimisation
 
 ## Backlog
 
 Potential future ideas:
 
-- Stock Market integration
-- Coding Contracts solver
-- Stanek Manager
-- Sleeve specialisation strategies
-- Crime optimisation
-- Custom goals
-
+* Stock Market integration
+* Coding Contracts solver
+* Stanek Manager
+* Sleeve specialisation strategies
+* Crime optimisation
+* Custom goals
 
 ## Long Term
 
-A fully autonomous BitNode player capable of completing BitNodes without manual intervention.
+A fully autonomous BitNode player capable of completing BitNodes from a fresh start to WorldDaemon destruction without manual intervention.

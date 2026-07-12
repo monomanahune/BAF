@@ -17,7 +17,7 @@ export type AugmentationCapability =
 export type AugmentationCapabilityStatus =
   | "available"
   | "unavailable"
-  | "error";
+  | "failed";
 
 export interface AugmentationCapabilityObservation {
   readonly capability: AugmentationCapability;
@@ -36,6 +36,25 @@ export interface AugmentationObservationIssue {
   readonly subject?: string;
   readonly message: string;
 }
+
+export type AugmentationRepositoryReadStatus =
+  | "available"
+  | "unavailable"
+  | "failed";
+
+export type AugmentationRepositoryReadResult<T> =
+  | Readonly<{
+      status: "available";
+      value: T;
+    }>
+  | Readonly<{
+      status: "unavailable";
+      issue: AugmentationObservationIssue;
+    }>
+  | Readonly<{
+      status: "failed";
+      issue: AugmentationObservationIssue;
+    }>;
 
 export interface AugmentationFactionOfferObservation {
   readonly faction: string;
@@ -84,13 +103,13 @@ export interface AugmentationObservationResult {
 
 export interface AugmentationRepository {
   getCapabilities(): readonly AugmentationCapabilityObservation[];
-  getInstalledAugmentations(): readonly string[];
-  getOwnedAugmentationsIncludingPurchased(): readonly string[];
-  getJoinedFactions(): readonly string[];
-  getAugmentationsFromFaction(faction: string): readonly string[];
-  getAugmentationPrice(name: string): number;
-  getAugmentationReputationRequirement(name: string): number;
-  getAugmentationPrerequisites(name: string): readonly string[];
+  getInstalledAugmentations(): AugmentationRepositoryReadResult<readonly string[]>;
+  getOwnedAugmentationsIncludingPurchased(): AugmentationRepositoryReadResult<readonly string[]>;
+  getJoinedFactions(): AugmentationRepositoryReadResult<readonly string[]>;
+  getAugmentationsFromFaction(faction: string): AugmentationRepositoryReadResult<readonly string[]>;
+  getAugmentationPrice(name: string): AugmentationRepositoryReadResult<number>;
+  getAugmentationReputationRequirement(name: string): AugmentationRepositoryReadResult<number>;
+  getAugmentationPrerequisites(name: string): AugmentationRepositoryReadResult<readonly string[]>;
 }
 
 export class AugmentationRepositoryReadError extends Error {

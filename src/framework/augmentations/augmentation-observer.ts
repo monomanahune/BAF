@@ -9,6 +9,7 @@ import {
   type AugmentationObservationResult,
   type AugmentationOwnershipCount,
   type AugmentationRepository,
+  type AugmentationRepositoryReadResult,
   type AugmentationSnapshot,
 } from "./augmentation-observation";
 
@@ -74,19 +75,16 @@ export class AugmentationObserver {
     const warnings: AugmentationObservationIssue[] = [];
     const errors: AugmentationObservationIssue[] = [];
 
-    const installed = readOrNull(
-      () => this.repository.getInstalledAugmentations(),
-      "installed-augmentations",
+    const installed = readArrayResult(
+      this.repository.getInstalledAugmentations(),
       warnings
     );
-    const ownedWithPurchased = readOrNull(
-      () => this.repository.getOwnedAugmentationsIncludingPurchased(),
-      "purchased-augmentations",
+    const ownedWithPurchased = readArrayResult(
+      this.repository.getOwnedAugmentationsIncludingPurchased(),
       warnings
     );
-    const joinedFactions = readOrNull(
-      () => this.repository.getJoinedFactions(),
-      "joined-factions",
+    const joinedFactions = readArrayResult(
+      this.repository.getJoinedFactions(),
       warnings
     );
 
@@ -109,7 +107,27 @@ export class AugmentationObserver {
     }
 
     const installedCounts = countNames(installed ?? []);
-    const purchasedCounts = subtractCounts(countNames(ownedWithPurchased ?? []), installedCounts);
+    const purchasedCountsResult = derivePurchasedCounts(ownedWithPurchased, installedCounts, installed !== null);
+
+    if (purchasedCountsResult.status === "failed") {
+      errors.push(purchasedCountsResult.issue);
+
+      return createResult({
+        status: "failed",
+        observedAt,
+        snapshot: null,
+        capabilities,
+        warnings,
+        errors,
+        explanation: "Augmentation observation failed because ownership observations are structurally inconsistent.",
+      });
+    }
+
+    if (purchasedCountsResult.warning) {
+      warnings.push(purchasedCountsResult.warning);
+    }
+
+    const purchasedCounts = purchasedCountsResult.counts;
     const factions = sortStrings(joinedFactions ?? []);
     const factionOffers = observeFactionOffers(this.repository, factions, warnings);
     const augmentationNames = collectAugmentationNames(installedCounts, purchasedCounts, factionOffers);
@@ -177,11 +195,9 @@ function observeFactionOffers(
   warnings: AugmentationObservationIssue[]
 ): readonly AugmentationFactionOfferObservation[] {
   return Object.freeze(factions.map((faction) => {
-    const augmentations = readOrNull(
-      () => repository.getAugmentationsFromFaction(faction),
-      "faction-offers",
-      warnings,
-      faction
+    const augmentations = readArrayResult(
+      repository.getAugmentationsFromFaction(faction),
+      warnings
     );
 
     return Object.freeze({
@@ -197,26 +213,24 @@ function observeAugmentationDetail(
   warnings: AugmentationObservationIssue[]
 ): AugmentationDetail {
   const localWarnings: AugmentationObservationIssue[] = [];
-  const price = readScalarOrNull(
-    () => repository.getAugmentationPrice(name),
+  const price = readNumberResult(
+    repository.getAugmentationPrice(name),
+    warnings,
+    localWarnings,
     "augmentation-price",
-    warnings,
-    localWarnings,
     name
   );
-  const reputationRequired = readScalarOrNull(
-    () => repository.getAugmentationReputationRequirement(name),
+  const reputationRequired = readNumberResult(
+    repository.getAugmentationReputationRequirement(name),
+    warnings,
+    localWarnings,
     "augmentation-reputation",
-    warnings,
-    localWarnings,
     name
   );
-  const prerequisites = readArrayOrNull(
-    () => repository.getAugmentationPrerequisites(name),
-    "augmentation-prerequisites",
+  const prerequisites = readArrayResult(
+    repository.getAugmentationPrerequisites(name),
     warnings,
     localWarnings,
-    name
   );
 
   return Object.freeze({
@@ -287,63 +301,46 @@ function createResult(input: ResultInput): AugmentationObservationResult {
   });
 }
 
-function readOrNull<T>(
-  read: () => readonly T[],
-  capability: AugmentationCapability,
+function readArrayResult<T>(
+  result: AugmentationRepositoryReadResult<readonly T[]>,
   warnings: AugmentationObservationIssue[],
-  subject?: string
+  localWarnings?: AugmentationObservationIssue[]
 ): readonly T[] | null {
-  try {
-    return Object.freeze([...read()]);
-  } catch (error) {
-    warnings.push(toIssue(error, "partial-data", capability, subject));
-    return null;
+  if (result.status === "available") {
+    return Object.freeze([...result.value]);
   }
+
+  warnings.push(result.issue);
+  localWarnings?.push(result.issue);
+  return null;
 }
 
-function readScalarOrNull(
-  read: () => number,
-  capability: AugmentationCapability,
+function readNumberResult(
+  result: AugmentationRepositoryReadResult<number>,
   warnings: AugmentationObservationIssue[],
   localWarnings: AugmentationObservationIssue[],
+  capability: AugmentationCapability,
   subject: string
 ): number | null {
-  try {
-    const value = read();
+  if (result.status !== "available") {
+    warnings.push(result.issue);
+    localWarnings.push(result.issue);
+    return null;
+  }
 
-    if (!Number.isFinite(value)) {
-      throw new AugmentationRepositoryReadError(
-        "partial-data",
-        capability,
-        `Non-finite value observed for ${subject}.`,
-        subject
-      );
-    }
-
-    return value;
-  } catch (error) {
-    const warning = toIssue(error, "partial-data", capability, subject);
+  if (!Number.isFinite(result.value)) {
+    const warning = issue(
+      "partial-data",
+      capability,
+      `Non-finite value observed for ${subject}.`,
+      subject
+    );
     warnings.push(warning);
     localWarnings.push(warning);
     return null;
   }
-}
 
-function readArrayOrNull(
-  read: () => readonly string[],
-  capability: AugmentationCapability,
-  warnings: AugmentationObservationIssue[],
-  localWarnings: AugmentationObservationIssue[],
-  subject: string
-): readonly string[] | null {
-  try {
-    return Object.freeze([...read()]);
-  } catch (error) {
-    const warning = toIssue(error, "partial-data", capability, subject);
-    warnings.push(warning);
-    localWarnings.push(warning);
-    return null;
-  }
+  return result.value;
 }
 
 function countNames(names: readonly string[]): Map<string, number> {
@@ -356,21 +353,78 @@ function countNames(names: readonly string[]): Map<string, number> {
   return counts;
 }
 
-function subtractCounts(
-  ownedWithPurchased: Map<string, number>,
-  installed: Map<string, number>
-): Map<string, number> {
+type PurchasedCountsResult =
+  | Readonly<{
+      status: "available";
+      counts: Map<string, number>;
+      warning?: AugmentationObservationIssue;
+    }>
+  | Readonly<{
+      status: "failed";
+      counts: Map<string, number>;
+      issue: AugmentationObservationIssue;
+    }>;
+
+function derivePurchasedCounts(
+  ownedWithPurchased: readonly string[] | null,
+  installed: Map<string, number>,
+  installedAvailable: boolean
+): PurchasedCountsResult {
   const purchased = new Map<string, number>();
 
-  for (const [name, count] of ownedWithPurchased) {
-    const purchasedCount = Math.max(0, count - (installed.get(name) ?? 0));
+  if (!installedAvailable || !ownedWithPurchased) {
+    const missingCapabilities: AugmentationCapability[] = [];
+
+    if (!installedAvailable) {
+      missingCapabilities.push("installed-augmentations");
+    }
+
+    if (!ownedWithPurchased) {
+      missingCapabilities.push("purchased-augmentations");
+    }
+
+    return {
+      status: "available",
+      counts: purchased,
+      warning: issue(
+        "partial-data",
+        missingCapabilities[0] ?? "purchased-augmentations",
+        `Purchased-but-not-installed augmentations could not be derived because ${missingCapabilities.join(" and ")} were unavailable.`
+      ),
+    };
+  }
+
+  const ownedCounts = countNames(ownedWithPurchased);
+
+  for (const [name, installedCount] of installed) {
+    const ownedCount = ownedCounts.get(name) ?? 0;
+
+    if (ownedCount < installedCount) {
+      return {
+        status: "failed",
+        counts: purchased,
+        issue: issue(
+          "unexpected-error",
+          "purchased-augmentations",
+          `Installed count for ${name} (${installedCount}) exceeds owned count including purchases (${ownedCount}).`,
+          name
+        ),
+      };
+    }
+  }
+
+  for (const [name, count] of ownedCounts) {
+    const purchasedCount = count - (installed.get(name) ?? 0);
 
     if (purchasedCount > 0) {
       purchased.set(name, purchasedCount);
     }
   }
 
-  return purchased;
+  return {
+    status: "available",
+    counts: purchased,
+  };
 }
 
 function countsToOwnership(counts: Map<string, number>): readonly AugmentationOwnershipCount[] {

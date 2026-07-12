@@ -637,6 +637,60 @@ The first version is exposed only through isolated tests and a diagnostic tool.
 It is not called by the Autopilot and is not yet registered as a strategic
 opportunity evaluator.
 
+#### Augmentation Observation implementation v1
+
+The implementation must preserve the observation boundary already defined by
+the architecture.
+
+The domain is split into:
+
+```text
+BitburnerAugmentationRepository
+        ↓
+AugmentationObserver
+        ↓
+AugmentationObservationResult
+        ↓
+AugmentationSnapshot
+```
+
+The repository is the only component allowed to call augmentation-related
+Bitburner APIs. Each repository read must preserve whether the requested fact
+was available, unavailable or failed. It must not replace inaccessible values
+with empty collections, zeroes or false values.
+
+The observer coordinates the reads, normalizes factual records and derives only
+facts that are mechanically implied by repository observations. In particular,
+it may calculate purchased-but-not-installed ownership as the multiset
+difference between all owned augmentations including purchases and installed
+augmentations. This is factual normalization, not strategic inference.
+
+Observation status is aggregated deterministically:
+
+- `complete`: every fact supported by v1 was observed successfully;
+- `partial`: a snapshot was produced, but at least one supported fact is
+  unavailable or one non-fatal read failed;
+- `unavailable`: the required augmentation capability is unavailable and no
+  meaningful augmentation snapshot can be produced;
+- `failed`: the observer cannot safely produce a snapshot because of an
+  unexpected or structurally invalid failure.
+
+A partial snapshot contains only reliable observed facts. Missing facts remain
+explicit through capability metadata, warnings and per-observation absence.
+
+Stable ordering is required for:
+
+- joined factions;
+- augmentation names;
+- offering faction names;
+- prerequisite names;
+- ownership entries;
+- warnings and errors where their source order is not semantically meaningful.
+
+The implementation must not introduce a generic observation framework. The
+repository, observer and models remain specific to augmentations until a second
+independent domain demonstrates the same need.
+
 ### Managers
 Orchestrate engines. Never execute scripts directly.
 

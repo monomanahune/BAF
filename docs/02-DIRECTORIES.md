@@ -184,6 +184,32 @@ but it does not select a target set or produce a purchase sequence.
 Repeatable augmentations must preserve observable multiplicity or level rather
 than being silently deduplicated.
 
+#### v1 implementation structure
+
+The implementation should use the smallest domain-specific structure consistent
+with the existing repository conventions.
+
+Expected responsibilities:
+
+- `augmentation-model.ts`
+  - immutable observation, ownership, capability and snapshot models;
+- `augmentation-repository.ts`
+  - repository contract and Bitburner-backed read implementation;
+- `augmentation-observer.ts`
+  - orchestration, deterministic normalization and status aggregation;
+- `framework/tools/augmentation-observation.ts`
+  - read-only diagnostic output;
+- `framework/tests/test-augmentation-observer.ts`
+  - isolated observer tests with a fake repository;
+- repository-focused tests when required by the existing test organization.
+
+File names may follow established repository conventions when the current code
+base already uses a different consistent naming pattern. Responsibilities must
+not be merged merely to reduce the number of files.
+
+No planner, evaluator, purchase executor, installation executor, reset
+component or Autopilot integration belongs in this increment.
+
 ### progress
 Snapshots, metrics, ETA prediction.
 

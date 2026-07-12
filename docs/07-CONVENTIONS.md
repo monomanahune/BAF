@@ -282,6 +282,43 @@ Augmentation observers must not:
 Observation, purchase planning, purchasing, installation and reset are separate
 architectural concerns.
 
+### Augmentation Observation v1 acceptance rules
+
+The implementation is complete only when all of the following are true:
+
+- all augmentation-related game reads are behind AugmentationRepository;
+- expected capability unavailability is represented without throwing away
+  other reliable observations;
+- successful empty values remain distinguishable from unavailable values;
+- installed and purchased-but-not-installed counts preserve multiplicity;
+- purchased-but-not-installed counts are derived as a multiset difference only
+  when both source observations are available;
+- inconsistent ownership observations fail explicitly;
+- duplicate faction offers are normalized without losing the set of offering
+  factions;
+- unknown price, reputation or prerequisite facts remain unknown;
+- snapshot and diagnostics use deterministic ordering;
+- complete, partial, unavailable and failed status aggregation is covered by
+  tests;
+- identical fake repository inputs produce deeply equivalent results;
+- the diagnostic tool performs no mutation;
+- no purchase planning or StrategicOpportunity is introduced;
+- no existing tactical runtime or Autopilot behavior changes.
+
+Tests must include at least:
+
+- complete observation;
+- empty but available observation;
+- partial metadata availability;
+- unavailable required capability;
+- unexpected repository failure;
+- duplicate offers across factions;
+- installed versus purchased-but-not-installed multiset handling;
+- repeatable augmentation multiplicity;
+- inconsistent ownership data;
+- deterministic ordering;
+- preservation of warnings and errors.
+
 ## Strategic Opportunity Evaluators
 
 Strategic opportunity evaluators must:

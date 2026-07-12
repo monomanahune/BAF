@@ -1019,3 +1019,86 @@ concerns.
   domain demonstrates a genuine need for one.
 - Runtime and Autopilot behavior remain unchanged.
 
+## Decision 0026
+
+Augmentation Observation v1 preserves capability state and supports trustworthy
+partial snapshots.
+
+### Context
+
+The augmentation architecture already separates factual observation from
+purchase planning.
+
+The implementation still needs deterministic rules for:
+
+- distinguishing an observed empty value from unavailable data;
+- handling partial Singularity capability;
+- deriving purchased-but-not-installed ownership;
+- combining offers from several factions;
+- deciding whether a snapshot is complete, partial, unavailable or failed.
+
+Without explicit rules, repository implementations could silently convert
+missing facts into empty collections or zero values. The observer could then
+produce a plausible but incorrect snapshot and later planners would treat
+unknown facts as real facts.
+
+### Decision
+
+Every logical augmentation repository read preserves three outcomes:
+
+- available with an observed value;
+- unavailable;
+- failed.
+
+The observer may produce a partial immutable snapshot from reliable facts.
+
+It calculates purchased-but-not-installed ownership only as the multiset
+difference between:
+
+- all owned augmentations including purchases;
+- installed augmentations.
+
+The calculation is performed only when both observations are available.
+Negative differences are invalid and are reported as failures.
+
+Faction offers, prerequisites and other factual collections are normalized by
+augmentation name and sorted deterministically. Normalization may merge
+duplicate factual records, but it must preserve:
+
+- every offering faction;
+- ownership multiplicity;
+- explicit unknown metadata;
+- warnings and failures.
+
+Observation status is aggregated as follows:
+
+```text
+all supported facts observed successfully
+→ complete
+
+trustworthy snapshot produced with unavailable or non-fatal failed facts
+→ partial
+
+required observation capability unavailable and no meaningful snapshot
+→ unavailable
+
+unexpected or structurally invalid state prevents a trustworthy snapshot
+→ failed
+```
+
+A successful empty observation is never equivalent to an unavailable
+observation.
+
+The implementation remains domain-specific. No generic observation framework
+is introduced.
+
+### Consequences
+
+- Future purchase planning can distinguish facts from missing information.
+- Partial Singularity access remains useful and diagnosable.
+- Repeatable augmentations are represented without losing multiplicity.
+- Repository and observer behavior become deterministic and independently
+  testable.
+- Invalid ownership observations cannot be hidden by normalization.
+- The implementation adds no purchase policy and does not alter runtime or
+  Autopilot behavior.

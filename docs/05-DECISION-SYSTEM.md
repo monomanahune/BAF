@@ -290,6 +290,53 @@ Observation remains domain-specific and is not yet a
 StrategicOpportunityEvaluator. Purchase planning is the next independent
 increment.
 
+### Observation implementation algorithm
+
+The v1 observer follows a deterministic factual assembly sequence:
+
+```text
+Read capability-bearing augmentation facts
+        ↓
+Preserve every read outcome
+        ↓
+Build ownership multisets
+        ↓
+Derive purchased-but-not-installed multiset when possible
+        ↓
+Collect joined-faction offers
+        ↓
+Collect observable augmentation metadata
+        ↓
+Normalize by augmentation name
+        ↓
+Sort all non-semantic collections
+        ↓
+Aggregate complete | partial | unavailable | failed
+```
+
+The sequence is an assembly order, not a priority rule.
+
+A failed metadata read for one augmentation does not erase other reliable facts
+about that augmentation. It produces a partial result when the remaining facts
+are sufficient to build a valid snapshot.
+
+The observer must fail the complete observation only when:
+
+- core ownership or offer data is internally inconsistent;
+- normalization invariants are violated;
+- an unexpected failure prevents construction of a trustworthy snapshot.
+
+Diagnostic output must make the difference between these cases visible:
+
+- observed empty data;
+- inaccessible data;
+- failed data;
+- absent optional metadata.
+
+The diagnostic tool is read-only and must print enough information to inspect
+status, capability availability, ownership multiplicity, faction offers,
+unknown metadata, warnings and errors.
+
 ## Strategic opportunity evaluation
 
 Each strategic domain may expose one or more opportunity evaluators.
