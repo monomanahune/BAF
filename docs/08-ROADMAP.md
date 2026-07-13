@@ -33,56 +33,56 @@
 * Infrastructure Strategic Execution Adapter v1
 * Augmentation Observation architecture v1
 * Augmentation Observation implementation v1
+* Augmentation Purchase Planner v1
 
 ## In Progress
 
-### Augmentation Purchase Planner v1
+### Augmentation Strategic Opportunity Evaluator v1
 
 Definition of completion:
 
-* consumes immutable AugmentationSnapshot instances only;
-* receives an explicit target augmentation set and does not select strategic
-  targets;
-* subtracts already owned installed and purchased-but-not-installed
-  multiplicity;
-* expands and validates the complete prerequisite closure;
-* rejects prerequisite cycles and structurally incomplete observations;
-* assigns every projected purchase to one joined eligible offering faction;
-* treats unknown reputation and unknown metadata conservatively;
-* projects sequential purchase price escalation through an explicit pricing
-  model;
-* preserves the configured financial reserve;
-* produces deterministic immutable plans and complete diagnostics;
-* distinguishes planned, nothing-to-plan, blocked, unaffordable, partial,
-  invalid and failed outcomes;
-* includes isolated tests and a read-only diagnostic tool;
-* introduces no purchase execution, installation, reset, StrategicOpportunity
-  or Autopilot integration.
+* remains domain-specific and implements the shared evaluator contract;
+* consumes one immutable AugmentationSnapshot and one explicit target
+  portfolio;
+* validates explicit StrategicGoal and StrategicObjective applicability;
+* delegates purchase feasibility, prerequisites, faction, pricing and budget
+  rules to AugmentationPurchasePlanner;
+* maps `planned` to at most one executable opportunity;
+* maps a complete `unaffordable` plan to at most one theoretical opportunity;
+* maps nothing-to-plan, blocked and partial to explicit no-opportunity
+  diagnostics;
+* preserves invalid and failed planner diagnostics as evaluation failures;
+* preserves complete portfolio, snapshot, request and plan traceability;
+* exposes only explicit strategic class, alignment and supported typed metrics;
+* introduces no portfolio discovery, ranking, execution, installation, reset or
+  Autopilot integration;
+* includes isolated tests and one read-only end-to-end diagnostic tool.
 
 Completion gate:
 
 * implementation summary reviewed;
 * all dedicated and existing tests passing;
-* diagnostic plans manually inspected against live Bitburner observations;
-* architecture review confirms that the planner contains no target-selection
-  or strategic-value policy.
+* one diagnostic cycle inspected with Infrastructure and Augmentation
+  evaluators;
+* architecture review confirms that no unsupported ROI, ETA or portfolio
+  selection policy was introduced.
 
-Only after this gate is satisfied may the Augmentation Strategic Opportunity
-Evaluator v1 become the active milestone.
+When this gate is satisfied, the first complete advisory Augmentation domain is
+finished and the next major milestone becomes Early BitNode Bootstrap runtime.
 
 
 ## Next Milestone
 
-Complete the first reusable strategic domain after Infrastructure.
+Complete the first reusable strategic domain after Infrastructure by finishing
+the active Augmentation Strategic Opportunity Evaluator v1.
 
-1. Augmentation Strategic Opportunity Evaluator v1
-
-At this point, the strategic architecture will have two complete advisory domains:
+At completion, the strategic architecture will have two complete advisory
+domains:
 
 * Infrastructure
 * Augmentations
 
-No execution integration is introduced yet.
+No Augmentation execution integration is introduced.
 
 
 ## Next Major Milestone

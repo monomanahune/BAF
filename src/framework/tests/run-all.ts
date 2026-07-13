@@ -3,6 +3,7 @@ import type { NS } from "@ns";
 const TEST_SCRIPTS = [
   "framework/tests/test-augmentation-analyzer.js",
   "framework/tests/test-augmentation-observer.js",
+  "framework/tests/test-augmentation-opportunity-evaluator.js",
   "framework/tests/test-augmentation-purchase-planner.js",
   "framework/tests/test-augmentation-planner.js",
   "framework/tests/test-augmentation-repository.js",

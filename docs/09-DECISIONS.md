@@ -1190,3 +1190,51 @@ No generic dependency-planning framework is introduced in v1.
 - Plans account for the financial effect of purchase ordering.
 - No irreversible action is introduced.
 - Runtime and Autopilot behavior remain unchanged.
+
+## Decision 0028
+
+The first Augmentation Strategic Opportunity Evaluator adapts one explicit
+target portfolio and does not discover or rank portfolios.
+
+### Context
+
+Augmentation Observation and Purchase Planning are complete.
+
+The strategic layer needs an augmentation evaluator, but allowing it to inspect
+all visible augmentations and invent a preferred portfolio would introduce
+ranking, progression policy and hidden scoring in one step.
+
+### Decision
+
+The first evaluator receives exactly one explicit immutable
+AugmentationTargetPortfolio per evaluation.
+
+The portfolio declares targets, multiplicities, supported StrategicGoals,
+aligned StrategicObjectives, StrategicClass and optional explicit typed
+comparison evidence.
+
+The evaluator validates applicability, builds a planning request from the
+current context money and reserve, delegates planning to
+AugmentationPurchasePlanner, maps `planned` to one executable opportunity, and
+may map a complete `unaffordable` plan to one theoretical opportunity.
+
+It returns no opportunity for `nothing-to-plan`, `blocked` or `partial`, and
+preserves `invalid` and `failed` as evaluation failures.
+
+Opportunity cost is the plan total projected cost. StrategicClass and alignment
+come only from the portfolio.
+
+The evaluator must not invent portfolios, rankings, ETA, ROI, expected-value
+scores or implicit `required` classification. It performs no execution and
+remains isolated from the Autopilot.
+
+### Consequences
+
+- Augmentations become a second complete advisory strategic domain.
+- Target intent remains explicit and testable.
+- The planner remains the sole authority for purchase feasibility.
+- Cross-domain comparison remains in StrategicComparisonPolicy.
+- Unsupported metrics remain absent rather than guessed.
+- Portfolio discovery and multi-portfolio selection remain future work.
+- Purchase, installation, reset and execution integration remain deferred.
+- The next major milestone is Early BitNode Bootstrap runtime.

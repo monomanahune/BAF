@@ -397,6 +397,67 @@ interpreted as strategic priority.
 
 The planner must not choose the target set or evaluate global strategic value.
 
+## AugmentationTargetPortfolio
+
+Represents one explicit immutable augmentation target set supplied to the
+evaluator.
+
+Typical fields include:
+
+- portfolio identifier, title and purpose;
+- target augmentations and multiplicities;
+- supported StrategicGoals;
+- aligned StrategicObjectives;
+- StrategicClass;
+- optional explicit progression or typed comparison evidence;
+- explanation.
+
+The first evaluator version receives exactly one portfolio per evaluation.
+Portfolio discovery, ranking and multi-portfolio selection are outside v1.
+
+## AugmentationStrategicOpportunity
+
+Represents an augmentation purchase plan through the shared
+StrategicOpportunity model.
+
+It preserves traceability to the portfolio, snapshot, planning request,
+planning result and immutable plan.
+
+Its cost is the plan total projected cost. StrategicClass and objective
+alignment come only from the explicit portfolio.
+
+Target count, prerequisite count and projected remaining budget may be exposed
+as diagnostics, but must not become a synthetic expected-value score.
+
+## AugmentationStrategicOpportunityEvaluator
+
+Represents the domain-specific StrategicOpportunityEvaluator for augmentations.
+
+It consumes one immutable snapshot, one explicit portfolio, the existing
+planner, and explicit pricing/planning options.
+
+Planner result mapping is:
+
+```text
+planned
+→ one executable opportunity
+
+unaffordable with a complete structurally valid plan
+→ one theoretical opportunity
+
+nothing-to-plan
+→ no opportunity; portfolio already satisfied
+
+blocked or partial
+→ no opportunity; preserve diagnostics
+
+invalid or failed
+→ evaluation failure
+```
+
+It performs no execution and must not invent portfolios, ETA, ROI or comparison
+values.
+
 ## StrategicOpportunity
 
 Represents a long-term opportunity that may be evaluated by a future strategic

@@ -373,6 +373,31 @@ The v1 implementation is complete only when tests cover at least:
 - blocked, unaffordable, partial, invalid and failed results;
 - absence of game mutations.
 
+## Augmentation Strategic Opportunity Evaluation
+
+Augmentation evaluators must:
+
+- remain domain-specific;
+- implement the shared evaluator contract;
+- consume one immutable snapshot and one explicit portfolio in v1;
+- validate explicit goal and objective alignment;
+- delegate all purchase feasibility to the existing planner;
+- expose at most one executable opportunity;
+- expose a complete unaffordable plan only as theoretical;
+- preserve full portfolio, snapshot, request, result and plan traceability;
+- use total projected plan cost as opportunity cost;
+- preserve blocked, partial, invalid and failed diagnostics;
+- remain deterministic, advisory and isolated from the Autopilot.
+
+They must not discover or rank portfolios, duplicate planner rules, modify
+plans, invent ETA/ROI/scores, execute actions or compare opportunities globally.
+
+Tests must cover executable, theoretical, satisfied, blocked, partial, invalid
+and failed mappings; unsupported goal; non-aligned objective; budget/reserve
+propagation; traceability; metric omission; deterministic output; and
+integration with the existing StrategicDecisionEngine using Infrastructure and
+Augmentation evaluators.
+
 ## Strategic Opportunity Evaluators
 
 Strategic opportunity evaluators must:

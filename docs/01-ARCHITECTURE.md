@@ -755,8 +755,59 @@ The planner does not:
 The first version remains exposed only through isolated tests and a diagnostic
 tool.
 
-The Augmentation Strategic Opportunity Evaluator remains the next independent
-increment.
+The Augmentation Purchase Planner implementation is now complete.
+
+### Augmentation Strategic Opportunity Evaluator
+
+The Augmentation Strategic Opportunity Evaluator is the third and final
+advisory increment of the augmentation strategic domain.
+
+Typical flow:
+
+```text
+StrategicEvaluationContext
+        +
+Immutable AugmentationSnapshot
+        +
+Explicit AugmentationTargetPortfolio
+        ↓
+AugmentationStrategicOpportunityEvaluator
+        ↓
+AugmentationPurchasePlanner
+        ↓
+AugmentationPurchasePlanningResult
+        ↓
+StrategicEvaluationResult
+        ↓
+Augmentation StrategicOpportunity
+```
+
+The evaluator adapts one explicitly supplied augmentation target portfolio and
+one domain purchase plan to the shared strategic opportunity model.
+
+The first version supports exactly one explicit target portfolio per evaluator
+instance or evaluation request. It does not discover, rank or compare several
+augmentation portfolios.
+
+The explicit portfolio declares its targets, supported goals, aligned
+objectives, StrategicClass and optional explicit comparison evidence.
+
+The evaluator validates applicability, invokes the existing planner with the
+current money and reserve, maps `planned` to at most one executable
+opportunity, and may map a complete `unaffordable` plan to one theoretical
+opportunity.
+
+It preserves blocked, partial, invalid and failed diagnostics without
+fabricating an opportunity and retains traceability to portfolio, snapshot,
+planning request and plan.
+
+The evaluator must not invent portfolios, rank augmentations, modify plans,
+invent ETA or ROI, execute purchases, install augmentations, trigger resets or
+integrate with the Autopilot.
+
+When this increment is completed, Infrastructure and Augmentations constitute
+two complete advisory strategic domains. The next major milestone becomes the
+Early BitNode Bootstrap runtime.
 
 ### Managers
 Orchestrate engines. Never execute scripts directly.

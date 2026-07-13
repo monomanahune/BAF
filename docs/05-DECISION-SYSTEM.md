@@ -438,6 +438,48 @@ It then distinguishes:
 It must not greedily return a smaller unrelated subset and present it as
 satisfying the original target request.
 
+## Augmentation strategic opportunity evaluation
+
+The evaluator answers:
+
+```text
+Does this explicit augmentation target portfolio represent a current
+executable or theoretical strategic opportunity?
+```
+
+It does not discover or rank portfolios.
+
+Pipeline:
+
+```text
+StrategicEvaluationContext
+        +
+AugmentationSnapshot
+        +
+Explicit AugmentationTargetPortfolio
+        ↓
+Validate goal and objective alignment
+        ↓
+Build planning request from current money and reserve
+        ↓
+Invoke AugmentationPurchasePlanner
+        ↓
+Map result to StrategicEvaluationResult
+```
+
+`planned` becomes one executable opportunity. A complete `unaffordable` plan
+may become one theoretical opportunity. `nothing-to-plan`, `blocked` and
+`partial` produce no opportunity. `invalid` and `failed` preserve evaluation
+failure diagnostics.
+
+Opportunity cost equals total projected plan cost. StrategicClass and objective
+alignment come only from the explicit portfolio.
+
+The evaluator must not use augmentation count as a score, invent ROI or ETA,
+assign `required` implicitly, or perform cross-domain comparison.
+
+The first version processes exactly one portfolio per evaluation.
+
 ## Strategic opportunity evaluation
 
 Each strategic domain may expose one or more opportunity evaluators.

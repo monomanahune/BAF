@@ -47,3 +47,19 @@ immutable handoff only.
 The InfrastructureStrategicExecutionAdapter is the first component in this
 pipeline allowed to invoke a domain executor. It remains manual and isolated
 from the autopilot in v1.
+
+## Augmentation advisory domain pipeline
+
+```text
+AugmentationRepository
+→ AugmentationObserver
+→ AugmentationSnapshot
+→ Explicit AugmentationTargetPortfolio
+→ AugmentationPurchasePlanner
+→ AugmentationPurchasePlanningResult
+→ AugmentationStrategicOpportunityEvaluator
+→ StrategicEvaluationResult
+→ StrategicDecisionEngine
+```
+
+This pipeline is advisory only and remains isolated from the Autopilot.

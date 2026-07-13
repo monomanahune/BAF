@@ -234,9 +234,32 @@ planning and later strategic evaluation must remain separate responsibilities.
 The planner consumes AugmentationSnapshot. It does not read Bitburner APIs
 directly.
 
-No strategic opportunity evaluator, purchase executor, installation executor,
-reset component, strategic execution adapter or Autopilot integration belongs
-in this increment.
+The Augmentation Purchase Planner implementation is now complete.
+
+### Augmentation Strategic Opportunity Evaluator v1
+
+The active increment adds the domain adapter from one explicit augmentation
+target portfolio and one purchase plan to the shared strategic opportunity
+model.
+
+Expected responsibilities:
+
+- `augmentation-target-portfolio.ts`;
+- `augmentation-opportunity-evaluator.ts`;
+- deterministic traceability helpers only when existing conventions require
+  them;
+- `framework/tools/augmentation-strategic-opportunity.ts`;
+- `framework/tests/test-augmentation-opportunity-evaluator.ts`.
+
+The evaluator remains inside `framework/augmentations` and implements the
+shared StrategicOpportunityEvaluator contract. The generic strategy package
+must not depend on augmentation models.
+
+The first version supports one explicit target portfolio per evaluation. It
+does not introduce portfolio discovery, a registry or multi-portfolio ranking.
+
+No purchase executor, installation executor, reset component, strategic
+execution adapter or Autopilot integration belongs in this increment.
 
 ### progress
 Snapshots, metrics, ETA prediction.
