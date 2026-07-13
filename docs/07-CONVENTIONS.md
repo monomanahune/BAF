@@ -509,6 +509,14 @@ Strategic advisory cycles must:
 
 Stable ordering may be used for diagnostic output only.
 
+## Early BitNode Bootstrap Runtime
+
+Bootstrap components must use immutable observations, declarative ordered stages, single-cycle RAM-bounded plans and an explicit Home reserve. They must reuse existing components when affordable, expose skipped actions and missing capabilities, remain deterministic, stop mutation on ambiguous/invalid/failed resolution, evaluate handoff from fresh facts, clean incompatible bootstrap processes and perform a one-way transition in v1.
+
+They must not become a second Autopilot, invoke strategic pipelines, perform purchases or resets, hide RAM assumptions, optimistically launch full Autopilot, use process order as a decision rule, exceed stage budgets or duplicate existing execution rules.
+
+Tests must cover minimal Home RAM, missing dependencies, deterministic selection, blocked/ambiguous stages, exact RAM budgets, reserve preservation, insufficient RAM, network/root progression, worker deployment and cleanup, stale handoff data, full dependency readiness, successful launch, launch failure diagnostics, deterministic cycle results and absence of strategic calls.
+
 ## Testing
 
 Every major component must have an isolated test script.

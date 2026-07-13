@@ -458,6 +458,50 @@ invalid or failed
 It performs no execution and must not invent portfolios, ETA, ROI or comparison
 values.
 
+## BootstrapCapability
+
+Represents one factual runtime capability relevant to startup. Supported states are `available`, `unavailable`, `unknown` and `failed`. A capability is an observation, not a priority.
+
+## BootstrapObservation
+
+Represents one immutable low-cost startup snapshot. It includes Home maximum/used/free RAM, configured reserve, discovered/rooted servers, available port-opening programs, bootstrap-managed processes, RAM costs of bootstrap scripts, full-Autopilot dependency and RAM readiness, capabilities, warnings and errors.
+
+The observer must remain cheaper than the full runtime and preserve unknown facts.
+
+## BootstrapStage
+
+Represents one explicit declarative startup phase. Typical fields are identifier, explicit order, required capabilities, completion conditions, allowed operation kinds, maximum RAM budget, next stage, handoff eligibility and explanation.
+
+A stage must not contain arbitrary executable callbacks or strategic policy.
+
+## BootstrapStageResolution
+
+Represents stage selection with statuses `selected`, `completed`, `blocked`, `ambiguous`, `invalid` and `failed`. Registration order must not be an undocumented fallback.
+
+## BootstrapAction
+
+Represents one explicit startup operation such as `discover-network`, `root-available-servers`, `deploy-lightweight-worker`, `start-lightweight-worker`, `stop-bootstrap-process`, `prepare-handoff` or `launch-autopilot`. Each action declares requirements, estimated RAM impact, target, execution component and reason.
+
+## BootstrapExecutionPlan
+
+Represents one immutable single-cycle RAM-bounded plan. It records the source observation, stage, available/reserved/maximum RAM, ordered actions, expected capability changes, skipped actions, warnings and explanation.
+
+## BootstrapHandoffReadiness
+
+Represents whether control may move to full Autopilot, with statuses `ready`, `waiting`, `blocked`, `stale` and `invalid`. It validates launch facts only.
+
+## BootstrapHandoff
+
+Represents one immutable one-way runtime transition request. It contains source cycle/stage, Autopilot entry script, required RAM, reserve, processes to stop, arguments and explanation.
+
+## BootstrapCycleResult
+
+Represents the complete outcome of one cycle. Summary statuses include `progressed`, `waiting`, `blocked`, `handoff-ready`, `handoff-completed`, `invalid` and `failed`.
+
+## BootstrapRuntime
+
+Represents the temporary pre-Autopilot coordinator. It observes, resolves one stage, builds one plan, invokes only allowed operations, evaluates handoff readiness and preserves diagnostics. It must not duplicate the full Autopilot decision pipeline.
+
 ## StrategicOpportunity
 
 Represents a long-term opportunity that may be evaluated by a future strategic

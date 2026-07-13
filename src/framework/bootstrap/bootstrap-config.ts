@@ -1,0 +1,81 @@
+import type { BootstrapConfiguration } from "./bootstrap-model";
+
+const AUTOPILOT_DEPENDENCIES = Object.freeze([
+  "framework/augmentations/augmentation-analyzer.js",
+  "framework/augmentations/augmentation-observation.js",
+  "framework/augmentations/augmentation-plan.js",
+  "framework/augmentations/augmentation-planner.js",
+  "framework/augmentations/augmentation-repository.js",
+  "framework/augmentations/augmentation.js",
+  "framework/common/batching.js",
+  "framework/common/network.js",
+  "framework/common/scheduler.js",
+  "framework/common/singularity.js",
+  "framework/common/targeting.js",
+  "framework/context/game-context.js",
+  "framework/core/execution-engine.js",
+  "framework/core/execution-request.js",
+  "framework/core/repository.js",
+  "framework/decision/bottleneck-analyzer.js",
+  "framework/decision/bottleneck.js",
+  "framework/decision/execution-policy.js",
+  "framework/engines/batch-engine.js",
+  "framework/engines/faction-engine.js",
+  "framework/engines/money-loop-engine.js",
+  "framework/engines/prepare-engine.js",
+  "framework/engines/root-engine.js",
+  "framework/engines/share-engine.js",
+  "framework/engines/xp-engine.js",
+  "framework/infrastructure/infrastructure-upgrade-analyzer.js",
+  "framework/managers/faction-manager.js",
+  "framework/managers/infrastructure-manager.js",
+  "framework/managers/money-manager.js",
+  "framework/managers/runtime-manager.js",
+  "framework/managers/share-manager.js",
+  "framework/managers/target-manager.js",
+  "framework/managers/xp-manager.js",
+  "framework/scheduler/ram-allocator.js",
+  "framework/scheduler/thread-executor.js",
+  "framework/scheduler/thread-scheduler.js",
+  "framework/state/run-state-machine.js",
+  "framework/state/run-state.js",
+  "framework/types/game-types.js",
+]);
+
+export const DEFAULT_BOOTSTRAP_CONFIGURATION: Readonly<BootstrapConfiguration> = Object.freeze({
+  homeReserve: 2,
+  loopDelayMs: 10_000,
+  maxObservationAgeMs: 5_000,
+  bootstrapEntryScript: "framework/bootstrap/bootstrap-entry.js",
+  autopilotScript: "autopilot-v2.js",
+  autopilotArgs: Object.freeze([]),
+  autopilotDependencies: AUTOPILOT_DEPENDENCIES,
+  managedProcessMarker: "--baf-bootstrap-managed",
+  lightweightWorkerScript: "farm-xp.js",
+  lightweightWorkerTarget: "n00dles",
+  lightweightWorkerArgs: Object.freeze(["n00dles", "--baf-bootstrap-managed"]),
+  measuredScripts: Object.freeze([
+    "framework/bootstrap/bootstrap-entry.js",
+    "framework/bootstrap/bootstrap-observer.js",
+    "framework/bootstrap/bootstrap-stage-resolver.js",
+    "framework/bootstrap/bootstrap-planner.js",
+    "framework/bootstrap/bootstrap-runtime.js",
+    "framework/bootstrap/bootstrap-action-executor.js",
+    "framework/bootstrap/bootstrap-handoff-evaluator.js",
+    "farm-xp.js",
+    "autopilot-v2.js",
+  ]),
+});
+
+export function createBootstrapConfiguration(
+  overrides: Partial<BootstrapConfiguration> = {}
+): BootstrapConfiguration {
+  return Object.freeze({
+    ...DEFAULT_BOOTSTRAP_CONFIGURATION,
+    ...overrides,
+    autopilotArgs: Object.freeze([...(overrides.autopilotArgs ?? DEFAULT_BOOTSTRAP_CONFIGURATION.autopilotArgs)]),
+    autopilotDependencies: Object.freeze([...(overrides.autopilotDependencies ?? DEFAULT_BOOTSTRAP_CONFIGURATION.autopilotDependencies)].sort()),
+    lightweightWorkerArgs: Object.freeze([...(overrides.lightweightWorkerArgs ?? DEFAULT_BOOTSTRAP_CONFIGURATION.lightweightWorkerArgs)]),
+    measuredScripts: Object.freeze([...(overrides.measuredScripts ?? DEFAULT_BOOTSTRAP_CONFIGURATION.measuredScripts)].sort()),
+  });
+}

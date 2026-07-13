@@ -299,6 +299,27 @@ Current implementation:
 - `framework/tests/test-strategic-advisory-cycle.ts` covers stage coordination, short-circuiting and diagnostic preservation.
 
 
+### bootstrap
+
+Responsible for starting BAF under fresh-BitNode RAM constraints and handing control to the full Autopilot.
+
+Expected responsibilities include:
+
+- `bootstrap-model.ts`;
+- `bootstrap-observer.ts`;
+- `bootstrap-stage.ts`;
+- `bootstrap-stage-resolver.ts`;
+- `bootstrap-planner.ts`;
+- `bootstrap-runtime.ts`;
+- `bootstrap-handoff-evaluator.ts`;
+- `bootstrap-entry.ts`;
+- `framework/tools/bootstrap-diagnostic.ts`;
+- isolated `framework/tests/test-bootstrap-*.ts`.
+
+The package remains separate from `framework/strategy`. It may reuse existing repositories, managers, engines, scheduler and execution primitives, but must not move their business rules into Bootstrap.
+
+The first version contains no strategic evaluation, strategic execution, automatic purchases, augmentation reset, second general-purpose Autopilot or fallback from full Autopilot.
+
 ### state
 Run lifecycle state and state machine.
 

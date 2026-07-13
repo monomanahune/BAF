@@ -33,3 +33,17 @@ while(true)
 ```
 
 The loop must remain deterministic.
+
+## Bootstrap relationship
+
+```text
+Fresh BitNode
+    ↓
+Early BitNode Bootstrap Runtime
+    ↓
+Explicit BootstrapHandoff
+    ↓
+Full Autopilot
+```
+
+Bootstrap exists before and outside the normal Autopilot loop. It may launch the full Autopilot only when handoff readiness is `ready`. The Autopilot contains no bootstrap stage logic. The first version has no fallback to Bootstrap, and the Autopilot entry point remains independently launchable.

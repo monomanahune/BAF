@@ -1238,3 +1238,31 @@ remains isolated from the Autopilot.
 - Portfolio discovery and multi-portfolio selection remain future work.
 - Purchase, installation, reset and execution integration remain deferred.
 - The next major milestone is Early BitNode Bootstrap runtime.
+
+## Decision 0029
+
+A dedicated Early BitNode Bootstrap Runtime performs a deterministic one-way handoff to the full Autopilot.
+
+### Context
+
+Infrastructure and Augmentations now provide two complete advisory strategic domains. A fresh BitNode may still lack enough Home RAM to launch the complete framework. Embedding startup branches in the Autopilot would mix deployment concerns with its normal control loop.
+
+### Decision
+
+Introduce a temporary Early BitNode Bootstrap Runtime using a low-cost immutable observation, explicit declarative stages, deterministic stage resolution, single-cycle RAM-bounded plans, bootstrap-safe operations, explicit handoff readiness and an immutable handoff.
+
+Bootstrap preserves a configured Home reserve and reuses existing execution components where affordable. Lightweight bootstrap-specific components are permitted only when measured RAM constraints require them.
+
+The first version may support discovery, rooting through available programs, lightweight worker deployment and lightweight execution. It does not invoke the strategic pipeline.
+
+The final one-way transition requires fresh validation of the Autopilot script and dependencies, sufficient free Home RAM after reserve, valid bootstrap state and cleanup of incompatible bootstrap-managed processes. The full Autopilot contains no bootstrap stage logic, and fallback is outside v1.
+
+### Consequences
+
+- Fresh BitNode startup can be automated without weakening the full architecture.
+- Deployment constraints remain separate from strategic decisions.
+- Early behavior is deterministic, observable and testable.
+- Existing components remain reusable where RAM permits.
+- Handoff is explicit rather than implicit.
+- Strategic runtime integration remains the next milestone.
+- No new strategic domain is started.

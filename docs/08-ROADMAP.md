@@ -34,74 +34,49 @@
 * Augmentation Observation architecture v1
 * Augmentation Observation implementation v1
 * Augmentation Purchase Planner v1
+* Augmentation Strategic Opportunity Evaluator v1
 
 ## In Progress
 
-### Augmentation Strategic Opportunity Evaluator v1
+### Early BitNode Bootstrap Runtime v1
 
 Definition of completion:
 
-* remains domain-specific and implements the shared evaluator contract;
-* consumes one immutable AugmentationSnapshot and one explicit target
-  portfolio;
-* validates explicit StrategicGoal and StrategicObjective applicability;
-* delegates purchase feasibility, prerequisites, faction, pricing and budget
-  rules to AugmentationPurchasePlanner;
-* maps `planned` to at most one executable opportunity;
-* maps a complete `unaffordable` plan to at most one theoretical opportunity;
-* maps nothing-to-plan, blocked and partial to explicit no-opportunity
-  diagnostics;
-* preserves invalid and failed planner diagnostics as evaluation failures;
-* preserves complete portfolio, snapshot, request and plan traceability;
-* exposes only explicit strategic class, alignment and supported typed metrics;
-* introduces no portfolio discovery, ranking, execution, installation, reset or
-  Autopilot integration;
-* includes isolated tests and one read-only end-to-end diagnostic tool.
+* starts from the minimum practical fresh-BitNode Home RAM footprint;
+* observes Home RAM, dependencies and basic network/root capability through a low-cost immutable snapshot;
+* resolves one explicit declarative stage deterministically;
+* builds one-cycle plans bounded by stage RAM and Home reserve;
+* reuses existing components when they fit and adds lightweight bootstrap-specific components only for measured RAM constraints;
+* progressively enables network discovery, rooting and lightweight execution;
+* preserves blocked, skipped, ambiguous and failed diagnostics;
+* evaluates full-Autopilot readiness from fresh facts;
+* stops incompatible bootstrap-managed processes before handoff;
+* performs one explicit one-way handoff;
+* includes isolated tests, a read-only simulator and one production bootstrap entry point;
+* introduces no strategic pipeline integration and no new strategic domain.
 
 Completion gate:
 
-* implementation summary reviewed;
-* all dedicated and existing tests passing;
-* one diagnostic cycle inspected with Infrastructure and Augmentation
-  evaluators;
-* architecture review confirms that no unsupported ROI, ETA or portfolio
-  selection policy was introduced.
-
-When this gate is satisfied, the first complete advisory Augmentation domain is
-finished and the next major milestone becomes Early BitNode Bootstrap runtime.
+* implementation summary and measured RAM footprint reviewed;
+* all existing and dedicated tests passing;
+* fresh-BitNode startup manually validated;
+* stage progression and handoff diagnostics inspected;
+* architecture review confirms Bootstrap is not a second Autopilot and duplicates no business rules.
 
 
 ## Next Milestone
 
-Complete the first reusable strategic domain after Infrastructure by finishing
-the active Augmentation Strategic Opportunity Evaluator v1.
+Complete Early BitNode Bootstrap Runtime v1.
 
-At completion, the strategic architecture will have two complete advisory
-domains:
-
-* Infrastructure
-* Augmentations
-
-No Augmentation execution integration is introduced.
-
+This milestone validates deployment/runtime architecture without modifying strategic architecture.
 
 ## Next Major Milestone
 
-Make the framework capable of autonomously starting a new BitNode.
-
-Objectives:
-
-* introduce an Early BitNode Bootstrap runtime;
-* support execution on the initial Home RAM;
-* progressively unlock existing framework capabilities;
-* perform a deterministic handoff to the full Autopilot when enough RAM becomes available.
-
-The objective is to validate the deployment architecture without modifying the strategic architecture.
-
+Integrate the existing strategic pipeline into the runtime after Bootstrap v1 is complete.
 
 ## Following Milestone
 
-Integrate the existing strategic pipeline into the runtime.
+Continue strategic runtime integration incrementally.
 
 Incremental integration:
 

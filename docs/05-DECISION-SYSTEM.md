@@ -28,6 +28,16 @@ Tactical decisions are short-lived and continuously recomputed.
 
 ---
 
+## Bootstrap runtime decisions
+
+Bootstrap decisions answer which minimum runtime capability can safely run now and when control may move to the full Autopilot. They are deployment/runtime decisions, not long-term strategy.
+
+Stage resolution uses immutable observations and explicit stage requirements. Initial stage families may include `minimal-observation`, `network-expansion`, `lightweight-execution`, `autopilot-readiness` and `handoff`. The exact set is configuration, not hidden control flow.
+
+A stage advances only when its completion conditions are satisfied. Bootstrap planning is cycle-scoped and does not invoke the StrategicDecisionEngine. Ambiguity stops mutation for that cycle.
+
+---
+
 ## Strategic decisions
 
 Strategic decisions optimise long-term progression.

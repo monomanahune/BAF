@@ -63,3 +63,22 @@ AugmentationRepository
 ```
 
 This pipeline is advisory only and remains isolated from the Autopilot.
+
+## Early BitNode Bootstrap pipeline
+
+```text
+Minimal bootstrap entry
+→ BootstrapObserver
+→ BootstrapObservation
+→ BootstrapStageResolver
+→ BootstrapStageResolution
+→ BootstrapPlanner
+→ BootstrapExecutionPlan
+→ BootstrapRuntime
+→ Bootstrap-safe existing execution components
+→ BootstrapHandoffEvaluator
+→ BootstrapHandoff
+→ Full Autopilot entry
+```
+
+The pipeline is active only while the full Autopilot cannot be launched safely within configured Home RAM and reserve constraints. The transition is explicit and one-way in v1. The strategic pipeline remains inactive during Bootstrap.

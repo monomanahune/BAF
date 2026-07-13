@@ -809,6 +809,44 @@ When this increment is completed, Infrastructure and Augmentations constitute
 two complete advisory strategic domains. The next major milestone becomes the
 Early BitNode Bootstrap runtime.
 
+### Early BitNode Bootstrap Runtime
+
+The Early BitNode Bootstrap Runtime is the deployment/runtime boundary used when a fresh BitNode does not yet provide enough Home RAM to launch the full framework.
+
+It preserves the existing logical architecture and progressively activates existing runtime capabilities.
+
+```text
+Fresh BitNode
+        ↓
+BootstrapObservation
+        ↓
+BootstrapStageResolver
+        ↓
+BootstrapExecutionPlan
+        ↓
+BootstrapRuntime
+        ↓
+Capability activation
+        ↓
+BootstrapHandoffEvaluator
+        ↓
+BootstrapHandoff
+        ↓
+Full Autopilot
+```
+
+The Bootstrap Runtime is not a second Autopilot. It is a temporary coordinator whose responsibility is to reach the explicitly configured minimum runtime capability required to launch the existing full Autopilot safely.
+
+The first version uses explicit declarative stages. A stage declares its identifier, deterministic order, required capabilities, RAM budget, allowed operation kinds, completion conditions, next stage and handoff eligibility.
+
+Bootstrap-safe operations may include network discovery, rooting through already available port-opening programs, deployment of lightweight workers, lightweight hacking/grow/weaken activity through existing execution primitives when affordable, and observation of Home RAM and script RAM costs.
+
+The first version must not invoke the strategic advisory or execution pipeline. It must reuse existing managers, engines, scheduler and execution components when they fit the current budget. Bootstrap-specific lightweight components are permitted only where measured RAM constraints make the full component unusable.
+
+The handoff is explicit and one-way. It requires fresh validation that the full Autopilot entry script and dependency set are available, enough Home RAM remains free after reserve, incompatible bootstrap-managed processes are stopped, and the bootstrap state is valid. Fallback from full Autopilot to Bootstrap is outside v1.
+
+A read-only diagnostic tool must simulate observation, stage resolution, planning and handoff without launching scripts.
+
 ### Managers
 Orchestrate engines. Never execute scripts directly.
 

@@ -40,3 +40,5 @@ Repeat
 - Components have a single responsibility.
 - Every subsystem must be independently testable.
 - Every optimisation should be generic rather than BitNode-specific.
+- The framework must start from the minimum practical runtime footprint and progressively activate existing capabilities.
+- Runtime deployment constraints must not alter logical decision boundaries.
