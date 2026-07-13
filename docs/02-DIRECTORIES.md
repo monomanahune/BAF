@@ -207,8 +207,36 @@ File names may follow established repository conventions when the current code
 base already uses a different consistent naming pattern. Responsibilities must
 not be merged merely to reduce the number of files.
 
-No planner, evaluator, purchase executor, installation executor, reset
-component or Autopilot integration belongs in this increment.
+Observation implementation is now complete.
+
+### Augmentation Purchase Planner v1
+
+The active increment adds domain-specific planning responsibilities while
+preserving observation unchanged.
+
+Expected responsibilities:
+
+- `augmentation-purchase-planning.ts`
+  - planning request, target, action, plan and result models;
+- `augmentation-purchase-planner.ts`
+  - deterministic prerequisite expansion, eligibility validation, ordering and
+    budget calculation;
+- `augmentation-pricing-model.ts`
+  - explicit sequential price projection contract or domain helper;
+- `framework/tools/augmentation-purchase-plan.ts`
+  - read-only diagnostic planning tool;
+- `framework/tests/test-augmentation-purchase-planner.ts`
+  - isolated planner tests using immutable snapshots.
+
+Exact file names may follow existing conventions, but observation,
+planning and later strategic evaluation must remain separate responsibilities.
+
+The planner consumes AugmentationSnapshot. It does not read Bitburner APIs
+directly.
+
+No strategic opportunity evaluator, purchase executor, installation executor,
+reset component, strategic execution adapter or Autopilot integration belongs
+in this increment.
 
 ### progress
 Snapshots, metrics, ETA prediction.

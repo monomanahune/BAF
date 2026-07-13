@@ -691,6 +691,73 @@ The implementation must not introduce a generic observation framework. The
 repository, observer and models remain specific to augmentations until a second
 independent domain demonstrates the same need.
 
+
+### Augmentation Purchase Planner
+
+The Augmentation Purchase Planner is the second increment of the augmentation
+strategic domain.
+
+It transforms one immutable AugmentationSnapshot and one explicit purchase
+planning request into a deterministic advisory AugmentationPurchasePlan.
+
+Typical flow:
+
+```text
+AugmentationSnapshot
+        ↓
+Explicit AugmentationPurchasePlanningRequest
+        ↓
+AugmentationPurchasePlanner
+        ↓
+AugmentationPurchasePlanningResult
+        ↓
+Immutable AugmentationPurchasePlan
+```
+
+The planning request supplies the desired augmentation targets. The planner
+must not decide which augmentations are strategically desirable.
+
+The planner is responsible for:
+
+- validating target identities and requested multiplicities;
+- excluding already satisfied ownership;
+- expanding declared prerequisite relationships;
+- determining which joined faction may supply each augmentation;
+- validating currently observed faction reputation eligibility;
+- calculating a valid purchase sequence;
+- applying the configured financial reserve before planning;
+- accounting for sequential augmentation price escalation through an explicit
+  pricing model;
+- selecting a deterministic plan when several equivalent faction assignments
+  or valid orders exist;
+- returning complete planning diagnostics.
+
+The planner may distinguish:
+
+- an executable plan within the spendable budget and currently observed
+  reputation constraints;
+- a blocked plan whose targets are known but cannot currently be purchased;
+- an unaffordable plan that is structurally valid but exceeds the spendable
+  budget;
+- an invalid request or insufficient observation state.
+
+The planner does not:
+
+- rank augmentations by strategic value;
+- invent a target portfolio;
+- plan faction work or reputation acquisition;
+- purchase augmentations;
+- install augmentations;
+- decide or trigger a reset;
+- produce a StrategicOpportunity;
+- call the Autopilot.
+
+The first version remains exposed only through isolated tests and a diagnostic
+tool.
+
+The Augmentation Strategic Opportunity Evaluator remains the next independent
+increment.
+
 ### Managers
 Orchestrate engines. Never execute scripts directly.
 

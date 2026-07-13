@@ -1102,3 +1102,91 @@ is introduced.
 - Invalid ownership observations cannot be hidden by normalization.
 - The implementation adds no purchase policy and does not alter runtime or
   Autopilot behavior.
+
+## Decision 0027
+
+Augmentation purchase planning consumes explicit targets and remains separate
+from strategic target selection.
+
+### Context
+
+Augmentation Observation now provides a deterministic factual snapshot.
+
+The next increment must determine whether a known desired augmentation set can
+be purchased and in which order.
+
+Augmentation planning differs from purchased-server planning because:
+
+- augmentations form prerequisite graphs;
+- the same augmentation may be offered by several factions;
+- faction membership and reputation affect current eligibility;
+- already purchased but not installed augmentations satisfy ownership;
+- repeatable augmentations require multiplicity;
+- each purchase changes the projected price of later purchases.
+
+Allowing the planner to decide which augmentations are desirable would combine
+strategic policy with dependency and budget calculation.
+
+Ignoring sequential price escalation would produce plans that are not
+financially valid.
+
+### Decision
+
+AugmentationPurchasePlanner receives:
+
+- one immutable AugmentationSnapshot;
+- one explicit AugmentationPurchasePlanningRequest;
+- explicit desired augmentation targets;
+- available money and financial reserve;
+- an explicit AugmentationPricingModel or equivalent visible pricing
+  configuration.
+
+The planner:
+
+- validates targets and multiplicity;
+- removes already satisfied ownership;
+- expands the prerequisite closure;
+- rejects prerequisite cycles;
+- identifies joined factions observed to offer each required augmentation;
+- validates observed reputation eligibility;
+- constructs a deterministic dependency-respecting purchase sequence;
+- projects sequentially escalated prices;
+- evaluates the complete plan against the spendable budget;
+- returns an immutable AugmentationPurchasePlanningResult.
+
+The planner may return:
+
+```text
+planned
+nothing-to-plan
+blocked
+unaffordable
+partial
+invalid
+failed
+```
+
+The planner does not select the strategic target portfolio.
+
+It does not plan reputation work, purchase augmentations, install
+augmentations, trigger resets, create StrategicOpportunities or integrate with
+the Autopilot.
+
+When several equivalent eligible factions can supply an augmentation, a stable
+documented tie-break may be used only to make the plan reproducible.
+
+No generic dependency-planning framework is introduced in v1.
+
+### Consequences
+
+- Purchase feasibility and ordering become deterministic and independently
+  testable.
+- Strategic target selection remains available to the later Augmentation
+  Strategic Opportunity Evaluator.
+- Unknown faction reputation or prerequisite data cannot be treated as
+  satisfied.
+- Purchased-but-not-installed augmentations prevent duplicate purchases.
+- Repeatable augmentations preserve explicit target multiplicity.
+- Plans account for the financial effect of purchase ordering.
+- No irreversible action is introduced.
+- Runtime and Autopilot behavior remain unchanged.

@@ -5,6 +5,7 @@ import { hasSingularityAccess } from "../common/singularity";
 import {
   type AugmentationCapability,
   type AugmentationCapabilityObservation,
+  type AugmentationCapabilityStatus,
   type AugmentationObservationIssueKind,
   type AugmentationObservationIssue,
   type AugmentationRepository as AugmentationObservationRepository,
@@ -53,10 +54,11 @@ export class AugmentationRepository extends Repository implements AugmentationOb
   }
 
   public getCapabilities(): readonly AugmentationCapabilityObservation[] {
-    const singularity = (this.ns as any).singularity;
+    const singularity = getSingularityNamespace(this.ns);
     const singularityAvailable = Boolean(singularity);
     const ownedStatus = hasFunction(singularity, "getOwnedAugmentations") ? "available" : "unavailable";
     const offerStatus = hasFunction(singularity, "getAugmentationsFromFaction") ? "available" : "unavailable";
+    const factionReputationStatus = hasFunction(singularity, "getFactionRep") ? "available" : "unavailable";
     const priceStatus = hasFunction(singularity, "getAugmentationPrice") ? "available" : "unavailable";
     const reputationStatus = hasFunction(singularity, "getAugmentationRepReq") ? "available" : "unavailable";
     const prerequisiteStatus = hasFunction(singularity, "getAugmentationPrereq") ? "available" : "unavailable";
@@ -73,6 +75,7 @@ export class AugmentationRepository extends Repository implements AugmentationOb
       capability("purchased-augmentations", ownedStatus, capabilityExplanation("getOwnedAugmentations", ownedStatus)),
       capability("joined-factions", "available", "Joined factions are available from getPlayer()."),
       capability("faction-offers", offerStatus, capabilityExplanation("getAugmentationsFromFaction", offerStatus)),
+      capability("faction-reputation", factionReputationStatus, capabilityExplanation("getFactionRep", factionReputationStatus)),
       capability("augmentation-price", priceStatus, capabilityExplanation("getAugmentationPrice", priceStatus)),
       capability("augmentation-reputation", reputationStatus, capabilityExplanation("getAugmentationRepReq", reputationStatus)),
       capability("augmentation-prerequisites", prerequisiteStatus, capabilityExplanation("getAugmentationPrereq", prerequisiteStatus)),
@@ -99,6 +102,15 @@ export class AugmentationRepository extends Repository implements AugmentationOb
 
   public getJoinedFactions(): AugmentationRepositoryReadResult<readonly string[]> {
     return readAvailable(() => [...this.ns.getPlayer().factions].map((faction) => String(faction)), "joined-factions");
+  }
+
+  public getFactionReputation(faction: string): AugmentationRepositoryReadResult<number> {
+    return readObservation(
+      this.ns,
+      "faction-reputation",
+      faction,
+      () => this.ns.singularity.getFactionRep(faction as FactionName)
+    );
   }
 
   public getAugmentationsFromFaction(faction: string): AugmentationRepositoryReadResult<readonly string[]> {
@@ -255,7 +267,7 @@ function issue(
 }
 
 function isCapabilityAvailable(ns: NS, capabilityName: AugmentationCapability): boolean {
-  const singularity = (ns as any).singularity;
+  const singularity = getSingularityNamespace(ns);
 
   switch (capabilityName) {
     case "singularity":
@@ -265,6 +277,8 @@ function isCapabilityAvailable(ns: NS, capabilityName: AugmentationCapability): 
       return hasFunction(singularity, "getOwnedAugmentations");
     case "faction-offers":
       return hasFunction(singularity, "getAugmentationsFromFaction");
+    case "faction-reputation":
+      return hasFunction(singularity, "getFactionRep");
     case "augmentation-price":
       return hasFunction(singularity, "getAugmentationPrice");
     case "augmentation-reputation":
@@ -280,21 +294,31 @@ function hasFunction(target: unknown, name: string): boolean {
   return Boolean(target && typeof (target as Record<string, unknown>)[name] === "function");
 }
 
-function capabilityExplanation(apiName: string, status: AugmentationCapabilityObservation["status"]): string {
+function capabilityExplanation(apiName: string, status: AugmentationCapabilityStatus): string {
   return status === "available"
     ? `${apiName} is available.`
     : `${apiName} is unavailable.`;
 }
 
+function getSingularityNamespace(ns: NS): unknown {
+  return (ns as unknown as { readonly singularity?: unknown }).singularity;
+}
+
 function hasAugmentationObservationAccess(ns: NS): boolean {
-  const singularity = (ns as any).singularity;
+  const singularity = getSingularityNamespace(ns);
+
+  if (!singularity || typeof singularity !== "object") {
+    return false;
+  }
+
+  const api = singularity as Record<string, unknown>;
 
   return Boolean(
-    singularity &&
-      typeof singularity.getOwnedAugmentations === "function" &&
-      typeof singularity.getAugmentationsFromFaction === "function" &&
-      typeof singularity.getAugmentationPrice === "function" &&
-      typeof singularity.getAugmentationRepReq === "function" &&
-      typeof singularity.getAugmentationPrereq === "function"
+    typeof api.getOwnedAugmentations === "function" &&
+      typeof api.getAugmentationsFromFaction === "function" &&
+      typeof api.getFactionRep === "function" &&
+      typeof api.getAugmentationPrice === "function" &&
+      typeof api.getAugmentationRepReq === "function" &&
+      typeof api.getAugmentationPrereq === "function"
   );
 }

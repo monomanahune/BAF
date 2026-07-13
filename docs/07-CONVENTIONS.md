@@ -319,6 +319,60 @@ Tests must include at least:
 - deterministic ordering;
 - preservation of warnings and errors.
 
+## Augmentation Purchase Planning
+
+Augmentation purchase planners must:
+
+- consume an immutable AugmentationSnapshot;
+- receive explicit targets from the caller;
+- treat installed and purchased-but-not-installed augmentations as ownership;
+- preserve requested multiplicity for repeatable augmentations;
+- expand prerequisite closure deterministically;
+- reject missing prerequisite definitions when they are required for a safe
+  plan;
+- reject prerequisite cycles;
+- require one joined eligible offering faction for every projected purchase;
+- treat unknown faction reputation as unknown, never sufficient;
+- apply financial reserve before affordability evaluation;
+- project sequential purchase price escalation explicitly;
+- produce deterministic action ordering;
+- preserve target-to-prerequisite traceability;
+- distinguish planned, already satisfied, blocked, unaffordable, partial,
+  invalid and failed outcomes;
+- remain advisory and independently testable.
+
+Augmentation purchase planners must not:
+
+- read Bitburner APIs directly;
+- select strategically desirable augmentations;
+- rank target portfolios;
+- plan faction work;
+- purchase or install augmentations;
+- decide or trigger resets;
+- produce StrategicOpportunities;
+- call strategic comparison components;
+- alter tactical policy or Autopilot behavior.
+
+The v1 implementation is complete only when tests cover at least:
+
+- already satisfied targets;
+- one directly purchasable target;
+- multi-level prerequisite ordering;
+- shared prerequisites;
+- prerequisite cycles;
+- missing or unknown prerequisite data;
+- multiple eligible offering factions;
+- joined versus unjoined offering factions;
+- sufficient, insufficient and unknown faction reputation;
+- financial reserve handling;
+- sequential price escalation;
+- exact-budget and insufficient-budget cases;
+- non-repeatable duplicate requests;
+- repeatable target multiplicity;
+- deterministic output for reordered inputs;
+- blocked, unaffordable, partial, invalid and failed results;
+- absence of game mutations.
+
 ## Strategic Opportunity Evaluators
 
 Strategic opportunity evaluators must:

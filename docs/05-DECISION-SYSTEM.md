@@ -337,6 +337,107 @@ The diagnostic tool is read-only and must print enough information to inspect
 status, capability availability, ownership multiplicity, faction offers,
 unknown metadata, warnings and errors.
 
+## Augmentation purchase planning
+
+Augmentation purchase planning answers:
+
+```text
+Given this explicit target set, what valid purchase sequence can currently be
+constructed?
+```
+
+It does not answer:
+
+```text
+Which target set should BAF pursue?
+```
+
+Planning pipeline:
+
+```text
+Immutable AugmentationSnapshot
+        ↓
+Explicit targets and budget
+        ↓
+Validate observations and request
+        ↓
+Remove already satisfied ownership
+        ↓
+Expand prerequisite closure
+        ↓
+Validate faction offer and reputation eligibility
+        ↓
+Construct valid dependency order
+        ↓
+Project sequential purchase prices
+        ↓
+Apply spendable budget
+        ↓
+AugmentationPurchasePlanningResult
+```
+
+The planner must treat prerequisite ordering as a dependency problem.
+
+A prerequisite must appear before every dependent augmentation that still
+needs to be purchased.
+
+A prerequisite cycle is invalid.
+
+The planner must not silently omit a prerequisite because it is unaffordable,
+unavailable or blocked. The corresponding target remains explicitly blocked or
+unaffordable.
+
+### Target ownership
+
+The caller supplies explicit targets.
+
+The planner calculates the unsatisfied requested multiplicity from installed
+and purchased-but-not-installed ownership.
+
+Already purchased but not installed augmentations count as owned for purchase
+planning.
+
+### Faction assignment
+
+A projected purchase must identify one joined faction that was observed to
+offer the augmentation.
+
+A faction is currently eligible only when the relevant reputation observation
+is available and satisfies the observed requirement.
+
+Unknown faction reputation does not imply eligibility.
+
+When several factions are equally eligible, the planner applies a documented
+stable tie-break such as faction name ordering. This is deterministic
+normalization, not strategic faction selection.
+
+### Sequential pricing
+
+Augmentation purchases change the prices of later purchases.
+
+The planner must project the sequence using an explicit AugmentationPricingModel.
+
+The pricing rule and initial purchase count assumptions must be visible in the
+request, configuration or game-derived context and covered by tests.
+
+A plan calculated from independent base prices without sequential escalation is
+not valid.
+
+### Budget result
+
+The planner first computes a structurally valid complete sequence.
+
+It then distinguishes:
+
+- executable within spendable budget;
+- structurally valid but unaffordable;
+- blocked by eligibility or missing prerequisites;
+- partially planable because of unknown observations;
+- invalid input.
+
+It must not greedily return a smaller unrelated subset and present it as
+satisfying the original target request.
+
 ## Strategic opportunity evaluation
 
 Each strategic domain may expose one or more opportunity evaluators.

@@ -235,6 +235,168 @@ read was attempted. An augmentation enters the normalized set only when it was
 observed in ownership, a faction offer, or another successfully observed
 authoritative collection.
 
+## AugmentationPurchaseTarget
+
+Represents one augmentation explicitly requested by the planning caller.
+
+Typical fields include:
+
+- augmentation name;
+- requested final ownership count or requested additional count;
+- whether prerequisite expansion is allowed;
+- optional acceptable offering factions;
+- optional target identifier used for diagnostics.
+
+The target expresses caller intent only.
+
+It must not contain a strategic score or hidden priority.
+
+For non-repeatable augmentations, requests above one effective owned copy are
+invalid.
+
+For repeatable augmentations, requested multiplicity must be explicit.
+
+## AugmentationPurchasePlanningRequest
+
+Represents immutable input to one planning pass.
+
+Typical information includes:
+
+- observation snapshot identifier or timestamp;
+- explicit purchase targets;
+- available money;
+- configured financial reserve;
+- explicit sequential pricing configuration;
+- deterministic planning options.
+
+The spendable budget is:
+
+```text
+max(0, available money - financial reserve)
+```
+
+The request must not contain mutable game state.
+
+## AugmentationProjectedPurchase
+
+Represents one ordered advisory purchase step.
+
+Typical fields include:
+
+- sequence index;
+- augmentation name;
+- selected offering faction;
+- base observed price;
+- projected purchase price;
+- required faction reputation;
+- prerequisite relationship;
+- ownership count before and after the step;
+- explanation.
+
+A projected purchase is not an execution command.
+
+## AugmentationPurchasePlan
+
+Represents one immutable deterministic advisory plan.
+
+Typical fields include:
+
+- plan identifier;
+- source snapshot timestamp;
+- requested targets;
+- expanded prerequisite closure;
+- spendable budget;
+- total projected cost;
+- projected remaining budget;
+- ordered projected purchases;
+- targets satisfied before planning;
+- targets satisfied by the plan;
+- blocked targets;
+- warnings;
+- explanation.
+
+The plan must preserve traceability from every projected purchase to one
+explicit target or prerequisite.
+
+The plan must not contain installation or reset actions.
+
+## AugmentationPurchasePlanningResult
+
+Represents the complete outcome of one planning pass.
+
+Supported statuses are:
+
+- `planned`;
+- `nothing-to-plan`;
+- `blocked`;
+- `unaffordable`;
+- `partial`;
+- `invalid`;
+- `failed`.
+
+Semantics:
+
+- `planned`: one valid executable plan fits the spendable budget;
+- `nothing-to-plan`: every requested target is already satisfied;
+- `blocked`: the target closure is known but current faction membership,
+  reputation or prerequisite availability prevents a valid current plan;
+- `unaffordable`: a structurally valid sequence exists but exceeds the
+  spendable budget;
+- `partial`: reliable planning was possible for only part of the explicit
+  target request because required observations remain unknown;
+- `invalid`: the request or snapshot violates planning invariants;
+- `failed`: an unexpected planning failure occurred.
+
+The result preserves:
+
+- the plan when one is available;
+- blocked and unknown targets;
+- affordability diagnostics;
+- validation failures;
+- warnings and errors;
+- human-readable explanation.
+
+## AugmentationPricingModel
+
+Represents the domain rule used to project the price of sequential augmentation
+purchases.
+
+The model receives an observed base price and the number of prior purchases in
+the projected sequence.
+
+The first implementation must use an explicit configured or game-derived price
+escalation rule. It must not silently hardcode a multiplier without making the
+assumption visible and testable.
+
+The pricing model performs no repository reads and no purchases.
+
+## AugmentationPurchasePlanner
+
+Represents the deterministic advisory component that converts one
+AugmentationSnapshot and one AugmentationPurchasePlanningRequest into an
+AugmentationPurchasePlanningResult.
+
+The planner:
+
+- consumes observations only;
+- validates requested targets;
+- subtracts already owned multiplicity;
+- expands prerequisite closure;
+- rejects prerequisite cycles;
+- selects only joined factions observed to offer the augmentation;
+- validates observed faction reputation requirements;
+- calculates projected sequential prices;
+- applies the spendable budget;
+- produces stable ordering and full diagnostics;
+- performs no mutation.
+
+When several factions can supply the same augmentation with equivalent
+eligibility, the planner uses an explicit deterministic tie-break rule for
+reproducibility. This tie-break is local plan normalization and must not be
+interpreted as strategic priority.
+
+The planner must not choose the target set or evaluate global strategic value.
+
 ## StrategicOpportunity
 
 Represents a long-term opportunity that may be evaluated by a future strategic

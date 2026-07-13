@@ -25,6 +25,8 @@ export async function main(ns: NS): Promise<void> {
     { name: "repeatable multiplicity", run: runRepeatableMultiplicityTest },
     { name: "deterministic sorting", run: runDeterministicSortingTest },
     { name: "partial observation preserves facts", run: runPartialObservationTest },
+    { name: "faction reputation observation", run: runFactionReputationTest },
+    { name: "unknown faction reputation", run: runUnknownFactionReputationTest },
     { name: "singularity unavailable", run: runUnavailableTest },
     { name: "non-fatal read failure", run: runNonFatalReadFailureTest },
     { name: "fundamental failure", run: runFundamentalFailureTest },
@@ -142,6 +144,26 @@ function runPartialObservationTest(): string {
   return result.explanation;
 }
 
+function runFactionReputationTest(): string {
+  const snapshot = requireSnapshot(observe());
+
+  assertEqual(snapshot.factionReputations.map((entry) => `${entry.faction}:${entry.reputation}`).join(","), "Faction A:250,Faction B:50", "Expected sorted faction reputation observations.");
+  return "joined faction reputation was preserved";
+}
+
+function runUnknownFactionReputationTest(): string {
+  const result = observe(fakeRepository({
+    factionReputationErrors: new Set(["Faction B"]),
+  }));
+  const snapshot = requireSnapshot(result);
+  const faction = snapshot.factionReputations.find((entry) => entry.faction === "Faction B");
+
+  assertEqual(result.status, "partial", "Expected partial result.");
+  assertEqual(faction?.reputation, null, "Expected unknown faction reputation.");
+  assertEqual(faction?.warnings.length, 1, "Expected local faction warning.");
+  return "unknown faction reputation remained explicit";
+}
+
 function runUnavailableTest(): string {
   const result = observe(fakeRepository({
     singularityAvailable: false,
@@ -239,6 +261,8 @@ interface FakeRepositoryOptions {
   readonly factions?: readonly string[];
   readonly offers?: Readonly<Record<string, readonly string[]>>;
   readonly offerErrors?: ReadonlySet<string>;
+  readonly factionReputationErrors?: ReadonlySet<string>;
+  readonly factionReputationUnavailable?: ReadonlySet<string>;
   readonly priceErrors?: ReadonlySet<string>;
   readonly priceUnavailable?: ReadonlySet<string>;
   readonly reputationErrors?: ReadonlySet<string>;
@@ -272,6 +296,10 @@ function fakeRepository(options: FakeRepositoryOptions = {}): AugmentationReposi
     "Aug B": 200,
     "NeuroFlux Governor": 500,
   };
+  const factionReputation: Record<string, number> = {
+    "Faction A": 250,
+    "Faction B": 50,
+  };
   const prerequisites: Record<string, string[]> = {
     "Aug A": [],
     "Aug B": ["Aug A"],
@@ -285,6 +313,17 @@ function fakeRepository(options: FakeRepositoryOptions = {}): AugmentationReposi
       : readAvailable(singularityAvailable, "installed-augmentations", installed),
     getOwnedAugmentationsIncludingPurchased: () => readAvailable(singularityAvailable, "purchased-augmentations", ownedWithPurchased),
     getJoinedFactions: () => available(factions),
+    getFactionReputation: (faction: string) => {
+      if (options.factionReputationUnavailable?.has(faction)) {
+        return unavailable("faction-reputation", `No faction reputation capability for ${faction}.`, faction);
+      }
+
+      if (options.factionReputationErrors?.has(faction)) {
+        return failed("faction-reputation", `No faction reputation for ${faction}.`, faction);
+      }
+
+      return available(factionReputation[faction] ?? 0);
+    },
     getAugmentationsFromFaction: (faction: string) => {
       if (options.offerErrors?.has(faction)) {
         return failed("faction-offers", `Offer read failed for ${faction}.`, faction);
@@ -392,6 +431,7 @@ function capabilities(available: boolean): readonly AugmentationCapabilityObserv
     capability("purchased-augmentations", status),
     capability("joined-factions", "available"),
     capability("faction-offers", status),
+    capability("faction-reputation", status),
     capability("augmentation-price", status),
     capability("augmentation-reputation", status),
     capability("augmentation-prerequisites", status),
@@ -434,6 +474,7 @@ function signature(result: AugmentationObservationResult): string {
     result.snapshot?.joinedFactions.join(",") ?? "none",
     result.snapshot?.installedAugmentations.map((entry) => `${entry.name}:${entry.count}`).join(",") ?? "none",
     result.snapshot?.purchasedAugmentations.map((entry) => `${entry.name}:${entry.count}`).join(",") ?? "none",
+    result.snapshot?.factionReputations.map((entry) => `${entry.faction}:${entry.reputation ?? "unknown"}`).join(",") ?? "none",
     result.snapshot?.augmentations.map((augmentation) => [
       augmentation.name,
       augmentation.offeredByFactions.join("+"),

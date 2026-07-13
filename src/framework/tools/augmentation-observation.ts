@@ -30,6 +30,11 @@ export async function main(ns: NS): Promise<void> {
   ns.tprint(`[AUG][SNAPSHOT] observedAt=${snapshot.observedAt}`);
   ns.tprint(`[AUG][FACTIONS] ${snapshot.joinedFactions.join(", ") || "none"}`);
 
+  ns.tprint("[AUG][FACTION-REPUTATION]");
+  for (const faction of snapshot.factionReputations) {
+    ns.tprint(`  ${faction.faction}: ${formatUnknownNumber(faction.reputation)}`);
+  }
+
   ns.tprint("[AUG][INSTALLED]");
   for (const entry of snapshot.installedAugmentations) {
     ns.tprint(`  ${entry.name} x${entry.count}`);

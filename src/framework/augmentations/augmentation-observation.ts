@@ -10,6 +10,7 @@ export type AugmentationCapability =
   | "purchased-augmentations"
   | "joined-factions"
   | "faction-offers"
+  | "faction-reputation"
   | "augmentation-price"
   | "augmentation-reputation"
   | "augmentation-prerequisites";
@@ -61,6 +62,12 @@ export interface AugmentationFactionOfferObservation {
   readonly augmentations: readonly string[];
 }
 
+export interface AugmentationFactionReputationObservation {
+  readonly faction: string;
+  readonly reputation: number | null;
+  readonly warnings: readonly AugmentationObservationIssue[];
+}
+
 export interface AugmentationObservation {
   readonly name: string;
   readonly offeredByFactions: readonly string[];
@@ -79,6 +86,7 @@ export interface AugmentationSnapshot {
   readonly observedAt: number;
   readonly capabilities: readonly AugmentationCapabilityObservation[];
   readonly joinedFactions: readonly string[];
+  readonly factionReputations: readonly AugmentationFactionReputationObservation[];
   readonly installedAugmentations: readonly AugmentationOwnershipCount[];
   readonly purchasedAugmentations: readonly AugmentationOwnershipCount[];
   readonly factionOffers: readonly AugmentationFactionOfferObservation[];
@@ -106,6 +114,7 @@ export interface AugmentationRepository {
   getInstalledAugmentations(): AugmentationRepositoryReadResult<readonly string[]>;
   getOwnedAugmentationsIncludingPurchased(): AugmentationRepositoryReadResult<readonly string[]>;
   getJoinedFactions(): AugmentationRepositoryReadResult<readonly string[]>;
+  getFactionReputation(faction: string): AugmentationRepositoryReadResult<number>;
   getAugmentationsFromFaction(faction: string): AugmentationRepositoryReadResult<readonly string[]>;
   getAugmentationPrice(name: string): AugmentationRepositoryReadResult<number>;
   getAugmentationReputationRequirement(name: string): AugmentationRepositoryReadResult<number>;

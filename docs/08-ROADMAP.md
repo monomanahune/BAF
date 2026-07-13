@@ -32,45 +32,50 @@
 * Strategic Execution Gateway v1
 * Infrastructure Strategic Execution Adapter v1
 * Augmentation Observation architecture v1
+* Augmentation Observation implementation v1
 
 ## In Progress
 
-### Augmentation Observation implementation v1
+### Augmentation Purchase Planner v1
 
 Definition of completion:
 
-* all augmentation-related Bitburner reads are isolated behind the
-  AugmentationRepository;
-* the AugmentationObserver produces immutable deterministic snapshots;
-* complete, partial, unavailable and failed outcomes are implemented;
-* missing capabilities and failed reads remain distinct from observed empty
-  values;
-* installed and purchased-but-not-installed ownership preserve multiplicity;
-* faction offers, prerequisites and metadata are normalized deterministically;
-* reliable facts survive partial observation;
-* isolated tests cover status aggregation, ownership multiset handling,
-  repeatable augmentations, duplicates, unknown facts and deterministic order;
-* one read-only diagnostic tool exposes the complete observation result;
-* no planner, evaluator, purchase, installation, reset or Autopilot integration
-  is introduced.
+* consumes immutable AugmentationSnapshot instances only;
+* receives an explicit target augmentation set and does not select strategic
+  targets;
+* subtracts already owned installed and purchased-but-not-installed
+  multiplicity;
+* expands and validates the complete prerequisite closure;
+* rejects prerequisite cycles and structurally incomplete observations;
+* assigns every projected purchase to one joined eligible offering faction;
+* treats unknown reputation and unknown metadata conservatively;
+* projects sequential purchase price escalation through an explicit pricing
+  model;
+* preserves the configured financial reserve;
+* produces deterministic immutable plans and complete diagnostics;
+* distinguishes planned, nothing-to-plan, blocked, unaffordable, partial,
+  invalid and failed outcomes;
+* includes isolated tests and a read-only diagnostic tool;
+* introduces no purchase execution, installation, reset, StrategicOpportunity
+  or Autopilot integration.
 
 Completion gate:
 
 * implementation summary reviewed;
-* all dedicated tests passing;
-* diagnostic output manually inspected in Bitburner;
-* architecture review confirms that observation contains no purchase policy.
+* all dedicated and existing tests passing;
+* diagnostic plans manually inspected against live Bitburner observations;
+* architecture review confirms that the planner contains no target-selection
+  or strategic-value policy.
 
-Only after this gate is satisfied may the Augmentation Purchase Planner v1
-become the active milestone.
+Only after this gate is satisfied may the Augmentation Strategic Opportunity
+Evaluator v1 become the active milestone.
 
 
 ## Next Milestone
 
 Complete the first reusable strategic domain after Infrastructure.
 
-1. Augmentation Purchase Planner v1
-2. Augmentation Strategic Opportunity Evaluator v1
+1. Augmentation Strategic Opportunity Evaluator v1
 
 At this point, the strategic architecture will have two complete advisory domains:
 

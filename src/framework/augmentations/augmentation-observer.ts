@@ -3,6 +3,7 @@ import {
   type AugmentationCapability,
   type AugmentationCapabilityObservation,
   type AugmentationFactionOfferObservation,
+  type AugmentationFactionReputationObservation,
   type AugmentationObservation,
   type AugmentationObservationIssue,
   type AugmentationObservationIssueKind,
@@ -129,6 +130,7 @@ export class AugmentationObserver {
 
     const purchasedCounts = purchasedCountsResult.counts;
     const factions = sortStrings(joinedFactions ?? []);
+    const factionReputations = observeFactionReputations(this.repository, factions, warnings);
     const factionOffers = observeFactionOffers(this.repository, factions, warnings);
     const augmentationNames = collectAugmentationNames(installedCounts, purchasedCounts, factionOffers);
     const observations = augmentationNames.map((name) => {
@@ -146,6 +148,7 @@ export class AugmentationObserver {
       observedAt,
       capabilities,
       joinedFactions: factions,
+      factionReputations,
       installedAugmentations: countsToOwnership(installedCounts),
       purchasedAugmentations: countsToOwnership(purchasedCounts),
       factionOffers,
@@ -182,6 +185,7 @@ interface SnapshotInput {
   readonly observedAt: number;
   readonly capabilities: readonly AugmentationCapabilityObservation[];
   readonly joinedFactions: readonly string[];
+  readonly factionReputations: readonly AugmentationFactionReputationObservation[];
   readonly installedAugmentations: readonly AugmentationOwnershipCount[];
   readonly purchasedAugmentations: readonly AugmentationOwnershipCount[];
   readonly factionOffers: readonly AugmentationFactionOfferObservation[];
@@ -203,6 +207,29 @@ function observeFactionOffers(
     return Object.freeze({
       faction,
       augmentations: Object.freeze(sortStrings(augmentations ?? [])),
+    });
+  }));
+}
+
+function observeFactionReputations(
+  repository: AugmentationRepository,
+  factions: readonly string[],
+  warnings: AugmentationObservationIssue[]
+): readonly AugmentationFactionReputationObservation[] {
+  return Object.freeze(factions.map((faction) => {
+    const localWarnings: AugmentationObservationIssue[] = [];
+    const reputation = readNumberResult(
+      repository.getFactionReputation(faction),
+      warnings,
+      localWarnings,
+      "faction-reputation",
+      faction
+    );
+
+    return Object.freeze({
+      faction,
+      reputation,
+      warnings: Object.freeze(sortIssues(localWarnings)),
     });
   }));
 }
@@ -269,7 +296,7 @@ function createAugmentationObservation(
     prerequisites: detail.prerequisites,
     installedCount,
     purchasedCount,
-    repeatable: isNeuroFlux ? true : null,
+    repeatable: isNeuroFlux,
     observableLevel: isNeuroFlux ? totalObservedCount : null,
     unavailableFacts: detail.unavailableFacts,
     warnings: detail.warnings,
@@ -281,11 +308,12 @@ function createSnapshot(input: SnapshotInput): AugmentationSnapshot {
     observedAt: input.observedAt,
     capabilities: Object.freeze([...input.capabilities]),
     joinedFactions: Object.freeze([...input.joinedFactions]),
+    factionReputations: Object.freeze([...input.factionReputations]),
     installedAugmentations: Object.freeze([...input.installedAugmentations]),
     purchasedAugmentations: Object.freeze([...input.purchasedAugmentations]),
     factionOffers: Object.freeze([...input.factionOffers]),
     augmentations: Object.freeze([...input.augmentations].sort((a, b) => a.name.localeCompare(b.name))),
-    warnings: Object.freeze([...input.warnings]),
+    warnings: Object.freeze(sortIssues(input.warnings)),
   });
 }
 
@@ -295,8 +323,8 @@ function createResult(input: ResultInput): AugmentationObservationResult {
     observedAt: input.observedAt,
     snapshot: input.snapshot,
     capabilities: Object.freeze([...input.capabilities]),
-    warnings: Object.freeze([...input.warnings]),
-    errors: Object.freeze([...input.errors]),
+    warnings: Object.freeze(sortIssues(input.warnings)),
+    errors: Object.freeze(sortIssues(input.errors)),
     explanation: input.explanation,
   });
 }
@@ -507,4 +535,12 @@ function toIssue(
 
 function sortStrings(values: readonly string[]): string[] {
   return [...values].sort((a, b) => a.localeCompare(b));
+}
+
+function sortIssues(values: readonly AugmentationObservationIssue[]): AugmentationObservationIssue[] {
+  return [...values].sort((a, b) => issueSignature(a).localeCompare(issueSignature(b)));
+}
+
+function issueSignature(value: AugmentationObservationIssue): string {
+  return [value.kind, value.capability ?? "", value.subject ?? "", value.message].join("|");
 }
