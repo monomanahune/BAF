@@ -150,6 +150,26 @@ or depend on domain executors.
 No approval, gateway, execution adapter or tactical policy mutation belongs in
 the first increment.
 
+### strategic runtime diagnostics
+
+The runtime-integration package also owns bounded strategic diagnostic history.
+
+Expected responsibilities include:
+
+- `strategic-runtime-history-model.ts`;
+- `strategic-runtime-history-store.ts`;
+- `strategic-runtime-history-analyzer.ts`;
+- `strategic-runtime-diagnostic-renderer.ts`;
+- `framework/tools/strategic-runtime-history.ts`;
+- isolated `framework/tests/test-strategic-runtime-history-*.ts`.
+
+The first implementation should reuse an existing lightweight persistence
+boundary if one exists. Otherwise, process-local bounded memory and an optional
+explicit file-backed adapter are sufficient.
+
+No generic telemetry framework, event bus, log aggregation platform or
+database belongs in this increment.
+
 ### managers
 Orchestrate engines. Never execute scripts directly.
 

@@ -100,3 +100,17 @@ Autopilot
 This first runtime integration stops after advisory result recording. It does
 not create approval, handoff or execution. The tactical pipeline continues even
 when strategic input assembly or evaluation fails.
+
+## Strategic runtime diagnostic history pipeline
+
+```text
+StrategicRuntimeCycleRecord
+→ StrategicRuntimeHistoryStore
+→ Retention policy
+→ StrategicRuntimeHistorySnapshot
+→ StrategicRuntimeHistoryAnalyzer
+→ Diagnostic renderer
+```
+
+The history pipeline observes advisory runtime results only and never feeds
+historical decisions back into evaluation, readiness, approval or execution.

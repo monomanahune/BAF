@@ -76,3 +76,11 @@ in v1.
 
 Strategic integration failure does not stop the tactical loop. The first
 increment records advisory results only.
+
+## Strategic diagnostic history
+
+After a StrategicRuntimeCycleRecord is produced, Autopilot delegates retention
+to one StrategicRuntimeHistoryStore. Autopilot does not interpret history,
+choose a past decision, alter cadence from history content, or infer readiness
+from repeated results. History-store failure must not terminate the tactical
+loop.

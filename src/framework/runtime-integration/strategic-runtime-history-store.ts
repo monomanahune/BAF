@@ -1,0 +1,322 @@
+import {
+  deriveStrategicRuntimeTransitions,
+  extractRuntimeRecordFingerprintParts,
+} from "./strategic-runtime-history-analyzer";
+import type {
+  StrategicRuntimeHistoryAppendResult,
+  StrategicRuntimeHistoryEntry,
+  StrategicRuntimeHistoryPolicy,
+  StrategicRuntimeHistorySnapshot,
+} from "./strategic-runtime-history-model";
+import { createDefaultStrategicRuntimeHistoryPolicy } from "./strategic-runtime-history-model";
+import type {
+  StrategicRuntimeCycleRecord,
+  StrategicRuntimeIssue,
+} from "./strategic-runtime-model";
+import { strategicRuntimeIssue } from "./strategic-runtime-model";
+
+export interface StrategicRuntimeHistoryStore {
+  append(record: StrategicRuntimeCycleRecord): StrategicRuntimeHistoryAppendResult;
+  snapshot(): StrategicRuntimeHistorySnapshot;
+  clear(): void;
+}
+
+export class InMemoryStrategicRuntimeHistoryStore implements StrategicRuntimeHistoryStore {
+  private entries: StrategicRuntimeHistoryEntry[] = [];
+  private droppedCount = 0;
+  private nextSequence = 1;
+
+  constructor(
+    private readonly policy: StrategicRuntimeHistoryPolicy = createDefaultStrategicRuntimeHistoryPolicy(),
+    private readonly now: () => number = () => Date.now(),
+    initialEntries: readonly StrategicRuntimeHistoryEntry[] = []
+  ) {
+    this.entries = [...initialEntries].sort(compareEntries);
+    const maxSequence = this.entries.reduce((max, entry) => Math.max(max, entry.sequence), 0);
+    this.nextSequence = maxSequence + 1;
+  }
+
+  append(record: StrategicRuntimeCycleRecord): StrategicRuntimeHistoryAppendResult {
+    try {
+      const policyErrors = validateStrategicRuntimeHistoryPolicy(this.policy);
+      if (policyErrors.length > 0) {
+        return appendResult({
+          status: "invalid",
+          entry: null,
+          retainedCount: this.entries.length,
+          droppedCount: this.droppedCount,
+          trimmedCount: 0,
+          skippedReason: null,
+          warnings: [],
+          errors: policyErrors,
+          explanation: `Strategic runtime history policy is invalid: ${policyErrors[0]?.message ?? "unknown error"}`,
+        });
+      }
+
+      const integrity = validateEntryIntegrity(this.entries);
+      if (integrity.corruptionDiagnostics.length > 0) {
+        return appendResult({
+          status: "invalid",
+          entry: null,
+          retainedCount: this.entries.length,
+          droppedCount: this.droppedCount,
+          trimmedCount: 0,
+          skippedReason: null,
+          warnings: [],
+          errors: integrity.corruptionDiagnostics.map((message) => strategicRuntimeIssue("history-corruption", message)),
+          explanation: "Strategic runtime history append refused because retained history is corrupted.",
+        });
+      }
+
+      const recordErrors = validateRecord(record);
+      if (recordErrors.length > 0) {
+        return appendResult({
+          status: "invalid",
+          entry: null,
+          retainedCount: this.entries.length,
+          droppedCount: this.droppedCount,
+          trimmedCount: 0,
+          skippedReason: null,
+          warnings: [],
+          errors: recordErrors,
+          explanation: `Strategic runtime record is invalid: ${recordErrors[0]?.message ?? "unknown error"}`,
+        });
+      }
+
+      if (!this.policy.retainNotDueRecords && record.status === "not-due") {
+        return appendResult({
+          status: "skipped",
+          entry: null,
+          retainedCount: this.entries.length,
+          droppedCount: this.droppedCount,
+          trimmedCount: 0,
+          skippedReason: "not-due records are not retained by the history policy",
+          warnings: [],
+          errors: [],
+          explanation: "Strategic runtime record skipped because it was not due.",
+        });
+      }
+
+      const fingerprint = createStrategicRuntimeRecordFingerprint(record);
+      const previous = this.entries[this.entries.length - 1] ?? null;
+
+      if (
+        this.policy.compactConsecutiveEquivalentRecords &&
+        previous !== null &&
+        previous.fingerprint === fingerprint
+      ) {
+        return appendResult({
+          status: "skipped",
+          entry: null,
+          retainedCount: this.entries.length,
+          droppedCount: this.droppedCount,
+          trimmedCount: 0,
+          skippedReason: "consecutive equivalent records are compacted by policy",
+          warnings: [],
+          errors: [],
+          explanation: "Strategic runtime record skipped because it is equivalent to the previous retained record.",
+        });
+      }
+
+      const sequence = this.nextSequence++;
+      const transitions = previous
+        ? deriveStrategicRuntimeTransitions(previous.sequence, previous.record, sequence, record)
+        : Object.freeze([]);
+      const entry = freezeEntry({
+        sequence,
+        appendedAt: this.now(),
+        record,
+        fingerprint,
+        transition: transitions[0] ?? null,
+        transitions,
+        warnings: [],
+      });
+
+      this.entries.push(entry);
+      this.entries.sort(compareEntries);
+      const trimmedCount = this.applyRetention(record.attemptedAt);
+
+      return appendResult({
+        status: trimmedCount > 0 ? "trimmed" : "appended",
+        entry,
+        retainedCount: this.entries.length,
+        droppedCount: this.droppedCount,
+        trimmedCount,
+        skippedReason: null,
+        warnings: [],
+        errors: [],
+        explanation: trimmedCount > 0
+          ? `Strategic runtime record appended and ${trimmedCount} old record(s) trimmed.`
+          : "Strategic runtime record appended.",
+      });
+    } catch (error) {
+      return appendResult({
+        status: "failed",
+        entry: null,
+        retainedCount: this.entries.length,
+        droppedCount: this.droppedCount,
+        trimmedCount: 0,
+        skippedReason: null,
+        warnings: [],
+        errors: [strategicRuntimeIssue("history-append-failed", error instanceof Error ? error.message : String(error))],
+        explanation: "Strategic runtime history append failed unexpectedly.",
+      });
+    }
+  }
+
+  snapshot(): StrategicRuntimeHistorySnapshot {
+    const createdAt = this.now();
+    const ordered = [...this.entries].sort(compareEntries).map(freezeEntry);
+    const integrity = validateEntryIntegrity(ordered);
+
+    return Object.freeze({
+      createdAt,
+      policy: this.policy,
+      retainedCount: ordered.length,
+      droppedCount: this.droppedCount,
+      oldestSequence: ordered[0]?.sequence ?? null,
+      newestSequence: ordered[ordered.length - 1]?.sequence ?? null,
+      entries: Object.freeze(ordered),
+      gaps: Object.freeze(integrity.gaps),
+      corruptionDiagnostics: Object.freeze(integrity.corruptionDiagnostics),
+      warnings: Object.freeze(integrity.warnings),
+      explanation: ordered.length === 0
+        ? "Strategic runtime history is empty."
+        : `Strategic runtime history snapshot contains ${ordered.length} retained record(s).`,
+    });
+  }
+
+  clear(): void {
+    this.entries = [];
+    this.droppedCount = 0;
+    this.nextSequence = 1;
+  }
+
+  private applyRetention(currentAttemptTimestamp: number): number {
+    const before = this.entries.length;
+
+    if (this.policy.maxRecordAgeMs !== undefined) {
+      const minimumAttemptAt = currentAttemptTimestamp - this.policy.maxRecordAgeMs;
+      this.entries = this.entries.filter((entry) => entry.record.attemptedAt >= minimumAttemptAt);
+    }
+
+    this.entries.sort(compareEntries);
+
+    if (this.entries.length > this.policy.maxRecordCount) {
+      this.entries = this.entries.slice(this.entries.length - this.policy.maxRecordCount);
+    }
+
+    const trimmedCount = Math.max(0, before - this.entries.length);
+    this.droppedCount += trimmedCount;
+    return trimmedCount;
+  }
+}
+
+export function createStrategicRuntimeRecordFingerprint(record: StrategicRuntimeCycleRecord): string {
+  return hashString(extractRuntimeRecordFingerprintParts(record).join("\n"));
+}
+
+export function validateStrategicRuntimeHistoryPolicy(
+  policy: StrategicRuntimeHistoryPolicy
+): readonly StrategicRuntimeIssue[] {
+  const errors: StrategicRuntimeIssue[] = [];
+
+  if (!Number.isInteger(policy.maxRecordCount) || policy.maxRecordCount <= 0) {
+    errors.push(strategicRuntimeIssue("invalid-history-policy", "maxRecordCount must be a positive integer.", "maxRecordCount"));
+  }
+
+  if (policy.maxRecordAgeMs !== undefined && (!Number.isFinite(policy.maxRecordAgeMs) || policy.maxRecordAgeMs < 0)) {
+    errors.push(strategicRuntimeIssue("invalid-history-policy", "maxRecordAgeMs must be finite and non-negative when configured.", "maxRecordAgeMs"));
+  }
+
+  if (policy.persistenceMode !== "process-local") {
+    errors.push(strategicRuntimeIssue("invalid-history-policy", "Only process-local persistence is supported in v1.", "persistenceMode"));
+  }
+
+  if (policy.corruptionPolicy !== "report-only") {
+    errors.push(strategicRuntimeIssue("invalid-history-policy", "Only report-only corruption handling is supported in v1.", "corruptionPolicy"));
+  }
+
+  return Object.freeze(errors);
+}
+
+function validateRecord(record: StrategicRuntimeCycleRecord): readonly StrategicRuntimeIssue[] {
+  const errors: StrategicRuntimeIssue[] = [];
+
+  if (!record.id) errors.push(strategicRuntimeIssue("invalid-history-record", "Record id is required.", "id"));
+  if (!Number.isFinite(record.attemptedAt) || record.attemptedAt < 0) {
+    errors.push(strategicRuntimeIssue("invalid-history-record", "Record attemptedAt must be finite and non-negative.", "attemptedAt"));
+  }
+  if (!Number.isFinite(record.completedAt) || record.completedAt < record.attemptedAt) {
+    errors.push(strategicRuntimeIssue("invalid-history-record", "Record completedAt must be finite and greater than or equal to attemptedAt.", "completedAt"));
+  }
+  if (!Number.isFinite(record.durationMs) || record.durationMs < 0) {
+    errors.push(strategicRuntimeIssue("invalid-history-record", "Record durationMs must be finite and non-negative.", "durationMs"));
+  }
+
+  return Object.freeze(errors);
+}
+
+function validateEntryIntegrity(entries: readonly StrategicRuntimeHistoryEntry[]): {
+  readonly gaps: readonly string[];
+  readonly corruptionDiagnostics: readonly string[];
+  readonly warnings: readonly StrategicRuntimeIssue[];
+} {
+  const ordered = [...entries].sort(compareEntries);
+  const gaps: string[] = [];
+  const corruptionDiagnostics: string[] = [];
+  const seen = new Set<number>();
+
+  for (let index = 0; index < ordered.length; index++) {
+    const entry = ordered[index];
+    if (seen.has(entry.sequence)) {
+      corruptionDiagnostics.push(`duplicate sequence ${entry.sequence}`);
+    }
+    seen.add(entry.sequence);
+
+    const previous = ordered[index - 1] ?? null;
+    if (previous && entry.sequence !== previous.sequence + 1) {
+      gaps.push(`gap between sequence ${previous.sequence} and ${entry.sequence}`);
+    }
+
+    const expectedFingerprint = createStrategicRuntimeRecordFingerprint(entry.record);
+    if (entry.fingerprint !== expectedFingerprint) {
+      corruptionDiagnostics.push(`fingerprint mismatch at sequence ${entry.sequence}`);
+    }
+  }
+
+  return Object.freeze({
+    gaps: Object.freeze(gaps),
+    corruptionDiagnostics: Object.freeze(corruptionDiagnostics),
+    warnings: Object.freeze(gaps.map((message) => strategicRuntimeIssue("history-sequence-gap", message))),
+  });
+}
+
+function appendResult(input: StrategicRuntimeHistoryAppendResult): StrategicRuntimeHistoryAppendResult {
+  return Object.freeze({
+    ...input,
+    warnings: Object.freeze([...input.warnings]),
+    errors: Object.freeze([...input.errors]),
+  });
+}
+
+function freezeEntry(input: StrategicRuntimeHistoryEntry): StrategicRuntimeHistoryEntry {
+  return Object.freeze({
+    ...input,
+    transitions: Object.freeze([...input.transitions]),
+    warnings: Object.freeze([...input.warnings]),
+  });
+}
+
+function compareEntries(a: StrategicRuntimeHistoryEntry, b: StrategicRuntimeHistoryEntry): number {
+  return a.sequence - b.sequence;
+}
+
+function hashString(value: string): string {
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index++) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(36);
+}

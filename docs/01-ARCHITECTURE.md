@@ -899,6 +899,39 @@ from the tactical loop.
 Readiness snapshot collection and automatic readiness evaluation remain the
 next independent increment.
 
+### Strategic Runtime Diagnostics and History v1
+
+The second strategic runtime integration increment adds bounded diagnostic
+history around the already integrated advisory cycle.
+
+```text
+StrategicRuntimeCycleRecord
+        ↓
+StrategicRuntimeHistoryPolicy
+        ↓
+StrategicRuntimeHistoryStore
+        ↓
+StrategicRuntimeHistorySnapshot
+        ↓
+Diagnostic renderer
+```
+
+This increment does not change strategic reasoning. It preserves a bounded
+sequence of immutable StrategicRuntimeCycleRecords so operators and tests can
+inspect cadence, input freshness, objective changes, opportunity changes,
+selected decisions, ambiguity, failures and retries.
+
+History retention is explicit and deterministic. The history store is not a
+source of strategic truth and must not influence scheduling, replace current
+observations, alter objective resolution or comparison, infer readiness, or
+authorize execution.
+
+The first implementation uses one lightweight local store owned by the live
+Autopilot process or an existing repository persistence mechanism. It must not
+become an event bus, database or generic telemetry platform.
+
+Automatic readiness snapshot assembly remains the next independent increment.
+
 ### Managers
 Orchestrate engines. Never execute scripts directly.
 

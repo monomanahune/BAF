@@ -1307,3 +1307,41 @@ mutates no ExecutionPolicy and executes no strategic action.
 - Cadence and input freshness become explicit and testable.
 - Automatic readiness remains the next independent increment.
 - Approval and execution remain deferred.
+
+## Decision 0031
+
+Strategic runtime history is bounded, observational and never reused as current strategic truth.
+
+### Context
+
+The full Autopilot now invokes the advisory strategic cycle on explicit cadence
+and produces StrategicRuntimeCycleRecords. A latest record alone is insufficient
+to diagnose objective changes, opportunity changes, ambiguity, failures and
+recovery over a long run. Unbounded or feedback-driven history would introduce
+stale hidden state and increasing resource cost.
+
+### Decision
+
+Introduce one StrategicRuntimeHistoryStore in the runtime-integration boundary.
+It appends immutable StrategicRuntimeCycleRecords, assigns monotonic sequence
+numbers and applies an explicit bounded StrategicRuntimeHistoryPolicy.
+
+The store returns immutable snapshots preserving original nested results, stable
+order, retained/dropped counts and integrity diagnostics. A pure analyzer may
+derive factual transitions and aggregate diagnostics.
+
+History never influences scheduling, current observations, objective resolution,
+decision selection, readiness, approval, ExecutionPolicy or execution.
+
+Persistence remains lightweight and local. No event bus, database or generic
+telemetry framework is introduced. Corruption and persistence failures remain
+explicit and isolated from the tactical loop.
+
+### Consequences
+
+- Strategic runtime behavior becomes inspectable across cycles.
+- Objective, opportunity, ambiguity and failure transitions become visible.
+- Retention remains bounded and predictable.
+- Fresh observations remain the only source of current strategic truth.
+- Automatic readiness remains the next milestone.
+- Approval and execution remain deferred.

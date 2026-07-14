@@ -19,6 +19,7 @@ import { StrategicRuntimeScheduler } from "./framework/runtime-integration/strat
 import { StrategicRuntimeInputAssembler } from "./framework/runtime-integration/strategic-runtime-input-assembler";
 import { StrategicRuntimeCoordinator } from "./framework/runtime-integration/strategic-runtime-coordinator";
 import { NsStrategicRuntimeDiagnosticsSink } from "./framework/runtime-integration/strategic-runtime-diagnostics";
+import { getStrategicRuntimeHistoryStore } from "./framework/runtime-integration/strategic-runtime-history-singleton";
 
 const MANAGED_SCRIPTS = [
   "loop.js",
@@ -43,6 +44,7 @@ export async function main(ns: NS): Promise<void> {
     new StrategicRuntimeInputAssembler(ns, strategicRuntimeConfiguration),
     new NsStrategicRuntimeDiagnosticsSink(ns)
   );
+  const strategicRuntimeHistoryStore = getStrategicRuntimeHistoryStore();
 
   while (true) {
     runInfrastructureManager(ns);
@@ -126,10 +128,20 @@ export async function main(ns: NS): Promise<void> {
       ns.print(`[AUTO] No change, keeping current deployment.`);
     }
 
-    await strategicRuntimeCoordinator.runIfDue({
+    const strategicRecord = await strategicRuntimeCoordinator.runIfDue({
       runState: state.phase,
       bottleneck: bottleneck.bottleneck,
     });
+    try {
+      const historyAppend = strategicRuntimeHistoryStore.append(strategicRecord);
+      if (historyAppend.status === "invalid" || historyAppend.status === "failed" || historyAppend.status === "persistence-failed") {
+        ns.print(`[STRATEGY][HISTORY][ERROR] status=${historyAppend.status} | ${historyAppend.explanation}`);
+      } else if (historyAppend.status !== "skipped") {
+        ns.print(`[STRATEGY][HISTORY] status=${historyAppend.status} retained=${historyAppend.retainedCount} dropped=${historyAppend.droppedCount}`);
+      }
+    } catch (error) {
+      ns.print(`[STRATEGY][HISTORY][ERROR] append failed but tactical loop continues | ${error instanceof Error ? error.message : String(error)}`);
+    }
 
     await ns.sleep(60_000);
   }

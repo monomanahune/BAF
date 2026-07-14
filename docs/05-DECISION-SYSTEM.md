@@ -57,6 +57,19 @@ selected decision normally ends as `readiness-not-evaluated`.
 
 Strategic advisory failure is non-fatal to the tactical loop.
 
+## Strategic runtime diagnostic history
+
+History answers what advisory results were produced over time and how observable
+runtime strategic state changed. It never answers which past decision should be
+reused now.
+
+The store appends completed StrategicRuntimeCycleRecords and applies an explicit
+bounded retention policy. Historical records never replace fresh observations.
+The analyzer may derive factual transitions, counts and durations only.
+
+Corrupted or unavailable persistence is reported and isolated from the tactical
+loop.
+
 ## Strategic decisions
 
 Strategic decisions optimise long-term progression.

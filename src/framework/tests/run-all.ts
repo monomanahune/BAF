@@ -35,8 +35,11 @@ const TEST_SCRIPTS = [
   "framework/tests/test-strategic-runtime-scheduler.js",
   "framework/tests/test-strategic-runtime-input-assembler.js",
   "framework/tests/test-strategic-runtime-coordinator.js",
+  "framework/tests/test-strategic-runtime-history-store.js",
+  "framework/tests/test-strategic-runtime-history-renderer.js",
   "framework/tests/test-strategy-models.js",
   "framework/tests/test-autopilot-strategic-integration.js",
+  "framework/tests/test-autopilot-strategic-history.js",
   "framework/tests/test-thread-scheduler.js",
 ];
 

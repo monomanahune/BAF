@@ -556,6 +556,43 @@ The integration component invoked by Autopilot. It checks cadence, assembles
 inputs, invokes the existing StrategicAdvisoryCycle, isolates failures and
 returns a StrategicRuntimeCycleRecord. It performs no strategic execution.
 
+## StrategicRuntimeHistoryPolicy
+
+Represents explicit retention rules for strategic runtime diagnostics. Typical
+fields include maximum record count, optional maximum age, retention of
+`not-due` records, repeated-record compaction policy, persistence mode and
+explanation. Retention must not depend on opportunity desirability.
+
+## StrategicRuntimeHistoryEntry
+
+Represents one immutable stored entry containing a monotonic sequence number,
+append timestamp, original StrategicRuntimeCycleRecord, deterministic
+fingerprint, optional transition summary and warnings.
+
+## StrategicRuntimeHistorySnapshot
+
+Represents one immutable ordered view of retained history, including retention
+policy, oldest/newest sequence, retained count, dropped count, entries,
+integrity diagnostics and explanation.
+
+## StrategicRuntimeTransition
+
+Represents one factual transition between adjacent retained records, such as
+scheduling state, input status, objective, decision, selected opportunity,
+ambiguity or failure recovery. It is diagnostic only.
+
+## StrategicRuntimeHistoryStore
+
+Appends immutable records, assigns monotonic sequence numbers, applies explicit
+retention, returns immutable snapshots and reports malformed persisted data. It
+performs no strategic reasoning.
+
+## StrategicRuntimeHistoryAnalyzer
+
+Purely derives deterministic summaries and transitions from one history
+snapshot. It must not predict future decisions, infer ROI or alter runtime
+state.
+
 ## StrategicOpportunity
 
 Represents a long-term opportunity that may be evaluated by a future strategic

@@ -36,37 +36,16 @@
 * Augmentation Purchase Planner v1
 * Augmentation Strategic Opportunity Evaluator v1
 * Early BitNode Bootstrap Runtime v1
+* Strategic Runtime Integration — Advisory Cycle v1
+* Strategic Runtime Diagnostics and History v1
 
 ## In Progress
 
-### Strategic Runtime Integration — Advisory Cycle v1
-
-Definition of completion:
-
-* the full Autopilot invokes one dedicated StrategicRuntimeCoordinator;
-* explicit scheduling controls strategic cadence;
-* immutable goal, progression, context and evaluator inputs are assembled;
-* missing, partial and stale inputs remain explicit;
-* the existing StrategicAdvisoryCycle is invoked without duplicating rules;
-* the complete nested result is preserved in StrategicRuntimeCycleRecord;
-* deterministic runtime diagnostics expose the latest result;
-* a selected decision remains `readiness-not-evaluated` by default;
-* strategic failures do not stop the tactical loop;
-* no approval, gateway, execution or tactical policy mutation is introduced;
-* isolated tests and one runtime-equivalent diagnostic tool are included.
-
-Completion gate:
-
-* all existing and dedicated tests passing;
-* cadence and runtime/RAM overhead measured;
-* live Autopilot demonstrates tactical continuation during success, ambiguity,
-  no-opportunity and failure;
-* architecture review confirms Autopilot contains orchestration only.
-
+No active milestone is currently in progress.
 
 ## Next Milestone
 
-Complete Strategic Runtime Integration — Advisory Cycle v1.
+Begin automatic readiness integration only after diagnostic history is stable.
 
 ## Next Major Milestone
 
@@ -74,13 +53,12 @@ Continue strategic runtime integration incrementally.
 
 Remaining increments:
 
-1. Runtime diagnostic reporting and history;
-2. Automatic readiness snapshot assembly and evaluation;
-3. Controlled approval and execution integration.
+1. Automatic readiness snapshot assembly and evaluation;
+2. Controlled approval and execution integration.
 
 ## Following Milestone
 
-Begin the next increment only after advisory runtime integration is stable.
+Begin automatic readiness integration only after diagnostic history is stable.
 
 The first integration remains conservative and observable.
 

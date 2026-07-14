@@ -536,6 +536,24 @@ no-opportunity/ambiguous outcomes, readiness-not-evaluated, failure isolation,
 tactical continuation, deterministic records and absence of gateway/executor
 calls.
 
+## Strategic Runtime Diagnostics and History
+
+History components must store immutable records, use monotonic sequence
+numbers, apply bounded retention deterministically, preserve nested results,
+expose dropped counts, distinguish missing from corrupted history, derive
+transitions purely, and isolate persistence failures from tactical execution.
+
+They must not influence scheduling, replace fresh inputs, select historical
+decisions, infer readiness or approval, invoke gateway or executors, mutate
+ExecutionPolicy, create unbounded collections or introduce generic telemetry.
+
+Tests must cover empty history, ordered append/read, deterministic sequencing,
+count/age trimming, optional omission of `not-due`, repeated records, objective
+and decision transitions, ambiguity and recovery, failure and recovery, dropped
+counts, malformed persistence, write failure, tactical continuation,
+deterministic rendering and absence of feedback into scheduling/readiness/
+execution.
+
 ## Testing
 
 Every major component must have an isolated test script.
