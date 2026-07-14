@@ -1,9 +1,9 @@
 import type { NS, ProcessInfo } from "@ns";
-import { BootstrapActionExecutor } from "../bootstrap/bootstrap-action-executor";
-import { BootstrapHandoffEvaluator } from "../bootstrap/bootstrap-handoff-evaluator";
-import type { BootstrapHandoff, BootstrapObservation } from "../bootstrap/bootstrap-model";
-import { createDefaultBootstrapStages } from "../bootstrap/bootstrap-stage";
-import { BootstrapStageResolver } from "../bootstrap/bootstrap-stage-resolver";
+import { BootstrapActionExecutor } from "../bootstrap/bootstrap-action-executor.js";
+import { BootstrapHandoffEvaluator } from "../bootstrap/bootstrap-handoff-evaluator.js";
+import type { BootstrapHandoff, BootstrapObservation } from "../bootstrap/bootstrap-model.js";
+import { createDefaultBootstrapStages } from "../bootstrap/bootstrap-stage.js";
+import { BootstrapStageResolver } from "../bootstrap/bootstrap-stage-resolver.js";
 import {
   assert,
   assertEqual,
@@ -12,7 +12,7 @@ import {
   TEST_NOW,
   testBootstrapConfiguration,
   testBootstrapObservation,
-} from "./bootstrap-test-fixtures";
+} from "./bootstrap-test-fixtures.js";
 
 export async function main(ns: NS): Promise<void> {
   await runBootstrapTests(ns, "bootstrap-handoff", [

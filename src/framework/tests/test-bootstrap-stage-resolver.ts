@@ -1,11 +1,11 @@
 import type { NS } from "@ns";
-import { createDefaultBootstrapStages } from "../bootstrap/bootstrap-stage";
-import { BootstrapStageResolver } from "../bootstrap/bootstrap-stage-resolver";
+import { createDefaultBootstrapStages } from "../bootstrap/bootstrap-stage.js";
+import { BootstrapStageResolver } from "../bootstrap/bootstrap-stage-resolver.js";
 import {
   assertEqual,
   runBootstrapTests,
   testBootstrapObservation,
-} from "./bootstrap-test-fixtures";
+} from "./bootstrap-test-fixtures.js";
 
 export async function main(ns: NS): Promise<void> {
   await runBootstrapTests(ns, "bootstrap-stage-resolver", [

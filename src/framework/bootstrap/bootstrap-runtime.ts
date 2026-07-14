@@ -7,15 +7,15 @@ import type {
   BootstrapHandoffReadinessResult,
   BootstrapIssue,
   BootstrapObservation,
-} from "./bootstrap-model";
-import type { BootstrapObservationSource } from "./bootstrap-observer";
-import type { BootstrapPlanningResult } from "./bootstrap-planner";
-import { BootstrapPlanner } from "./bootstrap-planner";
-import type { BootstrapStage } from "./bootstrap-stage";
-import type { BootstrapStageResolution } from "./bootstrap-stage-resolver";
-import { BootstrapStageResolver } from "./bootstrap-stage-resolver";
-import { BootstrapHandoffEvaluator } from "./bootstrap-handoff-evaluator";
-import type { BootstrapActionExecutionService } from "./bootstrap-action-executor";
+} from "./bootstrap-model.js";
+import type { BootstrapObservationSource } from "./bootstrap-observer.js";
+import type { BootstrapPlanningResult } from "./bootstrap-planner.js";
+import { BootstrapPlanner } from "./bootstrap-planner.js";
+import type { BootstrapStage } from "./bootstrap-stage.js";
+import type { BootstrapStageResolution } from "./bootstrap-stage-resolver.js";
+import { BootstrapStageResolver } from "./bootstrap-stage-resolver.js";
+import { BootstrapHandoffEvaluator } from "./bootstrap-handoff-evaluator.js";
+import type { BootstrapActionExecutionService } from "./bootstrap-action-executor.js";
 
 export interface BootstrapCycleResult {
   readonly id: string;

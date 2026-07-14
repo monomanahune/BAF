@@ -10,7 +10,7 @@ import type {
   BootstrapProgramObservation,
   BootstrapScriptObservation,
   BootstrapServerObservation,
-} from "./bootstrap-model";
+} from "./bootstrap-model.js";
 
 const PORT_PROGRAMS = Object.freeze([
   "BruteSSH.exe",
@@ -376,17 +376,21 @@ function buildCapabilities(input: CapabilityInput): readonly BootstrapCapability
 
   const workerScript = findScript(input.scriptRam, input.configuration.lightweightWorkerScript);
   const workerRam = workerScript?.ram ?? null;
-  const workerLaunchable = workerRam !== null && input.servers !== null
-    ? input.servers.some((server) => server.rooted === true && (server.freeRam ?? -1) >= workerRam)
+  const inactiveWorkerLaunchable = workerRam !== null && input.servers !== null
+    ? input.servers.some((server) =>
+      server.rooted === true
+      && server.lightweightWorkerActive === false
+      && workerRamBudget(server.hostname, server.freeRam, input.configuration) >= workerRam
+    )
     : null;
   set(
     "lightweight-worker-launchable",
-    workerLaunchable === null ? "unknown" : workerLaunchable ? "available" : "unavailable",
-    workerLaunchable === null
+    inactiveWorkerLaunchable === null ? "unknown" : inactiveWorkerLaunchable ? "available" : "unavailable",
+    inactiveWorkerLaunchable === null
       ? "Lightweight worker RAM or server capacity is unknown."
-      : workerLaunchable
-        ? `At least one rooted server can launch ${input.configuration.lightweightWorkerScript}.`
-        : `No rooted server currently has enough RAM for ${input.configuration.lightweightWorkerScript}.`
+      : inactiveWorkerLaunchable
+        ? `At least one inactive rooted server can launch ${input.configuration.lightweightWorkerScript}.`
+        : `No inactive rooted server currently has enough RAM for ${input.configuration.lightweightWorkerScript}.`
   );
   const workerActive = input.servers === null
     ? null
@@ -448,19 +452,38 @@ function buildCapabilities(input: CapabilityInput): readonly BootstrapCapability
       ? "Bootstrap-managed process identities are unknown."
       : `${input.managedProcesses.length} Bootstrap-managed process(es) are identified for cleanup.`
   );
-  const lightweightComplete = workerActive === true || autopilotRamAvailable === true || autopilotActive === true;
+  const lightweightComplete = autopilotRamAvailable === true
+    || autopilotActive === true
+    || (workerActive === true && inactiveWorkerLaunchable === false);
+  const lightweightStatus = lightweightComplete
+    ? "available"
+    : workerActive === null || inactiveWorkerLaunchable === null
+      ? "unknown"
+      : "unavailable";
   set(
     "lightweight-execution-complete",
-    workerActive === null || autopilotRamAvailable === null
-      ? lightweightComplete ? "available" : "unknown"
-      : lightweightComplete ? "available" : "unavailable",
+    lightweightStatus,
     lightweightComplete
-      ? "Lightweight execution is active or no longer needed because Autopilot RAM is ready."
-      : "Lightweight execution has not yet been established."
+      ? "Lightweight execution is saturated for currently launchable inactive hosts or no longer needed because Autopilot RAM is ready."
+      : "Lightweight execution can still launch on at least one rooted inactive host."
   );
 
   return Object.freeze([...capabilities.values()]
     .sort((a, b) => a.capability.localeCompare(b.capability)));
+}
+
+function workerRamBudget(
+  hostname: string,
+  freeRam: number | null,
+  configuration: BootstrapConfiguration
+): number {
+  if (freeRam === null) {
+    return 0;
+  }
+
+  return hostname === "home"
+    ? Math.max(0, freeRam - configuration.homeReserve)
+    : freeRam;
 }
 
 function calculateNetworkExpansionComplete(

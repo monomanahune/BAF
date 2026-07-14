@@ -1,9 +1,9 @@
 import type { NS } from "@ns";
-import { BootstrapActionExecutor } from "./bootstrap-action-executor";
-import { createBootstrapConfiguration } from "./bootstrap-config";
-import { BootstrapObserver } from "./bootstrap-observer";
-import { BootstrapRuntime } from "./bootstrap-runtime";
-import { createDefaultBootstrapStages } from "./bootstrap-stage";
+import { BootstrapActionExecutor } from "./bootstrap-action-executor.js";
+import { createBootstrapConfiguration } from "./bootstrap-config.js";
+import { BootstrapObserver } from "./bootstrap-observer.js";
+import { BootstrapRuntime } from "./bootstrap-runtime.js";
+import { createDefaultBootstrapStages } from "./bootstrap-stage.js";
 
 export async function main(ns: NS): Promise<void> {
   const homeReserve = parseNonNegativeNumber(ns.args[0]) ?? 2;

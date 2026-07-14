@@ -1,23 +1,24 @@
 import type { NS } from "@ns";
-import type { BootstrapObservation, BootstrapServerObservation } from "../bootstrap/bootstrap-model";
-import { BootstrapPlanner } from "../bootstrap/bootstrap-planner";
-import { createDefaultBootstrapStages } from "../bootstrap/bootstrap-stage";
-import { BootstrapStageResolver } from "../bootstrap/bootstrap-stage-resolver";
+import type { BootstrapObservation, BootstrapServerObservation } from "../bootstrap/bootstrap-model.js";
+import { BootstrapPlanner } from "../bootstrap/bootstrap-planner.js";
+import { createDefaultBootstrapStages } from "../bootstrap/bootstrap-stage.js";
+import { BootstrapStageResolver } from "../bootstrap/bootstrap-stage-resolver.js";
 import {
   assert,
   assertEqual,
   runBootstrapTests,
   testBootstrapConfiguration,
   testBootstrapObservation,
-} from "./bootstrap-test-fixtures";
+} from "./bootstrap-test-fixtures.js";
 
 export async function main(ns: NS): Promise<void> {
   await runBootstrapTests(ns, "bootstrap-planner", [
     { name: "uses exact reserve and stage budget formula", run: testBudgetFormula },
     { name: "skips worker above allowed RAM", run: testOverBudget },
-    { name: "plans one minimum worker only", run: testMinimumWorker },
+    { name: "plans multi-thread workers across rooted hosts", run: testMultiThreadWorkers },
     { name: "does not redeploy an existing worker", run: testNoRedeploy },
     { name: "does not duplicate an active worker", run: testActiveWorker },
+    { name: "uses inactive hosts when one worker is already active", run: testUsesInactiveHosts },
     { name: "roots only currently rootable servers", run: testRootEligibility },
     { name: "is deterministic under server reordering", run: testDeterminism },
   ]);
@@ -37,9 +38,14 @@ function testOverBudget(): void {
   assert(result.plan?.skippedActions.some((action) => action.kind === "start-lightweight-worker"), "Expected explicit skipped action.");
 }
 
-function testMinimumWorker(): void {
+function testMultiThreadWorkers(): void {
   const result = plan(workerObservation());
-  assertEqual(result.plan?.actions.filter((action) => action.kind === "start-lightweight-worker").length, 1, "Only one worker is required for minimum capability.");
+  const workers = result.plan?.actions.filter((action) => action.kind === "start-lightweight-worker") ?? [];
+
+  assertEqual(workers.length, 2, "Both rooted inactive hosts should receive workers.");
+  assert(workers.every((action) => action.threads > 1), "Workers should use as many threads as the host and stage budgets allow.");
+  assert((result.plan?.plannedRam ?? 0) > 1.75, "Bootstrap should not stop at one minimum worker thread.");
+  assert((result.plan?.plannedRam ?? Infinity) <= (result.plan?.allowedRam ?? 0), "Planned worker RAM must remain inside the explicit stage budget.");
 }
 
 function testNoRedeploy(): void {
@@ -56,6 +62,19 @@ function testActiveWorker(): void {
   });
   const result = plan(observation);
   assertEqual(result.plan?.actions.some((action) => action.kind === "start-lightweight-worker"), false, "Active worker must not be launched twice.");
+}
+
+function testUsesInactiveHosts(): void {
+  const base = workerObservation();
+  const servers = Object.freeze((base.servers ?? []).map((server) => Object.freeze({
+    ...server,
+    lightweightWorkerActive: server.hostname === "n00dles",
+  })));
+  const result = plan(Object.freeze({ ...base, servers }));
+  const workers = result.plan?.actions.filter((action) => action.kind === "start-lightweight-worker") ?? [];
+
+  assertEqual(workers.some((action) => action.target === "n00dles"), false, "Already-active host must not receive a duplicate worker.");
+  assertEqual(workers.some((action) => action.target === "home"), true, "Inactive Home should still receive a worker.");
 }
 
 function testRootEligibility(): void {

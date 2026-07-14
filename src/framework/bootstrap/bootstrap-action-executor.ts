@@ -8,7 +8,7 @@ import type {
   BootstrapHandoffExecutionResult,
   BootstrapIssue,
   BootstrapObservation,
-} from "./bootstrap-model";
+} from "./bootstrap-model.js";
 
 export interface BootstrapActionExecutionService {
   executePlan(plan: BootstrapExecutionPlan): Promise<readonly BootstrapActionResult[]>;

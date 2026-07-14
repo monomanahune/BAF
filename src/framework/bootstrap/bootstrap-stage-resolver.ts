@@ -2,8 +2,8 @@ import type {
   BootstrapCapabilityId,
   BootstrapIssue,
   BootstrapObservation,
-} from "./bootstrap-model";
-import type { BootstrapStage } from "./bootstrap-stage";
+} from "./bootstrap-model.js";
+import type { BootstrapStage } from "./bootstrap-stage.js";
 
 export type BootstrapStageResolutionStatus =
   | "selected"

@@ -1,15 +1,15 @@
 import type { NS } from "@ns";
-import { createBootstrapConfiguration } from "../bootstrap/bootstrap-config";
-import { BootstrapHandoffEvaluator } from "../bootstrap/bootstrap-handoff-evaluator";
+import { createBootstrapConfiguration } from "../bootstrap/bootstrap-config.js";
+import { BootstrapHandoffEvaluator } from "../bootstrap/bootstrap-handoff-evaluator.js";
 import type {
   BootstrapCapabilityObservation,
   BootstrapObservation,
   BootstrapScriptObservation,
-} from "../bootstrap/bootstrap-model";
-import { BootstrapObserver } from "../bootstrap/bootstrap-observer";
-import { BootstrapPlanner } from "../bootstrap/bootstrap-planner";
-import { createDefaultBootstrapStages, type BootstrapStage } from "../bootstrap/bootstrap-stage";
-import { BootstrapStageResolver } from "../bootstrap/bootstrap-stage-resolver";
+} from "../bootstrap/bootstrap-model.js";
+import { BootstrapObserver } from "../bootstrap/bootstrap-observer.js";
+import { BootstrapPlanner } from "../bootstrap/bootstrap-planner.js";
+import { createDefaultBootstrapStages, type BootstrapStage } from "../bootstrap/bootstrap-stage.js";
+import { BootstrapStageResolver } from "../bootstrap/bootstrap-stage-resolver.js";
 
 type DiagnosticScenario =
   | "normal"

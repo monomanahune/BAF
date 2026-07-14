@@ -1,5 +1,5 @@
 import type { NS, ProcessInfo } from "@ns";
-import { BootstrapObserver } from "../bootstrap/bootstrap-observer";
+import { BootstrapObserver } from "../bootstrap/bootstrap-observer.js";
 import {
   assert,
   assertEqual,
@@ -7,7 +7,7 @@ import {
   runBootstrapTests,
   TEST_NOW,
   testBootstrapConfiguration,
-} from "./bootstrap-test-fixtures";
+} from "./bootstrap-test-fixtures.js";
 
 export async function main(ns: NS): Promise<void> {
   await runBootstrapTests(ns, "bootstrap-observer", [
@@ -16,6 +16,7 @@ export async function main(ns: NS): Promise<void> {
     { name: "missing dependency remains unavailable", run: testMissingDependency },
     { name: "failed fact remains unknown", run: testUnknownFact },
     { name: "only marker-owned processes are managed", run: testManagedFiltering },
+    { name: "single active worker does not complete unsaturated execution", run: testUnsaturatedLightweightExecution },
   ]);
 }
 
@@ -68,6 +69,23 @@ function testManagedFiltering(): void {
   const observation = new BootstrapObserver(ns, testBootstrapConfiguration(), () => TEST_NOW).observe();
   assertEqual(observation.managedProcesses?.length, 1, "Only explicitly marked processes are managed.");
   assertEqual(observation.managedProcesses?.[0]?.pid, 8, "Expected marked pid.");
+}
+
+function testUnsaturatedLightweightExecution(): void {
+  const { ns, state } = fakeBootstrapNs();
+  state.files.get("home")?.delete("autopilot-v2.js");
+  state.processes.set("n00dles", [{
+    filename: "farm-xp.js",
+    threads: 1,
+    args: ["n00dles", "--baf-bootstrap-managed"],
+    pid: 8,
+    temporary: false,
+  }]);
+  const observation = new BootstrapObserver(ns, testBootstrapConfiguration(), () => TEST_NOW).observe();
+
+  assertEqual(capability(observation, "lightweight-worker-active"), "available", "Expected one active worker to be observed.");
+  assertEqual(capability(observation, "lightweight-worker-launchable"), "available", "Home can still launch another Bootstrap worker.");
+  assertEqual(capability(observation, "lightweight-execution-complete"), "unavailable", "One worker must not complete the stage while another host can launch.");
 }
 
 function capability(

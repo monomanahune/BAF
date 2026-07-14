@@ -1,15 +1,15 @@
 import type { NS } from "@ns";
-import type { BootstrapActionExecutionService } from "../bootstrap/bootstrap-action-executor";
+import type { BootstrapActionExecutionService } from "../bootstrap/bootstrap-action-executor.js";
 import type {
   BootstrapActionResult,
   BootstrapExecutionPlan,
   BootstrapHandoff,
   BootstrapHandoffExecutionResult,
   BootstrapObservation,
-} from "../bootstrap/bootstrap-model";
-import type { BootstrapObservationSource } from "../bootstrap/bootstrap-observer";
-import { BootstrapRuntime } from "../bootstrap/bootstrap-runtime";
-import { createDefaultBootstrapStages } from "../bootstrap/bootstrap-stage";
+} from "../bootstrap/bootstrap-model.js";
+import type { BootstrapObservationSource } from "../bootstrap/bootstrap-observer.js";
+import { BootstrapRuntime } from "../bootstrap/bootstrap-runtime.js";
+import { createDefaultBootstrapStages } from "../bootstrap/bootstrap-stage.js";
 import {
   assert,
   assertEqual,
@@ -17,7 +17,7 @@ import {
   TEST_NOW,
   testBootstrapConfiguration,
   testBootstrapObservation,
-} from "./bootstrap-test-fixtures";
+} from "./bootstrap-test-fixtures.js";
 
 export async function main(ns: NS): Promise<void> {
   await runBootstrapTests(ns, "bootstrap-runtime", [

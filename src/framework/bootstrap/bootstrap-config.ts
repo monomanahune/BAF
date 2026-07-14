@@ -1,4 +1,4 @@
-import type { BootstrapConfiguration } from "./bootstrap-model";
+import type { BootstrapConfiguration } from "./bootstrap-model.js";
 
 const AUTOPILOT_DEPENDENCIES = Object.freeze([
   "framework/augmentations/augmentation-analyzer.js",

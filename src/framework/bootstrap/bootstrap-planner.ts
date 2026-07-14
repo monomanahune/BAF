@@ -7,8 +7,8 @@ import type {
   BootstrapObservation,
   BootstrapOperationKind,
   BootstrapSkippedAction,
-} from "./bootstrap-model";
-import type { BootstrapStageResolution } from "./bootstrap-stage-resolver";
+} from "./bootstrap-model.js";
+import type { BootstrapStageResolution } from "./bootstrap-stage-resolver.js";
 
 export type BootstrapPlanningStatus = "planned" | "no-plan" | "invalid" | "failed";
 
@@ -188,17 +188,23 @@ function deriveActions(
     if (workerRam !== null) {
       const candidates = observation.servers
         .filter((server) => server.rooted === true && server.lightweightWorkerActive === false)
-        .filter((server) => (server.freeRam ?? -1) >= workerRam)
+        .filter((server) => workerRamBudget(server.hostname, server.freeRam, configuration) >= workerRam)
         .sort((a, b) => Number(a.hostname === "home") - Number(b.hostname === "home") || a.hostname.localeCompare(b.hostname));
       let reservedForWorkers = 0;
       for (const server of candidates) {
-        if (reservedForWorkers + workerRam > allowedRam) {
+        const remainingStageRam = Math.max(0, allowedRam - reservedForWorkers);
+        const hostBudget = workerRamBudget(server.hostname, server.freeRam, configuration);
+        const workerBudget = Math.min(remainingStageRam, hostBudget);
+        const threads = Math.floor(workerBudget / workerRam);
+        const estimatedRam = threads * workerRam;
+
+        if (threads <= 0 || estimatedRam <= 0) {
           skipped.push(Object.freeze({
             actionId: `bootstrap-action:start-lightweight-worker:${server.hostname}`,
             kind: "start-lightweight-worker",
             target: server.hostname,
             estimatedRam: workerRam,
-            reason: `Worker would exceed allowed Bootstrap RAM ${allowedRam} GB.`,
+            reason: `Worker would exceed remaining Bootstrap RAM ${remainingStageRam} GB or host budget ${hostBudget} GB.`,
           }));
           continue;
         }
@@ -226,16 +232,15 @@ function deriveActions(
             target: server.hostname,
             script: configuration.lightweightWorkerScript,
             args: configuration.lightweightWorkerArgs,
-            threads: 1,
+            threads,
             processId: null,
             requiredCapabilities: ["lightweight-worker-launchable"],
-            estimatedRam: workerRam,
+            estimatedRam,
             expectedCapabilities: ["lightweight-worker-active", "lightweight-execution-complete"],
             behavior: "mutate",
-            reason: `Start one explicitly configured worker thread on ${server.hostname}.`,
+            reason: `Start ${threads} explicitly configured worker thread(s) on ${server.hostname}.`,
           }));
-          reservedForWorkers += workerRam;
-          break;
+          reservedForWorkers += estimatedRam;
         }
       }
     }
@@ -281,6 +286,20 @@ function deriveActions(
   }
 
   return { actions, skipped };
+}
+
+function workerRamBudget(
+  hostname: string,
+  freeRam: number | null,
+  configuration: BootstrapConfiguration
+): number {
+  if (freeRam === null) {
+    return 0;
+  }
+
+  return hostname === "home"
+    ? Math.max(0, freeRam - configuration.homeReserve)
+    : freeRam;
 }
 
 function action(input: Omit<BootstrapAction, "id">): BootstrapAction {

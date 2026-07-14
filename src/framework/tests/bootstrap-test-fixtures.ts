@@ -1,5 +1,5 @@
 import type { NS, ProcessInfo } from "@ns";
-import { createBootstrapConfiguration } from "../bootstrap/bootstrap-config";
+import { createBootstrapConfiguration } from "../bootstrap/bootstrap-config.js";
 import type {
   BootstrapCapabilityId,
   BootstrapCapabilityObservation,
@@ -7,7 +7,7 @@ import type {
   BootstrapFactStatus,
   BootstrapObservation,
   BootstrapServerObservation,
-} from "../bootstrap/bootstrap-model";
+} from "../bootstrap/bootstrap-model.js";
 
 export const TEST_NOW = 10_000;
 

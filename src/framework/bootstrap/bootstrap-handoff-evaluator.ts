@@ -5,8 +5,8 @@ import type {
   BootstrapIssue,
   BootstrapManagedProcess,
   BootstrapObservation,
-} from "./bootstrap-model";
-import type { BootstrapStageResolution } from "./bootstrap-stage-resolver";
+} from "./bootstrap-model.js";
+import type { BootstrapStageResolution } from "./bootstrap-stage-resolver.js";
 
 export class BootstrapHandoffEvaluator {
   evaluate(

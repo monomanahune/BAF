@@ -1,7 +1,7 @@
 import type {
   BootstrapCapabilityId,
   BootstrapOperationKind,
-} from "./bootstrap-model";
+} from "./bootstrap-model.js";
 
 export type BootstrapStageCompletionMode = "all" | "any";
 
@@ -48,10 +48,10 @@ export function createDefaultBootstrapStages(): readonly BootstrapStage[] {
       requiredCapabilities: ["network-discovery-available", "lightweight-worker-launchable"],
       completionCapabilities: ["lightweight-execution-complete"],
       allowedOperations: ["deploy-lightweight-worker", "start-lightweight-worker"],
-      maxRamBudget: 4,
+      maxRamBudget: 128,
       nextStageId: "autopilot-readiness",
       canProduceHandoff: false,
-      explanation: "Run the explicitly configured existing lightweight worker without selecting strategy.",
+      explanation: "Fill available rooted hosts with the explicitly configured lightweight worker without selecting strategy.",
     }),
     stage({
       id: "autopilot-readiness",
