@@ -170,6 +170,21 @@ explicit file-backed adapter are sufficient.
 No generic telemetry framework, event bus, log aggregation platform or
 database belongs in this increment.
 
+### strategic runtime readiness
+
+Expected responsibilities include:
+
+- `strategic-runtime-readiness-model.ts`;
+- `strategic-runtime-readiness-input-assembler.ts`;
+- `strategic-runtime-readiness-coordinator.ts`;
+- `strategic-runtime-readiness-diagnostics.ts`;
+- `framework/tools/strategic-runtime-readiness.ts`;
+- isolated `framework/tests/test-strategic-runtime-readiness-*.ts`.
+
+The package reuses the existing StrategicExecutionReadinessEvaluator and may
+use read-only context and observation providers. No approval source, gateway
+invocation, executor routing or strategic mutation belongs in this increment.
+
 ### managers
 Orchestrate engines. Never execute scripts directly.
 

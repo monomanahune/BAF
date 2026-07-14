@@ -20,6 +20,13 @@ import { StrategicRuntimeInputAssembler } from "./framework/runtime-integration/
 import { StrategicRuntimeCoordinator } from "./framework/runtime-integration/strategic-runtime-coordinator";
 import { NsStrategicRuntimeDiagnosticsSink } from "./framework/runtime-integration/strategic-runtime-diagnostics";
 import { getStrategicRuntimeHistoryStore } from "./framework/runtime-integration/strategic-runtime-history-singleton";
+import {
+  createDefaultStrategicRuntimeReadinessConfiguration,
+} from "./framework/runtime-integration/strategic-runtime-readiness-model";
+import { StrategicRuntimeReadinessInputAssembler } from "./framework/runtime-integration/strategic-runtime-readiness-input-assembler";
+import { StrategicRuntimeReadinessCoordinator } from "./framework/runtime-integration/strategic-runtime-readiness-coordinator";
+import { NsStrategicRuntimeReadinessDiagnosticsSink } from "./framework/runtime-integration/strategic-runtime-readiness-diagnostics";
+import { StrategicExecutionReadinessEvaluator } from "./framework/strategy/strategic-execution-readiness";
 
 const MANAGED_SCRIPTS = [
   "loop.js",
@@ -45,6 +52,17 @@ export async function main(ns: NS): Promise<void> {
     new NsStrategicRuntimeDiagnosticsSink(ns)
   );
   const strategicRuntimeHistoryStore = getStrategicRuntimeHistoryStore();
+  const strategicRuntimeReadinessConfiguration = createDefaultStrategicRuntimeReadinessConfiguration();
+  const strategicRuntimeReadinessDiagnostics = new NsStrategicRuntimeReadinessDiagnosticsSink(ns);
+  const strategicRuntimeReadinessCoordinator = new StrategicRuntimeReadinessCoordinator(
+    new StrategicRuntimeReadinessInputAssembler(
+      ns,
+      strategicRuntimeConfiguration,
+      strategicRuntimeReadinessConfiguration
+    ),
+    new StrategicExecutionReadinessEvaluator(),
+    strategicRuntimeReadinessConfiguration
+  );
 
   while (true) {
     runInfrastructureManager(ns);
@@ -132,12 +150,21 @@ export async function main(ns: NS): Promise<void> {
       runState: state.phase,
       bottleneck: bottleneck.bottleneck,
     });
+    const readinessRecord = strategicRuntimeReadinessCoordinator.evaluateIfApplicable(
+      strategicRecord,
+      { runState: state.phase }
+    );
+    strategicRuntimeReadinessDiagnostics.record(readinessRecord);
     try {
       const historyAppend = strategicRuntimeHistoryStore.append(strategicRecord);
       if (historyAppend.status === "invalid" || historyAppend.status === "failed" || historyAppend.status === "persistence-failed") {
         ns.print(`[STRATEGY][HISTORY][ERROR] status=${historyAppend.status} | ${historyAppend.explanation}`);
       } else if (historyAppend.status !== "skipped") {
         ns.print(`[STRATEGY][HISTORY] status=${historyAppend.status} retained=${historyAppend.retainedCount} dropped=${historyAppend.droppedCount}`);
+      }
+      const readinessAppend = strategicRuntimeHistoryStore.appendReadiness(readinessRecord);
+      if (readinessAppend.status === "invalid" || readinessAppend.status === "failed" || readinessAppend.status === "persistence-failed") {
+        ns.print(`[STRATEGY][HISTORY][READINESS][ERROR] status=${readinessAppend.status} | ${readinessAppend.explanation}`);
       }
     } catch (error) {
       ns.print(`[STRATEGY][HISTORY][ERROR] append failed but tactical loop continues | ${error instanceof Error ? error.message : String(error)}`);

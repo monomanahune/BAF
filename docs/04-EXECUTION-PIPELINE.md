@@ -114,3 +114,18 @@ StrategicRuntimeCycleRecord
 
 The history pipeline observes advisory runtime results only and never feeds
 historical decisions back into evaluation, readiness, approval or execution.
+
+## Strategic runtime readiness pipeline
+
+```text
+StrategicRuntimeCycleRecord
+→ selected decision?
+→ StrategicRuntimeReadinessInputAssembler
+→ StrategicExecutionReadinessSnapshot
+→ StrategicExecutionReadinessEvaluator
+→ StrategicRuntimeReadinessRecord
+→ StrategicRuntimeHistoryStore
+```
+
+This pipeline evaluates readiness only. It creates no approval, handoff or
+execution.

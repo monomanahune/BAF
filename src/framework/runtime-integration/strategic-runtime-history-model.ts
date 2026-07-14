@@ -3,6 +3,10 @@ import type {
   StrategicRuntimeCycleStatus,
   StrategicRuntimeIssue,
 } from "./strategic-runtime-model";
+import type {
+  StrategicRuntimeReadinessRecord,
+  StrategicRuntimeReadinessRecordStatus,
+} from "./strategic-runtime-readiness-model";
 
 export type StrategicRuntimeHistoryPersistenceMode = "process-local";
 
@@ -63,6 +67,14 @@ export interface StrategicRuntimeHistoryEntry {
   readonly warnings: readonly StrategicRuntimeIssue[];
 }
 
+export interface StrategicRuntimeReadinessHistoryEntry {
+  readonly sequence: number;
+  readonly appendedAt: number;
+  readonly record: StrategicRuntimeReadinessRecord;
+  readonly fingerprint: string;
+  readonly warnings: readonly StrategicRuntimeIssue[];
+}
+
 export interface StrategicRuntimeHistoryAppendResult {
   readonly status: StrategicRuntimeHistoryAppendStatus;
   readonly entry: StrategicRuntimeHistoryEntry | null;
@@ -83,6 +95,7 @@ export interface StrategicRuntimeHistorySnapshot {
   readonly oldestSequence: number | null;
   readonly newestSequence: number | null;
   readonly entries: readonly StrategicRuntimeHistoryEntry[];
+  readonly readinessEntries: readonly StrategicRuntimeReadinessHistoryEntry[];
   readonly gaps: readonly string[];
   readonly corruptionDiagnostics: readonly string[];
   readonly warnings: readonly StrategicRuntimeIssue[];
@@ -105,6 +118,8 @@ export interface StrategicRuntimeHistorySummary {
   readonly latestSelectedOpportunityId: string | null;
   readonly averageIntervalMs: number | null;
   readonly transitions: readonly StrategicRuntimeTransition[];
+  readonly readinessRecordsByStatus: Readonly<Record<StrategicRuntimeReadinessRecordStatus, number>>;
+  readonly latestReadinessStatus: StrategicRuntimeReadinessRecordStatus | null;
   readonly explanation: string;
 }
 

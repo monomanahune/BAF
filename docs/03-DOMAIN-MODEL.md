@@ -593,6 +593,35 @@ Purely derives deterministic summaries and transitions from one history
 snapshot. It must not predict future decisions, infer ROI or alter runtime
 state.
 
+## StrategicRuntimeReadinessAssemblyResult
+
+Represents the result of building one runtime readiness snapshot. Supported
+statuses are `complete`, `partial`, `unavailable`, `stale`, `invalid` and
+`failed`. It preserves source cycle/decision identity, capability and freshness
+diagnostics, warnings, errors and the snapshot when available.
+
+A partial or stale assembly must not be treated as complete.
+
+## StrategicRuntimeReadinessRecord
+
+Represents one runtime readiness attempt. It preserves the source runtime cycle,
+selected decision, assembly result, nested StrategicExecutionReadinessResult,
+elapsed time, warnings, errors and explanation.
+
+Summary statuses are `not-applicable`, `input-unavailable`, `evaluated-ready`,
+`evaluated-not-ready`, `stale`, `invalid` and `failed`.
+
+## StrategicRuntimeReadinessInputAssembler
+
+Builds one fresh immutable StrategicExecutionReadinessSnapshot from explicit
+read-only observations. It performs no selection, approval or execution.
+
+## StrategicRuntimeReadinessCoordinator
+
+Invokes runtime readiness only after exactly one selected decision, delegates
+evaluation to the existing readiness evaluator, preserves all diagnostics and
+performs no approval or execution.
+
 ## StrategicOpportunity
 
 Represents a long-term opportunity that may be evaluated by a future strategic

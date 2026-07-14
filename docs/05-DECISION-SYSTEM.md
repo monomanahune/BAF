@@ -70,6 +70,15 @@ The analyzer may derive factual transitions, counts and durations only.
 Corrupted or unavailable persistence is reported and isolated from the tactical
 loop.
 
+## Strategic runtime readiness
+
+Runtime readiness asks whether the selected decision is still fresh, aligned,
+affordable and explicitly unblocked. It does not approve or execute it.
+
+Readiness runs only after exactly one selected decision. Unknown, stale or
+unavailable facts prevent `ready`. The existing readiness evaluator remains
+authoritative, and repeated `ready` history never implies approval.
+
 ## Strategic decisions
 
 Strategic decisions optimise long-term progression.

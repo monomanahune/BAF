@@ -38,6 +38,7 @@
 * Early BitNode Bootstrap Runtime v1
 * Strategic Runtime Integration — Advisory Cycle v1
 * Strategic Runtime Diagnostics and History v1
+* Strategic Runtime Readiness Integration v1
 
 ## In Progress
 
@@ -45,20 +46,21 @@ No active milestone is currently in progress.
 
 ## Next Milestone
 
-Begin automatic readiness integration only after diagnostic history is stable.
+Begin controlled approval and execution integration only after runtime
+readiness is stable.
 
 ## Next Major Milestone
 
 Continue strategic runtime integration incrementally.
 
-Remaining increments:
+Remaining increment:
 
-1. Automatic readiness snapshot assembly and evaluation;
-2. Controlled approval and execution integration.
+1. Controlled approval and execution integration.
 
 ## Following Milestone
 
-Begin automatic readiness integration only after diagnostic history is stable.
+Begin controlled approval and execution integration only after runtime
+readiness is stable.
 
 The first integration remains conservative and observable.
 

@@ -9,6 +9,7 @@ import type {
   StrategicRuntimeTransition,
   StrategicRuntimeTransitionKind,
 } from "./strategic-runtime-history-model";
+import type { StrategicRuntimeReadinessRecordStatus } from "./strategic-runtime-readiness-model";
 
 interface RuntimeRecordFacts {
   readonly scheduleStatus: string;
@@ -31,9 +32,20 @@ const RUNTIME_STATUSES: readonly StrategicRuntimeCycleStatus[] = [
   "failed",
 ];
 
+const READINESS_STATUSES: readonly StrategicRuntimeReadinessRecordStatus[] = [
+  "not-applicable",
+  "input-unavailable",
+  "evaluated-ready",
+  "evaluated-not-ready",
+  "stale",
+  "invalid",
+  "failed",
+];
+
 export class StrategicRuntimeHistoryAnalyzer {
   analyze(snapshot: StrategicRuntimeHistorySnapshot): StrategicRuntimeHistorySummary {
     const counts = createEmptyStatusCounts();
+    const readinessCounts = createEmptyReadinessStatusCounts();
     const transitions = snapshot.entries.flatMap((entry) => [...entry.transitions]);
     const attemptedAtValues = snapshot.entries.map((entry) => entry.record.attemptedAt).sort((a, b) => a - b);
     let latestObjective: string | null = null;
@@ -47,6 +59,10 @@ export class StrategicRuntimeHistoryAnalyzer {
       if (facts.objectiveId) latestObjective = facts.objectiveId;
       if (facts.selectedDecisionId) latestSelectedDecisionId = facts.selectedDecisionId;
       if (facts.selectedOpportunityId) latestSelectedOpportunityId = facts.selectedOpportunityId;
+    }
+
+    for (const entry of snapshot.readinessEntries) {
+      readinessCounts[entry.record.status]++;
     }
 
     return Object.freeze({
@@ -65,9 +81,11 @@ export class StrategicRuntimeHistoryAnalyzer {
       latestSelectedOpportunityId,
       averageIntervalMs: calculateAverageInterval(attemptedAtValues),
       transitions: Object.freeze(transitions),
+      readinessRecordsByStatus: Object.freeze(readinessCounts),
+      latestReadinessStatus: snapshot.readinessEntries[snapshot.readinessEntries.length - 1]?.record.status ?? null,
       explanation: snapshot.entries.length === 0
-        ? "Strategic runtime history is empty."
-        : `Strategic runtime history contains ${snapshot.entries.length} retained record(s).`,
+        ? "Strategic runtime history has no advisory cycle records."
+        : `Strategic runtime history contains ${snapshot.entries.length} retained advisory cycle record(s).`,
     });
   }
 }
@@ -175,6 +193,13 @@ function createEmptyStatusCounts(): Record<StrategicRuntimeCycleStatus, number> 
     ambiguous: 0,
     failed: 0,
   };
+}
+
+function createEmptyReadinessStatusCounts(): Record<StrategicRuntimeReadinessRecordStatus, number> {
+  return READINESS_STATUSES.reduce((accumulator, status) => {
+    accumulator[status] = 0;
+    return accumulator;
+  }, {} as Record<StrategicRuntimeReadinessRecordStatus, number>);
 }
 
 function addChanged(

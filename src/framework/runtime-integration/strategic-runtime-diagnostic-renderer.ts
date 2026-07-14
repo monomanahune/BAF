@@ -45,6 +45,10 @@ export class StrategicRuntimeDiagnosticRenderer {
           lines.push(`[HISTORY][TRANSITION] ${transition.kind} ${transition.previousSequence}->${transition.currentSequence} ${transition.previousValue ?? "none"} => ${transition.currentValue ?? "none"}`);
         }
       }
+      for (const entry of snapshot.readinessEntries.slice(-(options.limit ?? snapshot.readinessEntries.length))) {
+        lines.push(`[HISTORY][READINESS][RECORD] seq=${entry.sequence} status=${entry.record.status} id=${entry.record.id} source=${entry.record.sourceRuntimeCycleId} fingerprint=${entry.fingerprint}`);
+        lines.push(`[HISTORY][READINESS][RESULT] assembly=${entry.record.assemblyResult?.status ?? "none"} readiness=${entry.record.readinessResult?.status ?? "none"} decision=${entry.record.decisionId ?? "none"} opportunity=${entry.record.opportunityId ?? "none"}`);
+      }
     } else if (view === "transitions") {
       const transitions = summary.transitions.slice(-(options.limit ?? summary.transitions.length));
       if (transitions.length === 0) lines.push("[HISTORY][TRANSITIONS] none");
@@ -77,6 +81,7 @@ function renderHeader(
     `[HISTORY][POLICY] max=${snapshot.policy.maxRecordCount} maxAgeMs=${snapshot.policy.maxRecordAgeMs ?? "none"} retainNotDue=${snapshot.policy.retainNotDueRecords} compact=${snapshot.policy.compactConsecutiveEquivalentRecords} persistence=${snapshot.policy.persistenceMode}`,
     `[HISTORY][SUMMARY] executed=${summary.executedCycleCount} notDue=${summary.notDueCount} inputUnavailable=${summary.inputUnavailableCount} completed=${summary.completedCount} noDecision=${summary.completedWithoutDecisionCount} ambiguous=${summary.ambiguousCount} failed=${summary.failedCount} recoveries=${summary.recoveryCount}`,
     `[HISTORY][LATEST] objective=${summary.latestObjective ?? "none"} decision=${summary.latestSelectedDecisionId ?? "none"} opportunity=${summary.latestSelectedOpportunityId ?? "none"} avgIntervalMs=${summary.averageIntervalMs ?? "none"}`,
+    `[HISTORY][READINESS] ready=${summary.readinessRecordsByStatus["evaluated-ready"]} notReady=${summary.readinessRecordsByStatus["evaluated-not-ready"]} notApplicable=${summary.readinessRecordsByStatus["not-applicable"]} stale=${summary.readinessRecordsByStatus.stale} invalid=${summary.readinessRecordsByStatus.invalid} failed=${summary.readinessRecordsByStatus.failed} latest=${summary.latestReadinessStatus ?? "none"}`,
   ];
 }
 

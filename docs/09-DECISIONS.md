@@ -1345,3 +1345,40 @@ explicit and isolated from the tactical loop.
 - Fresh observations remain the only source of current strategic truth.
 - Automatic readiness remains the next milestone.
 - Approval and execution remain deferred.
+
+## Decision 0032
+
+Runtime readiness is assembled automatically from fresh shared observations but
+does not imply approval or execution.
+
+### Context
+
+The Autopilot now runs advisory strategy and retains bounded history, but a
+selected decision still ends at `readiness-not-evaluated`. The generic readiness
+evaluator already exists and requires one fresh explicit snapshot.
+
+### Decision
+
+Introduce StrategicRuntimeReadinessInputAssembler and
+StrategicRuntimeReadinessCoordinator in runtime-integration.
+
+The assembler builds an immutable snapshot containing selected decision
+identity, active goal/objective, current money, reserve, RunState, explicit
+conditions, timestamp and diagnostics.
+
+The coordinator runs only after exactly one selected decision and delegates to
+the existing StrategicExecutionReadinessEvaluator. It returns one immutable
+StrategicRuntimeReadinessRecord.
+
+Unavailable, partial, stale or inconsistent facts cannot produce `ready`.
+A `ready` result remains advisory. No approval is created, no gateway is called
+and no domain adapter executes. Failures remain isolated from the tactical loop
+and are retained in bounded history.
+
+### Consequences
+
+- Live runtime can distinguish ready, waiting, blocked, stale and invalid.
+- Freshness, affordability and alignment are checked under live conditions.
+- The generic readiness evaluator remains authoritative.
+- Approval and execution remain separate and deferred.
+- Controlled approval and execution integration becomes the next milestone.

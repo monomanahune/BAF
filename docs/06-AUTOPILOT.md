@@ -84,3 +84,13 @@ to one StrategicRuntimeHistoryStore. Autopilot does not interpret history,
 choose a past decision, alter cadence from history content, or infer readiness
 from repeated results. History-store failure must not terminate the tactical
 loop.
+
+## Strategic readiness integration
+
+After a runtime advisory record selects exactly one decision, Autopilot may
+invoke one StrategicRuntimeReadinessCoordinator and append its diagnostic
+record to history.
+
+Autopilot must not assemble readiness facts, interpret conditions, convert
+`ready` into approval, call the gateway, invoke an executor or alter tactical
+policy. Readiness failure remains non-fatal.

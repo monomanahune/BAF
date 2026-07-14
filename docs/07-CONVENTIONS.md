@@ -554,6 +554,22 @@ counts, malformed persistence, write failure, tactical continuation,
 deterministic rendering and absence of feedback into scheduling/readiness/
 execution.
 
+## Strategic Runtime Readiness Integration
+
+Components must assemble fresh immutable snapshots, preserve goal/objective/
+decision identity, current money, reserve, RunState and explicit conditions,
+reuse the existing evaluator, preserve nested results, isolate failures and
+record diagnostics in bounded history.
+
+They must not select decisions, duplicate readiness rules, infer domain facts,
+rebuild plans, create approvals, invoke gateway/executors, mutate ExecutionPolicy
+or use historical readiness as current truth.
+
+Tests must cover no selected decision, complete/partial/unavailable/stale input,
+identity and goal/objective mismatches, affordability, satisfied/waiting/
+blocked/unknown conditions, every readiness status, failure isolation, history
+recording, determinism and absence of approval/gateway/executor calls.
+
 ## Testing
 
 Every major component must have an isolated test script.

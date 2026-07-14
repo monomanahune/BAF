@@ -932,6 +932,44 @@ become an event bus, database or generic telemetry platform.
 
 Automatic readiness snapshot assembly remains the next independent increment.
 
+### Strategic Runtime Readiness Integration v1
+
+The third strategic runtime integration increment assembles one fresh
+StrategicExecutionReadinessSnapshot after an advisory cycle selects exactly one
+StrategicDecision.
+
+```text
+StrategicRuntimeCoordinator
+        ↓
+StrategicAdvisoryCycle without readiness
+        ↓
+Selected StrategicDecision
+        ↓
+StrategicRuntimeReadinessInputAssembler
+        ↓
+Fresh StrategicExecutionReadinessSnapshot
+        ↓
+StrategicExecutionReadinessEvaluator
+        ↓
+StrategicRuntimeReadinessRecord
+        ↓
+StrategicRuntimeHistoryStore
+```
+
+The assembler observes selected decision identity, active goal and objective,
+current money, financial reserve, RunState, explicit readiness conditions and
+freshness diagnostics. It performs no selection, approval or execution.
+
+The existing StrategicExecutionReadinessEvaluator remains the sole authority
+for `ready`, `waiting`, `blocked`, `stale` and `invalid`.
+
+A `ready` result remains advisory. No StrategicExecutionApproval is created,
+no StrategicExecutionGateway is invoked and no domain adapter is called.
+Readiness failures remain isolated from the tactical loop.
+
+Controlled approval and execution integration remain the next independent
+milestone.
+
 ### Managers
 Orchestrate engines. Never execute scripts directly.
 
