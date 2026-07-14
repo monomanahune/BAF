@@ -42,3 +42,4 @@ Repeat
 - Every optimisation should be generic rather than BitNode-specific.
 - The framework must start from the minimum practical runtime footprint and progressively activate existing capabilities.
 - Runtime deployment constraints must not alter logical decision boundaries.
+- Strategic reasoning enters runtime incrementally and remains observable before any automatic execution is enabled.

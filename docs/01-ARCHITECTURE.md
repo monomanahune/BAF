@@ -847,6 +847,58 @@ The handoff is explicit and one-way. It requires fresh validation that the full 
 
 A read-only diagnostic tool must simulate observation, stage resolution, planning and handoff without launching scripts.
 
+### Strategic Runtime Integration — Advisory Cycle v1
+
+The first strategic runtime integration invokes the existing advisory strategic
+pipeline from the full Autopilot without authorizing or executing strategic
+actions.
+
+Typical flow:
+
+```text
+Autopilot control loop
+        ↓
+StrategicRuntimeScheduler
+        ↓
+StrategicRuntimeInputAssembler
+        ↓
+StrategicAdvisoryCycle
+        ↓
+StrategicRuntimeCycleRecord
+        ↓
+Diagnostic sink
+```
+
+This increment does not change the responsibilities of the existing
+StrategicAdvisoryCycle.
+
+The runtime integration is responsible only for:
+
+- deciding whether an advisory cycle is due according to explicit scheduling
+  configuration;
+- collecting the immutable runtime inputs already required by the strategic
+  pipeline;
+- invoking the existing StrategicAdvisoryCycle;
+- preserving the complete nested result;
+- recording deterministic diagnostics;
+- exposing the latest advisory result to manual inspection.
+
+The Autopilot remains the only normal runtime orchestrator. It delegates
+strategic runtime coordination to one dedicated integration component and must
+not embed strategic objective, evaluator, comparison or readiness rules.
+
+The first version stops after advisory cycle production. It must not create
+automatic approval, invoke the gateway or a domain execution adapter, perform
+strategic mutations, modify ExecutionPolicy from a strategic result, or block
+the tactical loop waiting for a strategic action.
+
+Strategic evaluation uses explicit cadence and freshness rules because it
+evolves more slowly than tactical execution. Advisory failure remains isolated
+from the tactical loop.
+
+Readiness snapshot collection and automatic readiness evaluation remain the
+next independent increment.
+
 ### Managers
 Orchestrate engines. Never execute scripts directly.
 

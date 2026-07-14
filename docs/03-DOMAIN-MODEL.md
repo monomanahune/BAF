@@ -502,6 +502,60 @@ Represents the complete outcome of one cycle. Summary statuses include `progress
 
 Represents the temporary pre-Autopilot coordinator. It observes, resolves one stage, builds one plan, invokes only allowed operations, evaluates handoff readiness and preserves diagnostics. It must not duplicate the full Autopilot decision pipeline.
 
+## StrategicRuntimeSchedule
+
+Represents explicit cadence configuration for advisory strategic evaluation.
+Typical fields include minimum interval, first-cycle behavior, input freshness,
+result reuse age and retry delay after failure. It is runtime configuration,
+not strategic policy.
+
+## StrategicRuntimeState
+
+Represents immutable scheduling state between Autopilot cycles: last attempt,
+last success, last cycle identifier and status, consecutive failures and next
+eligible timestamp.
+
+## StrategicRuntimeInputBundle
+
+Represents the complete immutable input for one runtime advisory cycle. It
+contains the explicit StrategicGoal, BitNodeProgressionSnapshot, shared
+StrategicEvaluationContext facts, domain evaluator inputs, freshness and
+capability diagnostics, warnings and errors.
+
+In Advisory Cycle v1, readiness input is absent by default so a selected
+StrategicDecision normally ends as `readiness-not-evaluated`.
+
+The assembler observes and adapts facts only. It does not resolve objectives,
+evaluate opportunities or choose decisions.
+
+## StrategicRuntimeCycleRecord
+
+Represents one complete runtime advisory attempt. Typical fields include cycle
+identifier, attempt timestamp, scheduling decision, input bundle,
+StrategicAdvisoryCycleResult, elapsed time, warnings, errors and explanation.
+
+Supported statuses include `not-due`, `input-unavailable`, `completed`,
+`completed-without-decision`, `ambiguous` and `failed`.
+
+The record preserves nested strategic statuses without flattening them.
+
+## StrategicRuntimeScheduler
+
+Deterministically decides whether a strategic advisory attempt is due from
+explicit schedule, current time and StrategicRuntimeState. It performs no
+observation, evaluation or execution.
+
+## StrategicRuntimeInputAssembler
+
+Builds one StrategicRuntimeInputBundle from current read-only observations. It
+preserves unavailable and stale facts and never invokes strategic cycles.
+
+## StrategicRuntimeCoordinator
+
+The integration component invoked by Autopilot. It checks cadence, assembles
+inputs, invokes the existing StrategicAdvisoryCycle, isolates failures and
+returns a StrategicRuntimeCycleRecord. It performs no strategic execution.
+
 ## StrategicOpportunity
 
 Represents a long-term opportunity that may be evaluated by a future strategic

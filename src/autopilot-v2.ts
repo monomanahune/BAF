@@ -14,6 +14,11 @@ import { manageFaction } from "./framework/managers/faction-manager";
 import { determineRunState } from "./framework/state/run-state-machine";
 import { GameContext } from "./framework/context/game-context"; 
 import { analyzeBottleneck } from "./framework/decision/bottleneck-analyzer"
+import { createDefaultStrategicRuntimeConfiguration } from "./framework/runtime-integration/strategic-runtime-model";
+import { StrategicRuntimeScheduler } from "./framework/runtime-integration/strategic-runtime-scheduler";
+import { StrategicRuntimeInputAssembler } from "./framework/runtime-integration/strategic-runtime-input-assembler";
+import { StrategicRuntimeCoordinator } from "./framework/runtime-integration/strategic-runtime-coordinator";
+import { NsStrategicRuntimeDiagnosticsSink } from "./framework/runtime-integration/strategic-runtime-diagnostics";
 
 const MANAGED_SCRIPTS = [
   "loop.js",
@@ -31,6 +36,13 @@ const MANAGED_SCRIPTS = [
 export async function main(ns: NS): Promise<void> {
 
   let lastSignature = "";
+  const strategicRuntimeConfiguration = createDefaultStrategicRuntimeConfiguration();
+  const strategicRuntimeCoordinator = new StrategicRuntimeCoordinator(
+    strategicRuntimeConfiguration,
+    new StrategicRuntimeScheduler(),
+    new StrategicRuntimeInputAssembler(ns, strategicRuntimeConfiguration),
+    new NsStrategicRuntimeDiagnosticsSink(ns)
+  );
 
   while (true) {
     runInfrastructureManager(ns);
@@ -113,6 +125,11 @@ export async function main(ns: NS): Promise<void> {
     } else {
       ns.print(`[AUTO] No change, keeping current deployment.`);
     }
+
+    await strategicRuntimeCoordinator.runIfDue({
+      runState: state.phase,
+      bottleneck: bottleneck.bottleneck,
+    });
 
     await ns.sleep(60_000);
   }

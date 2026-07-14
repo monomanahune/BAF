@@ -35,55 +35,52 @@
 * Augmentation Observation implementation v1
 * Augmentation Purchase Planner v1
 * Augmentation Strategic Opportunity Evaluator v1
+* Early BitNode Bootstrap Runtime v1
 
 ## In Progress
 
-### Early BitNode Bootstrap Runtime v1
+### Strategic Runtime Integration — Advisory Cycle v1
 
 Definition of completion:
 
-* starts from the minimum practical fresh-BitNode Home RAM footprint;
-* observes Home RAM, dependencies and basic network/root capability through a low-cost immutable snapshot;
-* resolves one explicit declarative stage deterministically;
-* builds one-cycle plans bounded by stage RAM and Home reserve;
-* reuses existing components when they fit and adds lightweight bootstrap-specific components only for measured RAM constraints;
-* progressively enables network discovery, rooting and lightweight execution;
-* preserves blocked, skipped, ambiguous and failed diagnostics;
-* evaluates full-Autopilot readiness from fresh facts;
-* stops incompatible bootstrap-managed processes before handoff;
-* performs one explicit one-way handoff;
-* includes isolated tests, a read-only simulator and one production bootstrap entry point;
-* introduces no strategic pipeline integration and no new strategic domain.
+* the full Autopilot invokes one dedicated StrategicRuntimeCoordinator;
+* explicit scheduling controls strategic cadence;
+* immutable goal, progression, context and evaluator inputs are assembled;
+* missing, partial and stale inputs remain explicit;
+* the existing StrategicAdvisoryCycle is invoked without duplicating rules;
+* the complete nested result is preserved in StrategicRuntimeCycleRecord;
+* deterministic runtime diagnostics expose the latest result;
+* a selected decision remains `readiness-not-evaluated` by default;
+* strategic failures do not stop the tactical loop;
+* no approval, gateway, execution or tactical policy mutation is introduced;
+* isolated tests and one runtime-equivalent diagnostic tool are included.
 
 Completion gate:
 
-* implementation summary and measured RAM footprint reviewed;
 * all existing and dedicated tests passing;
-* fresh-BitNode startup manually validated;
-* stage progression and handoff diagnostics inspected;
-* architecture review confirms Bootstrap is not a second Autopilot and duplicates no business rules.
+* cadence and runtime/RAM overhead measured;
+* live Autopilot demonstrates tactical continuation during success, ambiguity,
+  no-opportunity and failure;
+* architecture review confirms Autopilot contains orchestration only.
 
 
 ## Next Milestone
 
-Complete Early BitNode Bootstrap Runtime v1.
-
-This milestone validates deployment/runtime architecture without modifying strategic architecture.
+Complete Strategic Runtime Integration — Advisory Cycle v1.
 
 ## Next Major Milestone
 
-Integrate the existing strategic pipeline into the runtime after Bootstrap v1 is complete.
+Continue strategic runtime integration incrementally.
+
+Remaining increments:
+
+1. Runtime diagnostic reporting and history;
+2. Automatic readiness snapshot assembly and evaluation;
+3. Controlled approval and execution integration.
 
 ## Following Milestone
 
-Continue strategic runtime integration incrementally.
-
-Incremental integration:
-
-1. Advisory Strategic Cycle
-2. Diagnostic reporting
-3. Automatic readiness evaluation
-4. Controlled execution integration
+Begin the next increment only after advisory runtime integration is stable.
 
 The first integration remains conservative and observable.
 

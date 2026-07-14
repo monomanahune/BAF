@@ -47,3 +47,32 @@ Full Autopilot
 ```
 
 Bootstrap exists before and outside the normal Autopilot loop. It may launch the full Autopilot only when handoff readiness is `ready`. The Autopilot contains no bootstrap stage logic. The first version has no fallback to Bootstrap, and the Autopilot entry point remains independently launchable.
+
+## Strategic advisory integration
+
+After Bootstrap handoff, the full Autopilot may invoke one dedicated
+StrategicRuntimeCoordinator.
+
+Conceptual loop:
+
+```text
+while(true)
+    refresh tactical context
+    analyse tactical state
+    build execution policy
+    invoke managers
+    measure tactical progress
+
+    ask StrategicRuntimeCoordinator for a due advisory cycle
+    record advisory result when produced
+
+    sleep
+```
+
+Autopilot must not assemble strategic inputs, resolve objectives, invoke domain
+evaluators directly, compare opportunities, construct readiness conditions,
+approve or execute decisions, or alter tactical policy from an advisory result
+in v1.
+
+Strategic integration failure does not stop the tactical loop. The first
+increment records advisory results only.

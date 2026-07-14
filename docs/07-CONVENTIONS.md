@@ -517,6 +517,25 @@ They must not become a second Autopilot, invoke strategic pipelines, perform pur
 
 Tests must cover minimal Home RAM, missing dependencies, deterministic selection, blocked/ambiguous stages, exact RAM budgets, reserve preservation, insufficient RAM, network/root progression, worker deployment and cleanup, stale handoff data, full dependency readiness, successful launch, launch failure diagnostics, deterministic cycle results and absence of strategic calls.
 
+## Strategic Runtime Advisory Integration
+
+Runtime strategic integration components must use explicit cadence, immutable
+inputs, deterministic scheduling and the existing StrategicAdvisoryCycle. They
+must preserve unavailable, partial and stale facts, keep full nested results,
+isolate failures from tactical execution, record attempt/success timestamps,
+apply retry delay and expose diagnostics.
+
+They must not duplicate strategic rules, run every tactical iteration without
+configuration, create implicit goals or portfolios, synthesize missing facts,
+create approvals, invoke gateway or executors, alter ExecutionPolicy, stop the
+tactical loop for no-decision, or hide ambiguity and failures.
+
+Tests must cover due/not-due, immediate first cycle, cadence, retry delay,
+immutable assembly, unavailable and stale input, selected/no-objective/
+no-opportunity/ambiguous outcomes, readiness-not-evaluated, failure isolation,
+tactical continuation, deterministic records and absence of gateway/executor
+calls.
+
 ## Testing
 
 Every major component must have an isolated test script.

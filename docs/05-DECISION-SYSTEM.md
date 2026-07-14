@@ -38,6 +38,25 @@ A stage advances only when its completion conditions are satisfied. Bootstrap pl
 
 ---
 
+## Strategic runtime scheduling
+
+Strategic reasoning is slower-lived than tactical execution. Autopilot does not
+invoke it unconditionally on every loop.
+
+A dedicated scheduler answers whether an advisory cycle is due from explicit
+cadence, last-attempt state, retry delay and current time. It does not inspect
+opportunity content.
+
+A dedicated assembler then builds immutable inputs and distinguishes available,
+unavailable, partial, stale and failed observations. Unknown required facts
+prevent invocation rather than becoming defaults.
+
+The coordinator invokes the existing StrategicAdvisoryCycle unchanged. The
+first integration supplies no automatic readiness snapshot by default, so a
+selected decision normally ends as `readiness-not-evaluated`.
+
+Strategic advisory failure is non-fatal to the tactical loop.
+
 ## Strategic decisions
 
 Strategic decisions optimise long-term progression.

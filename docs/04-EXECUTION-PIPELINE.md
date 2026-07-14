@@ -82,3 +82,21 @@ Minimal bootstrap entry
 ```
 
 The pipeline is active only while the full Autopilot cannot be launched safely within configured Home RAM and reserve constraints. The transition is explicit and one-way in v1. The strategic pipeline remains inactive during Bootstrap.
+
+## Strategic runtime advisory integration pipeline
+
+```text
+Autopilot
+→ StrategicRuntimeScheduler
+→ StrategicRuntimeInputAssembler
+→ StrategicRuntimeInputBundle
+→ StrategicRuntimeCoordinator
+→ StrategicAdvisoryCycle
+→ StrategicAdvisoryCycleResult
+→ StrategicRuntimeCycleRecord
+→ Diagnostic sink
+```
+
+This first runtime integration stops after advisory result recording. It does
+not create approval, handoff or execution. The tactical pipeline continues even
+when strategic input assembly or evaluation fails.

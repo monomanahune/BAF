@@ -1266,3 +1266,44 @@ The final one-way transition requires fresh validation of the Autopilot script a
 - Handoff is explicit rather than implicit.
 - Strategic runtime integration remains the next milestone.
 - No new strategic domain is started.
+
+## Decision 0030
+
+The first strategic runtime integration invokes the existing advisory cycle on
+an explicit cadence and records results without readiness or execution.
+
+### Context
+
+Early BitNode Bootstrap can now hand control to the full Autopilot. The
+strategic architecture already contains objective resolution, domain
+evaluation, comparison, readiness, approval and one infrastructure adapter.
+Integrating all stages at once would combine observation, selection, readiness,
+approval and mutation. Strategic reasoning also evolves more slowly than the
+tactical loop.
+
+### Decision
+
+Introduce a StrategicRuntimeCoordinator invoked by the full Autopilot. It
+delegates due-cycle evaluation to StrategicRuntimeScheduler, immutable input
+assembly to StrategicRuntimeInputAssembler, and reasoning to the existing
+StrategicAdvisoryCycle.
+
+The first version supplies no automatic readiness snapshot by default and
+records the complete advisory result in one immutable
+StrategicRuntimeCycleRecord.
+
+Cadence, freshness and retry behavior are explicit. Autopilot contains
+orchestration only. Scheduling, input or advisory failures are recorded and do
+not terminate the tactical loop.
+
+The first version creates no approval, invokes no gateway or domain adapter,
+mutates no ExecutionPolicy and executes no strategic action.
+
+### Consequences
+
+- Strategic reasoning becomes observable in live runtime conditions.
+- Existing strategic contracts are reused unchanged.
+- Tactical execution continues when strategy fails or abstains.
+- Cadence and input freshness become explicit and testable.
+- Automatic readiness remains the next independent increment.
+- Approval and execution remain deferred.

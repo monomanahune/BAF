@@ -126,6 +126,30 @@ Current implementation:
 - a progression-domain advisor produces BitNode progression objective
   candidates from an explicit progression snapshot.
 
+### runtime-integration
+
+Responsible for connecting validated framework subsystems to the live
+Autopilot loop without moving their business rules into the Autopilot.
+
+The first implementation targets advisory strategic integration only.
+
+Expected responsibilities include:
+
+- `strategic-runtime-model.ts`;
+- `strategic-runtime-scheduler.ts`;
+- `strategic-runtime-input-assembler.ts`;
+- `strategic-runtime-coordinator.ts`;
+- `strategic-runtime-diagnostics.ts`;
+- `framework/tools/strategic-runtime-advisory.ts`;
+- isolated `framework/tests/test-strategic-runtime-*.ts`.
+
+The package may depend on shared strategy contracts and read-only observation
+providers required to assemble inputs. It must not duplicate strategic rules
+or depend on domain executors.
+
+No approval, gateway, execution adapter or tactical policy mutation belongs in
+the first increment.
+
 ### managers
 Orchestrate engines. Never execute scripts directly.
 
