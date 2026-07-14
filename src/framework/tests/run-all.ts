@@ -16,6 +16,11 @@ const TEST_SCRIPTS = [
   "framework/tests/test-bootstrap-planner.js",
   "framework/tests/test-bootstrap-runtime.js",
   "framework/tests/test-bootstrap-handoff.js",
+  "framework/tests/test-early-game-capability-observer.js",
+  "framework/tests/test-early-game-runtime-profile-resolver.js",
+  "framework/tests/test-early-game-target-policy.js",
+  "framework/tests/test-early-game-distributed-deployment.js",
+  "framework/tests/test-early-game-runtime-coordinator.js",
   "framework/tests/test-faction-manager.js",
   "framework/tests/test-infrastructure-upgrade-analyzer.js",
   "framework/tests/test-infrastructure-strategic-opportunity-evaluator.js",
@@ -46,6 +51,7 @@ const TEST_SCRIPTS = [
   "framework/tests/test-autopilot-strategic-history.js",
   "framework/tests/test-autopilot-strategic-readiness.js",
   "framework/tests/test-autopilot-strategic-execution.js",
+  "framework/tests/test-autopilot-early-game.js",
   "framework/tests/test-thread-scheduler.js",
 ];
 

@@ -743,6 +743,149 @@ Represents the runtime coordinator that:
 - prevents duplicate attempts for the same decision and opportunity;
 - performs no planning and no strategic selection.
 
+## EarlyGameCapabilityObservation
+
+Represents one immutable observation of runtime capability after Bootstrap
+handoff.
+
+Typical fields include:
+
+- observation timestamp;
+- Home maximum, used, free and reserved RAM;
+- total discovered, rooted and rootable server counts;
+- total external rooted RAM and currently free rooted RAM;
+- available port-opening programs;
+- current hacking level;
+- currently hackable targets;
+- RAM cost and availability of lightweight and normal runtime components;
+- active managed worker processes;
+- current execution target;
+- warnings and errors.
+
+The observation contains facts only.
+
+## EarlyGameRuntimeProfile
+
+Represents one explicit runtime maturity configuration.
+
+Typical fields include:
+
+- profile identifier;
+- deterministic order;
+- required capabilities;
+- minimum Home RAM;
+- minimum external rooted RAM;
+- allowed worker kinds;
+- allowed manager/engine capabilities;
+- target policy identifier;
+- Home reserve;
+- redeployment threshold;
+- completion conditions;
+- next profile;
+- explanation.
+
+Profiles do not select strategic goals.
+
+## EarlyGameRuntimeProfileResolution
+
+Represents deterministic profile selection.
+
+Supported statuses include:
+
+- `selected`;
+- `normal-runtime`;
+- `blocked`;
+- `ambiguous`;
+- `invalid`;
+- `failed`.
+
+Registration order must not be used as an undocumented tie-break.
+
+## EarlyGameTargetPolicy
+
+Represents the explicit tactical target policy used during one early-game
+profile.
+
+The first version may support:
+
+- `xp`;
+- `money`;
+- `balanced`.
+
+The policy consumes existing targeting observations and returns one
+deterministic target result.
+
+It must not use a hidden weighted global score.
+
+## EarlyGameDeploymentPlan
+
+Represents one immutable single-cycle deployment plan across eligible rooted
+hosts.
+
+Typical fields include:
+
+- plan identifier;
+- source observation timestamp;
+- active runtime profile;
+- selected target;
+- worker script and arguments;
+- eligible hosts;
+- reserved Home RAM;
+- per-host available RAM;
+- per-host thread allocation;
+- total planned threads;
+- skipped hosts and reasons;
+- processes to stop or replace;
+- expected runtime capability effect;
+- warnings and explanation.
+
+The plan must use all eligible rooted hosts subject to explicit reserve and
+compatibility constraints.
+
+## EarlyGameRuntimeCycleResult
+
+Represents one complete early-game runtime cycle.
+
+Typical fields include:
+
+- cycle identifier;
+- capability observation;
+- profile resolution;
+- target result;
+- deployment plan;
+- execution results;
+- profile transition;
+- warnings;
+- errors;
+- explanation.
+
+Supported statuses include:
+
+- `progressed`;
+- `stable`;
+- `waiting`;
+- `blocked`;
+- `normal-runtime-reached`;
+- `invalid`;
+- `failed`.
+
+## EarlyGameRuntimeCoordinator
+
+Represents the Autopilot-delegated coordinator active while the runtime profile
+is not `normal-runtime`.
+
+It:
+
+- obtains a fresh capability observation;
+- resolves one maturity profile;
+- selects one target through an explicit policy;
+- builds a deterministic distributed deployment plan;
+- delegates rooting, cleanup, deployment and launch to existing components;
+- records one immutable cycle result;
+- returns control to the normal Autopilot loop.
+
+It performs no strategic purchase or irreversible action.
+
 ## StrategicOpportunity
 
 Represents a long-term opportunity that may be evaluated by a future strategic

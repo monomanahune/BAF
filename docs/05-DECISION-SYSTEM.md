@@ -38,6 +38,40 @@ A stage advances only when its completion conditions are satisfied. Bootstrap pl
 
 ---
 
+## Early-game runtime decisions
+
+Early-game runtime decisions answer:
+
+```text
+Which existing tactical capabilities can be used now to maximize safe progress
+toward normal runtime maturity?
+```
+
+They do not answer:
+
+```text
+Which long-term investment should be purchased?
+```
+
+The maturity profile is resolved from explicit capability facts.
+
+The profile adapts tactical policy, target mode and allowed execution
+components.
+
+The first implementation may distinguish XP-oriented, money-oriented and
+balanced target policies, but the active choice must be explicit profile
+configuration.
+
+Distributed deployment must use deterministic host and target ordering.
+
+A target change occurs only when:
+
+- the previous target is no longer valid;
+- the configured target policy changes;
+- or a new target exceeds an explicit measurable improvement threshold.
+
+Early-game runtime decisions are continuously recomputed and remain tactical.
+
 ## Strategic runtime scheduling
 
 Strategic reasoning is slower-lived than tactical execution. Autopilot does not

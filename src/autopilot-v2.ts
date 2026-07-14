@@ -34,6 +34,8 @@ import { StrategicExecutionReadinessEvaluator } from "./framework/strategy/strat
 import { StrategicExecutionGateway } from "./framework/strategy/strategic-execution-gateway";
 import { InfrastructureStrategicExecutionAdapter } from "./framework/infrastructure/infrastructure-strategic-execution-adapter";
 import { executePurchasedServerPlan } from "./framework/infrastructure/purchased-server-executor";
+import { EarlyGameRuntimeCoordinator } from "./framework/early-game/early-game-runtime-coordinator";
+import { createDefaultEarlyGameRuntimeConfiguration } from "./framework/early-game/early-game-runtime-model";
 
 const MANAGED_SCRIPTS = [
   "loop.js",
@@ -79,6 +81,10 @@ export async function main(ns: NS): Promise<void> {
     (plan, options) => executePurchasedServerPlan(ns, plan, options),
     strategicRuntimeHistoryStore
   );
+  const earlyGameRuntimeCoordinator = new EarlyGameRuntimeCoordinator(
+    ns,
+    createDefaultEarlyGameRuntimeConfiguration()
+  );
 
   while (true) {
     runInfrastructureManager(ns);
@@ -104,6 +110,19 @@ export async function main(ns: NS): Promise<void> {
 
     ns.tprint(`[STATE] ${state.phase} | ${state.reason}`);
     ns.tprint(`[BOTTLENECK] ${bottleneck.bottleneck} | ${bottleneck.reason}`);
+
+    const earlyGameResult = await earlyGameRuntimeCoordinator.runIfEarlyGame();
+    ns.print(
+      `[EARLY] status=${earlyGameResult.status} ` +
+      `profile=${earlyGameResult.profileResolution.selectedProfile?.id ?? "none"} ` +
+      `target=${earlyGameResult.targetResult?.selectedTarget ?? "none"} ` +
+      `threads=${earlyGameResult.deploymentPlan?.totalThreads ?? 0} ` +
+      `rooted=${earlyGameResult.rootedCount} | ${earlyGameResult.explanation}`
+    );
+    if (earlyGameResult.status !== "normal-runtime-reached") {
+      await ns.sleep(60_000);
+      continue;
+    }
 
     const allocation = allocateRuntimeRam(ns, policy, MANAGED_SCRIPTS);
 

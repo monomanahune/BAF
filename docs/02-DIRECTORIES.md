@@ -410,6 +410,41 @@ The package remains separate from `framework/strategy`. It may reuse existing re
 
 The first version contains no strategic evaluation, strategic execution, automatic purchases, augmentation reset, second general-purpose Autopilot or fallback from full Autopilot.
 
+### early-game
+
+Responsible for tactical runtime progression after Bootstrap handoff and before
+normal runtime maturity.
+
+Expected responsibilities include:
+
+- `early-game-runtime-model.ts`
+  - immutable capability observation, profile, transition and cycle models;
+- `early-game-capability-observer.ts`
+  - read-only runtime capability observation;
+- `early-game-runtime-profile.ts`
+  - explicit declarative maturity profiles;
+- `early-game-runtime-profile-resolver.ts`
+  - deterministic profile selection;
+- `early-game-execution-policy-adapter.ts`
+  - profile-to-existing ExecutionPolicy adaptation;
+- `early-game-distributed-deployment.ts`
+  - deterministic deployment requests using existing scheduler/execution
+    boundaries;
+- `early-game-runtime-coordinator.ts`
+  - cycle orchestration inside the full Autopilot;
+- `framework/tools/early-game-runtime.ts`
+  - read-only diagnostic and simulation tool;
+- `framework/tests/test-early-game-*.ts`
+  - observation, profile, target, deployment and transition tests.
+
+The package may depend on tactical decision contracts and existing managers,
+engines, scheduler and execution primitives.
+
+It must not depend on strategic execution adapters or mutate strategic policy.
+
+No TOR/program purchase, infrastructure purchase, augmentation execution,
+reset, second Autopilot or Bootstrap fallback belongs in v1.
+
 ### state
 Run lifecycle state and state machine.
 

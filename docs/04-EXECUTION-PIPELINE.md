@@ -150,3 +150,26 @@ This first controlled runtime execution path supports Infrastructure only.
 
 It does not support Augmentation purchase, installation or reset and introduces
 no generic executor registry.
+
+## Early Game Runtime Progression pipeline
+
+```text
+BootstrapHandoff
+→ Full Autopilot
+→ EarlyGameCapabilityObserver
+→ EarlyGameRuntimeProfileResolver
+→ EarlyGameExecutionPolicyAdapter
+→ TargetManager
+→ RuntimeManager
+→ RootEngine
+→ ThreadScheduler
+→ ExecutionEngine
+→ distributed lightweight workers
+→ capability re-observation
+→ normal-runtime profile
+```
+
+The full Autopilot remains active throughout this phase.
+
+The pipeline performs tactical progression only and introduces no strategic
+purchase or irreversible action.

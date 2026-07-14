@@ -130,3 +130,40 @@ The Autopilot must not:
 
 The tactical loop continues after approval rejection, dry-run, completion,
 partial completion or failure.
+
+## Early-game runtime progression
+
+After Bootstrap handoff, the full Autopilot first delegates runtime maturity
+handling to one EarlyGameRuntimeCoordinator.
+
+Conceptual loop:
+
+```text
+while(true)
+    refresh tactical context
+
+    earlyGameResult =
+        earlyGameRuntimeCoordinator.runIfEarlyGame(...)
+
+    if earlyGameResult.profile != normal-runtime:
+        record early-game diagnostics
+        continue normal loop timing
+
+    run normal tactical pipeline
+    run strategic runtime integration
+    sleep
+```
+
+The exact integration may allow shared tactical steps in both phases, but the
+Autopilot must call one coordinator rather than contain profile rules itself.
+
+The Autopilot must not:
+
+- hard-code `n00dles`;
+- launch `loop.js` directly;
+- enumerate execution hosts itself;
+- decide XP versus money from hidden thresholds;
+- buy TOR, programs, servers or augmentations;
+- contain profile-transition rules.
+
+Early-game failures remain non-fatal to the control loop.

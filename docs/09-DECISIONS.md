@@ -1459,3 +1459,67 @@ milestone.
 - Dry-run remains the safe default.
 - Duplicate and automatic retry risks are constrained.
 - Sustained runtime validation is required before expanding to another domain.
+
+## Decision 0034
+
+Early Game Runtime Progression is a full-Autopilot tactical maturity phase and
+must not expand Bootstrap into a second Autopilot.
+
+### Context
+
+Bootstrap can start from a fresh BitNode and hand control to the full Autopilot.
+
+In practice, the current post-reset behavior remains too weak:
+
+- one lightweight loop may be deployed only on one host;
+- `n00dles` may remain the effective hard-coded target;
+- rooted external RAM is not fully exploited;
+- manual script launches are still required to make meaningful progress.
+
+Adding richer target, allocation and redeployment behavior directly to
+Bootstrap would turn it into a second tactical runtime.
+
+Proceeding immediately to more strategic execution would leave the primary
+fresh-BitNode autonomy gap unresolved.
+
+### Decision
+
+Introduce Early Game Runtime Progression as an explicit tactical maturity phase
+inside the full Autopilot lifecycle.
+
+The phase begins after Bootstrap handoff and ends when one explicit
+`normal-runtime` profile is reached.
+
+It introduces:
+
+- an immutable EarlyGameCapabilityObservation;
+- declarative EarlyGameRuntimeProfiles;
+- a deterministic profile resolver;
+- an explicit XP, money or balanced target policy;
+- one-cycle distributed deployment plans;
+- an EarlyGameRuntimeCoordinator invoked by Autopilot.
+
+The phase reuses existing TargetManager, RuntimeManager, RootEngine,
+ThreadScheduler, ExecutionEngine, managers and workers whenever their measured
+RAM cost permits.
+
+It deploys workers across all eligible rooted hosts while preserving Home
+reserve.
+
+Target changes require explicit invalidity or measurable improvement.
+
+The phase performs no strategic purchase and does not buy TOR, programs,
+servers, Home upgrades or augmentations.
+
+It does not modify Bootstrap stage logic and introduces no second Autopilot.
+
+### Consequences
+
+- Fresh-BitNode progression can continue without manual worker launches.
+- Bootstrap remains small and focused on handoff.
+- The full tactical architecture is exercised earlier in the run.
+- External rooted RAM becomes useful immediately.
+- Target and deployment behavior become deterministic and diagnosable.
+- Early Program Acquisition may later be introduced as a separate strategic
+  domain.
+- Augmentation execution remains deferred until early-game autonomy is stable.

@@ -1052,6 +1052,94 @@ execution.
 
 Expansion to additional domains requires a separate architectural milestone.
 
+### Early Game Runtime Progression v1
+
+Early Game Runtime Progression is the normal-runtime phase active immediately
+after Bootstrap handoff while the framework is technically launchable but not
+yet tactically mature.
+
+Typical flow:
+
+```text
+BootstrapHandoff
+        ↓
+Full Autopilot
+        ↓
+EarlyGameCapabilityObserver
+        ↓
+EarlyGameRuntimeProfileResolver
+        ↓
+EarlyGameExecutionPolicyAdapter
+        ↓
+Existing TargetManager / RuntimeManager / Managers / Engines
+        ↓
+Distributed lightweight execution
+        ↓
+Capability re-observation
+        ↓
+Normal runtime profile
+```
+
+This phase is not a second Autopilot and is not part of Bootstrap.
+
+Bootstrap remains responsible only for reaching safe full-Autopilot launch
+readiness.
+
+Early Game Runtime Progression is responsible for using the existing full
+runtime aggressively and deterministically while capabilities remain limited.
+
+It must:
+
+- observe Home RAM, rooted external RAM, discovered and rootable servers,
+  available port-opening programs, hacking level and currently affordable
+  runtime components;
+- resolve one explicit runtime maturity profile;
+- adapt tactical execution policy to that profile;
+- deploy lightweight workers across all eligible rooted hosts rather than one
+  hard-coded host;
+- select one explicit early-game target through existing targeting boundaries;
+- re-evaluate rooting, deployment and target suitability as capability grows;
+- preserve Home reserve;
+- activate richer existing tactical capabilities progressively;
+- exit automatically when the configured normal-runtime conditions are met.
+
+The first version uses explicit maturity profiles:
+
+- `minimal`;
+- `distributed-lightweight`;
+- `tactical-ready`;
+- `normal-runtime`.
+
+Profiles describe available runtime capability, not strategic progression.
+
+The profile resolver must not infer maturity from registration order or hidden
+thresholds. Every threshold and capability requirement is explicit
+configuration.
+
+Early-game execution may reuse existing TargetManager, RuntimeManager,
+ThreadScheduler, ExecutionEngine, RootEngine and lightweight workers.
+
+A dedicated lightweight adapter is permitted only where measured RAM cost makes
+the normal component unusable.
+
+The first version must not:
+
+- purchase TOR or programs;
+- purchase servers;
+- upgrade Home;
+- purchase or install augmentations;
+- trigger reset;
+- invoke a new strategic domain;
+- duplicate the full tactical pipeline;
+- modify Bootstrap stage logic;
+- hard-code `n00dles` or one execution host as universal behavior;
+- use hidden XP-versus-money heuristics.
+
+The phase ends through an explicit profile transition to `normal-runtime`.
+
+No process handoff is required because the full Autopilot remains active
+throughout the phase.
+
 ### Managers
 Orchestrate engines. Never execute scripts directly.
 

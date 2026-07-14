@@ -39,62 +39,73 @@
 * Strategic Runtime Integration — Advisory Cycle v1
 * Strategic Runtime Diagnostics and History v1
 * Strategic Runtime Readiness Integration v1
+* Controlled Strategic Approval and Infrastructure Execution Integration v1
 
 ## In Progress
 
-### Controlled Strategic Approval and Infrastructure Execution Integration v1
+### Early Game Runtime Progression v1
 
 Definition of completion:
 
-* execution is considered only after runtime readiness is exactly
-  `evaluated-ready`;
-* one explicit immutable approval policy supports Infrastructure only;
-* policy safeguards include domain, opportunity kind, cost, spendable-budget
-  ratio, reserve, freshness, cooldown, attempt count and dry-run mode;
-* approval creates one traceable StrategicExecutionApproval;
-* the existing StrategicExecutionGateway is reused unchanged;
-* the existing InfrastructureStrategicExecutionAdapter is reused unchanged;
-* PurchasedServerExecutor final validation remains authoritative;
-* duplicate execution attempts for one decision and opportunity are prevented;
-* dry-run is the default;
-* live execution requires explicit configuration;
-* failed or partially completed mutations are not retried automatically;
-* all nested approval, handoff and execution results enter bounded history;
-* rejection and execution failures do not stop the tactical loop;
-* no Augmentation execution and no generic executor registry are introduced;
-* isolated tests and one diagnostic/manual execution tool are included.
+* activates automatically after Bootstrap handoff while runtime maturity is
+  below `normal-runtime`;
+* observes Home RAM, external rooted RAM, rootability, hacking level, available
+  port programs, active workers and component RAM costs;
+* resolves one explicit deterministic runtime maturity profile;
+* supports `minimal`, `distributed-lightweight`, `tactical-ready` and
+  `normal-runtime` profiles;
+* adapts existing tactical ExecutionPolicy without introducing a second
+  Autopilot;
+* selects one deterministic early-game target through explicit XP, money or
+  balanced policy;
+* deploys lightweight workers across all eligible rooted hosts;
+* preserves configured Home reserve and per-host RAM constraints;
+* roots and redeploys idempotently as capability grows;
+* changes targets only under explicit validity or measurable-improvement rules;
+* reuses existing managers, engines, scheduler and execution boundaries;
+* justifies every lightweight-specific component with measured RAM costs;
+* transitions explicitly to normal runtime;
+* performs no strategic purchase, TOR/program purchase, Home upgrade,
+  augmentation mutation or reset;
+* includes isolated tests and one runtime diagnostic/simulation tool.
 
 Completion gate:
 
 * all existing and dedicated tests passing;
-* dry-run path validated in live runtime;
-* one explicitly enabled live Infrastructure execution validated under safe
-  conditions;
-* duplicate prevention and cooldown inspected;
-* RAM and execution overhead measured;
-* architecture review confirms that planning, readiness, approval, gateway and
-  execution remain separate.
+* post-reset runtime progresses without manual worker launches;
+* all eligible rooted hosts are demonstrably used;
+* XP and money progression improve over the current Bootstrap-only behavior;
+* Home reserve and duplicate-worker protections are validated;
+* profile transition to normal runtime is observed;
+* RAM, deployment and progression metrics are measured;
+* architecture review confirms that Bootstrap remains minimal and Autopilot
+  contains orchestration only.
 
 
 ## Next Milestone
 
-Complete Controlled Strategic Approval and Infrastructure Execution Integration
-v1.
+Complete Early Game Runtime Progression v1.
 
 ## Next Major Milestone
 
-Validate one complete autonomous Infrastructure strategic loop in sustained
-runtime before expanding execution to another strategic domain.
+Validate one complete fresh-BitNode autonomous runtime path:
+
+```text
+Bootstrap
+→ Early Game Runtime Progression
+→ Normal tactical runtime
+→ Strategic runtime
+```
 
 ## Following Milestone
 
 After sustained validation, decide between:
 
-1. Augmentation purchase execution architecture;
-2. Augmentation installation and reset architecture;
-3. the next strategic domain.
+1. Early Program Acquisition strategic domain;
+2. Augmentation purchase execution architecture;
+3. Augmentation installation and reset architecture.
 
-No parallel execution milestone should start before this one is stable.
+No parallel milestone should start before early-game autonomy is stable.
 
 The first integration remains conservative and observable.
 

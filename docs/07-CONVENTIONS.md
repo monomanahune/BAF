@@ -517,6 +517,65 @@ They must not become a second Autopilot, invoke strategic pipelines, perform pur
 
 Tests must cover minimal Home RAM, missing dependencies, deterministic selection, blocked/ambiguous stages, exact RAM budgets, reserve preservation, insufficient RAM, network/root progression, worker deployment and cleanup, stale handoff data, full dependency readiness, successful launch, launch failure diagnostics, deterministic cycle results and absence of strategic calls.
 
+## Early Game Runtime Progression
+
+Early-game runtime components must:
+
+- operate only after Bootstrap handoff;
+- remain inside the full Autopilot lifecycle;
+- use immutable capability observations;
+- use explicit declarative maturity profiles;
+- resolve one profile deterministically or abstain;
+- preserve a configured Home reserve;
+- use all eligible rooted hosts for distributed execution;
+- reuse existing TargetManager, RuntimeManager, RootEngine, scheduler and
+  execution primitives where affordable;
+- justify every lightweight-specific component through measured RAM cost;
+- use explicit XP, money or balanced target policy;
+- apply a measurable target-change threshold;
+- redeploy idempotently as rooted RAM or target suitability changes;
+- expose skipped hosts, failed deployments and profile blockers;
+- transition explicitly to normal-runtime;
+- remain independently testable.
+
+They must not:
+
+- become a second Autopilot;
+- modify Bootstrap stages;
+- hard-code one target or one host;
+- perform strategic purchases;
+- buy TOR or programs;
+- upgrade Home;
+- purchase servers or augmentations;
+- install augmentations or reset;
+- duplicate manager, engine or scheduler algorithms;
+- introduce hidden scoring;
+- use scan order, process order or host registration order as policy;
+- consume Home reserve;
+- launch duplicate workers.
+
+The v1 implementation is complete only when tests cover:
+
+- minimal post-handoff capability;
+- multiple rooted hosts;
+- zero external rooted RAM;
+- deterministic profile selection;
+- ambiguous and blocked profiles;
+- XP, money and balanced target modes;
+- deterministic target selection;
+- target-change hysteresis;
+- all-host deployment;
+- Home reserve preservation;
+- per-host thread calculation;
+- already deployed workers;
+- stale workers and cleanup;
+- new root capability and redeployment;
+- increased hacking level and target change;
+- insufficient RAM on individual hosts;
+- normal-runtime transition;
+- tactical continuation after deployment failure;
+- absence of strategic purchases and Bootstrap mutation.
+
 ## Strategic Runtime Advisory Integration
 
 Runtime strategic integration components must use explicit cadence, immutable
