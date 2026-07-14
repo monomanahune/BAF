@@ -7,6 +7,7 @@ import type {
   StrategicRuntimeReadinessRecord,
   StrategicRuntimeReadinessRecordStatus,
 } from "./strategic-runtime-readiness-model";
+import type { StrategicRuntimeExecutionRecord } from "./strategic-runtime-execution-model";
 
 export type StrategicRuntimeHistoryPersistenceMode = "process-local";
 
@@ -75,6 +76,14 @@ export interface StrategicRuntimeReadinessHistoryEntry {
   readonly warnings: readonly StrategicRuntimeIssue[];
 }
 
+export interface StrategicRuntimeExecutionHistoryEntry {
+  readonly sequence: number;
+  readonly appendedAt: number;
+  readonly record: StrategicRuntimeExecutionRecord;
+  readonly fingerprint: string;
+  readonly warnings: readonly StrategicRuntimeIssue[];
+}
+
 export interface StrategicRuntimeHistoryAppendResult {
   readonly status: StrategicRuntimeHistoryAppendStatus;
   readonly entry: StrategicRuntimeHistoryEntry | null;
@@ -96,6 +105,7 @@ export interface StrategicRuntimeHistorySnapshot {
   readonly newestSequence: number | null;
   readonly entries: readonly StrategicRuntimeHistoryEntry[];
   readonly readinessEntries: readonly StrategicRuntimeReadinessHistoryEntry[];
+  readonly executionEntries: readonly StrategicRuntimeExecutionHistoryEntry[];
   readonly gaps: readonly string[];
   readonly corruptionDiagnostics: readonly string[];
   readonly warnings: readonly StrategicRuntimeIssue[];

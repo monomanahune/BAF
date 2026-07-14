@@ -26,6 +26,7 @@ export interface InfrastructureStrategicOpportunity extends StrategicOpportunity
   relativeCapacityIncrease: number;
   ramEfficiency: number;
   scope: "purchased-servers";
+  plan: PurchasedServerPlan;
   planFingerprint: string;
 }
 
@@ -191,6 +192,7 @@ function createPurchasedServerOpportunity(
     relativeCapacityIncrease,
     ramEfficiency: plan.efficiency,
     scope: "purchased-servers",
+    plan,
     planFingerprint: getPurchasedServerPlanFingerprint(plan),
   };
 }

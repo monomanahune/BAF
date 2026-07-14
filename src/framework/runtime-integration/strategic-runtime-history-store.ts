@@ -5,6 +5,7 @@ import {
 import type {
   StrategicRuntimeHistoryAppendResult,
   StrategicRuntimeHistoryEntry,
+  StrategicRuntimeExecutionHistoryEntry,
   StrategicRuntimeHistoryPolicy,
   StrategicRuntimeReadinessHistoryEntry,
   StrategicRuntimeHistorySnapshot,
@@ -16,10 +17,12 @@ import type {
 } from "./strategic-runtime-model";
 import { strategicRuntimeIssue } from "./strategic-runtime-model";
 import type { StrategicRuntimeReadinessRecord } from "./strategic-runtime-readiness-model";
+import type { StrategicRuntimeExecutionRecord } from "./strategic-runtime-execution-model";
 
 export interface StrategicRuntimeHistoryStore {
   append(record: StrategicRuntimeCycleRecord): StrategicRuntimeHistoryAppendResult;
   appendReadiness(record: StrategicRuntimeReadinessRecord): StrategicRuntimeHistoryAppendResult;
+  appendExecution(record: StrategicRuntimeExecutionRecord): StrategicRuntimeHistoryAppendResult;
   snapshot(): StrategicRuntimeHistorySnapshot;
   clear(): void;
 }
@@ -27,6 +30,7 @@ export interface StrategicRuntimeHistoryStore {
 export class InMemoryStrategicRuntimeHistoryStore implements StrategicRuntimeHistoryStore {
   private entries: StrategicRuntimeHistoryEntry[] = [];
   private readinessEntries: StrategicRuntimeReadinessHistoryEntry[] = [];
+  private executionEntries: StrategicRuntimeExecutionHistoryEntry[] = [];
   private droppedCount = 0;
   private nextSequence = 1;
 
@@ -240,6 +244,78 @@ export class InMemoryStrategicRuntimeHistoryStore implements StrategicRuntimeHis
     }
   }
 
+  appendExecution(record: StrategicRuntimeExecutionRecord): StrategicRuntimeHistoryAppendResult {
+    try {
+      const policyErrors = validateStrategicRuntimeHistoryPolicy(this.policy);
+      if (policyErrors.length > 0) {
+        return appendResult({
+          status: "invalid",
+          entry: null,
+          retainedCount: this.entries.length + this.readinessEntries.length + this.executionEntries.length,
+          droppedCount: this.droppedCount,
+          trimmedCount: 0,
+          skippedReason: null,
+          warnings: [],
+          errors: policyErrors,
+          explanation: `Strategic runtime history policy is invalid: ${policyErrors[0]?.message ?? "unknown error"}`,
+        });
+      }
+
+      const errors = validateExecutionRecord(record);
+      if (errors.length > 0) {
+        return appendResult({
+          status: "invalid",
+          entry: null,
+          retainedCount: this.entries.length + this.readinessEntries.length + this.executionEntries.length,
+          droppedCount: this.droppedCount,
+          trimmedCount: 0,
+          skippedReason: null,
+          warnings: [],
+          errors,
+          explanation: `Strategic runtime execution record is invalid: ${errors[0]?.message ?? "unknown error"}`,
+        });
+      }
+
+      const entry = freezeExecutionEntry({
+        sequence: this.nextSequence++,
+        appendedAt: this.now(),
+        record,
+        fingerprint: createStrategicRuntimeExecutionFingerprint(record),
+        warnings: [],
+      });
+
+      this.executionEntries.push(entry);
+      this.executionEntries.sort(compareExecutionEntries);
+      const trimmedCount = this.applyRetention(record.attemptedAt);
+
+      return appendResult({
+        status: trimmedCount > 0 ? "trimmed" : "appended",
+        entry: null,
+        retainedCount: this.entries.length + this.readinessEntries.length + this.executionEntries.length,
+        droppedCount: this.droppedCount,
+        trimmedCount,
+        skippedReason: null,
+        warnings: [],
+        errors: [],
+        explanation: trimmedCount > 0
+          ? `Strategic runtime execution record appended and ${trimmedCount} old record(s) trimmed.`
+          : "Strategic runtime execution record appended.",
+      });
+    } catch (error) {
+      return appendResult({
+        status: "failed",
+        entry: null,
+        retainedCount: this.entries.length + this.readinessEntries.length + this.executionEntries.length,
+        droppedCount: this.droppedCount,
+        trimmedCount: 0,
+        skippedReason: null,
+        warnings: [],
+        errors: [strategicRuntimeIssue("execution-history-append-failed", error instanceof Error ? error.message : String(error))],
+        explanation: "Strategic runtime execution history append failed unexpectedly.",
+      });
+    }
+  }
+
   snapshot(): StrategicRuntimeHistorySnapshot {
     const createdAt = this.now();
     const ordered = [...this.entries].sort(compareEntries).map(freezeEntry);
@@ -248,12 +324,13 @@ export class InMemoryStrategicRuntimeHistoryStore implements StrategicRuntimeHis
     return Object.freeze({
       createdAt,
       policy: this.policy,
-      retainedCount: ordered.length + this.readinessEntries.length,
+      retainedCount: ordered.length + this.readinessEntries.length + this.executionEntries.length,
       droppedCount: this.droppedCount,
-      oldestSequence: oldestSequence(ordered, this.readinessEntries),
-      newestSequence: newestSequence(ordered, this.readinessEntries),
+      oldestSequence: oldestSequence(ordered, this.readinessEntries, this.executionEntries),
+      newestSequence: newestSequence(ordered, this.readinessEntries, this.executionEntries),
       entries: Object.freeze(ordered),
       readinessEntries: Object.freeze([...this.readinessEntries].sort(compareReadinessEntries).map(freezeReadinessEntry)),
+      executionEntries: Object.freeze([...this.executionEntries].sort(compareExecutionEntries).map(freezeExecutionEntry)),
       gaps: Object.freeze(integrity.gaps),
       corruptionDiagnostics: Object.freeze(integrity.corruptionDiagnostics),
       warnings: Object.freeze(integrity.warnings),
@@ -266,33 +343,43 @@ export class InMemoryStrategicRuntimeHistoryStore implements StrategicRuntimeHis
   clear(): void {
     this.entries = [];
     this.readinessEntries = [];
+    this.executionEntries = [];
     this.droppedCount = 0;
     this.nextSequence = 1;
   }
 
   private applyRetention(currentAttemptTimestamp: number): number {
-    const before = this.entries.length + this.readinessEntries.length;
+    const before = this.entries.length + this.readinessEntries.length + this.executionEntries.length;
 
     if (this.policy.maxRecordAgeMs !== undefined) {
       const minimumAttemptAt = currentAttemptTimestamp - this.policy.maxRecordAgeMs;
       this.entries = this.entries.filter((entry) => entry.record.attemptedAt >= minimumAttemptAt);
       this.readinessEntries = this.readinessEntries.filter((entry) => entry.record.attemptedAt >= minimumAttemptAt);
+      this.executionEntries = this.executionEntries.filter((entry) => entry.record.attemptedAt >= minimumAttemptAt);
     }
 
     this.entries.sort(compareEntries);
     this.readinessEntries.sort(compareReadinessEntries);
+    this.executionEntries.sort(compareExecutionEntries);
 
-    while (this.entries.length + this.readinessEntries.length > this.policy.maxRecordCount) {
+    while (this.entries.length + this.readinessEntries.length + this.executionEntries.length > this.policy.maxRecordCount) {
       const oldestCycle = this.entries[0] ?? null;
       const oldestReadiness = this.readinessEntries[0] ?? null;
-      if (oldestReadiness && (!oldestCycle || oldestReadiness.sequence < oldestCycle.sequence)) {
+      const oldestExecution = this.executionEntries[0] ?? null;
+      if (
+        oldestReadiness &&
+        (!oldestCycle || oldestReadiness.sequence < oldestCycle.sequence) &&
+        (!oldestExecution || oldestReadiness.sequence < oldestExecution.sequence)
+      ) {
         this.readinessEntries.shift();
+      } else if (oldestExecution && (!oldestCycle || oldestExecution.sequence < oldestCycle.sequence)) {
+        this.executionEntries.shift();
       } else {
         this.entries.shift();
       }
     }
 
-    const trimmedCount = Math.max(0, before - this.entries.length - this.readinessEntries.length);
+    const trimmedCount = Math.max(0, before - this.entries.length - this.readinessEntries.length - this.executionEntries.length);
     this.droppedCount += trimmedCount;
     return trimmedCount;
   }
@@ -311,6 +398,22 @@ export function createStrategicRuntimeReadinessFingerprint(record: StrategicRunt
     `opportunity=${record.opportunityId ?? "none"}`,
     `assembly=${record.assemblyResult?.status ?? "none"}`,
     `readiness=${record.readinessResult?.status ?? "none"}`,
+    `errors=${record.errors.map((error) => `${error.code}:${error.subject ?? ""}:${error.message}`).sort().join(",")}`,
+  ].join("\n"));
+}
+
+export function createStrategicRuntimeExecutionFingerprint(record: StrategicRuntimeExecutionRecord): string {
+  return hashString([
+    `id=${record.id}`,
+    `source=${record.sourceRuntimeCycleId}`,
+    `readiness=${record.readinessRecordId}`,
+    `status=${record.status}`,
+    `approval=${record.approvalDecision.status}`,
+    `gateway=${record.gatewayResult?.status ?? "none"}`,
+    `execution=${record.executionResult?.status ?? "none"}`,
+    `decision=${record.decisionId ?? "none"}`,
+    `opportunity=${record.opportunityId ?? "none"}`,
+    `dryRun=${record.executionAttempt?.dryRun ?? "none"}`,
     `errors=${record.errors.map((error) => `${error.code}:${error.subject ?? ""}:${error.message}`).sort().join(",")}`,
   ].join("\n"));
 }
@@ -374,6 +477,25 @@ function validateReadinessRecord(record: StrategicRuntimeReadinessRecord): reado
   return Object.freeze(errors);
 }
 
+function validateExecutionRecord(record: StrategicRuntimeExecutionRecord): readonly StrategicRuntimeIssue[] {
+  const errors: StrategicRuntimeIssue[] = [];
+
+  if (!record.id) errors.push(strategicRuntimeIssue("invalid-execution-history-record", "Execution record id is required.", "id"));
+  if (!record.sourceRuntimeCycleId) errors.push(strategicRuntimeIssue("invalid-execution-history-record", "Source runtime cycle id is required.", "sourceRuntimeCycleId"));
+  if (!record.readinessRecordId) errors.push(strategicRuntimeIssue("invalid-execution-history-record", "Readiness record id is required.", "readinessRecordId"));
+  if (!Number.isFinite(record.attemptedAt) || record.attemptedAt < 0) {
+    errors.push(strategicRuntimeIssue("invalid-execution-history-record", "Execution record attemptedAt must be finite and non-negative.", "attemptedAt"));
+  }
+  if (!Number.isFinite(record.completedAt) || record.completedAt < record.attemptedAt) {
+    errors.push(strategicRuntimeIssue("invalid-execution-history-record", "Execution record completedAt must be finite and greater than or equal to attemptedAt.", "completedAt"));
+  }
+  if (!Number.isFinite(record.durationMs) || record.durationMs < 0) {
+    errors.push(strategicRuntimeIssue("invalid-execution-history-record", "Execution record durationMs must be finite and non-negative.", "durationMs"));
+  }
+
+  return Object.freeze(errors);
+}
+
 function validateEntryIntegrity(entries: readonly StrategicRuntimeHistoryEntry[]): {
   readonly gaps: readonly string[];
   readonly corruptionDiagnostics: readonly string[];
@@ -432,6 +554,13 @@ function freezeReadinessEntry(input: StrategicRuntimeReadinessHistoryEntry): Str
   });
 }
 
+function freezeExecutionEntry(input: StrategicRuntimeExecutionHistoryEntry): StrategicRuntimeExecutionHistoryEntry {
+  return Object.freeze({
+    ...input,
+    warnings: Object.freeze([...input.warnings]),
+  });
+}
+
 function compareEntries(a: StrategicRuntimeHistoryEntry, b: StrategicRuntimeHistoryEntry): number {
   return a.sequence - b.sequence;
 }
@@ -440,24 +569,32 @@ function compareReadinessEntries(a: StrategicRuntimeReadinessHistoryEntry, b: St
   return a.sequence - b.sequence;
 }
 
+function compareExecutionEntries(a: StrategicRuntimeExecutionHistoryEntry, b: StrategicRuntimeExecutionHistoryEntry): number {
+  return a.sequence - b.sequence;
+}
+
 function newestSequence(
   entries: readonly StrategicRuntimeHistoryEntry[],
-  readinessEntries: readonly StrategicRuntimeReadinessHistoryEntry[]
+  readinessEntries: readonly StrategicRuntimeReadinessHistoryEntry[],
+  executionEntries: readonly StrategicRuntimeExecutionHistoryEntry[]
 ): number | null {
   const sequences = [
     ...entries.map((entry) => entry.sequence),
     ...readinessEntries.map((entry) => entry.sequence),
+    ...executionEntries.map((entry) => entry.sequence),
   ];
   return sequences.length === 0 ? null : Math.max(...sequences);
 }
 
 function oldestSequence(
   entries: readonly StrategicRuntimeHistoryEntry[],
-  readinessEntries: readonly StrategicRuntimeReadinessHistoryEntry[]
+  readinessEntries: readonly StrategicRuntimeReadinessHistoryEntry[],
+  executionEntries: readonly StrategicRuntimeExecutionHistoryEntry[]
 ): number | null {
   const sequences = [
     ...entries.map((entry) => entry.sequence),
     ...readinessEntries.map((entry) => entry.sequence),
+    ...executionEntries.map((entry) => entry.sequence),
   ];
   return sequences.length === 0 ? null : Math.min(...sequences);
 }

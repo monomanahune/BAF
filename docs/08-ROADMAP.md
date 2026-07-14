@@ -42,25 +42,59 @@
 
 ## In Progress
 
-No active milestone is currently in progress.
+### Controlled Strategic Approval and Infrastructure Execution Integration v1
+
+Definition of completion:
+
+* execution is considered only after runtime readiness is exactly
+  `evaluated-ready`;
+* one explicit immutable approval policy supports Infrastructure only;
+* policy safeguards include domain, opportunity kind, cost, spendable-budget
+  ratio, reserve, freshness, cooldown, attempt count and dry-run mode;
+* approval creates one traceable StrategicExecutionApproval;
+* the existing StrategicExecutionGateway is reused unchanged;
+* the existing InfrastructureStrategicExecutionAdapter is reused unchanged;
+* PurchasedServerExecutor final validation remains authoritative;
+* duplicate execution attempts for one decision and opportunity are prevented;
+* dry-run is the default;
+* live execution requires explicit configuration;
+* failed or partially completed mutations are not retried automatically;
+* all nested approval, handoff and execution results enter bounded history;
+* rejection and execution failures do not stop the tactical loop;
+* no Augmentation execution and no generic executor registry are introduced;
+* isolated tests and one diagnostic/manual execution tool are included.
+
+Completion gate:
+
+* all existing and dedicated tests passing;
+* dry-run path validated in live runtime;
+* one explicitly enabled live Infrastructure execution validated under safe
+  conditions;
+* duplicate prevention and cooldown inspected;
+* RAM and execution overhead measured;
+* architecture review confirms that planning, readiness, approval, gateway and
+  execution remain separate.
+
 
 ## Next Milestone
 
-Begin controlled approval and execution integration only after runtime
-readiness is stable.
+Complete Controlled Strategic Approval and Infrastructure Execution Integration
+v1.
 
 ## Next Major Milestone
 
-Continue strategic runtime integration incrementally.
-
-Remaining increment:
-
-1. Controlled approval and execution integration.
+Validate one complete autonomous Infrastructure strategic loop in sustained
+runtime before expanding execution to another strategic domain.
 
 ## Following Milestone
 
-Begin controlled approval and execution integration only after runtime
-readiness is stable.
+After sustained validation, decide between:
+
+1. Augmentation purchase execution architecture;
+2. Augmentation installation and reset architecture;
+3. the next strategic domain.
+
+No parallel execution milestone should start before this one is stable.
 
 The first integration remains conservative and observable.
 

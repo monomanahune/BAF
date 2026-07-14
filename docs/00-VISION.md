@@ -45,3 +45,4 @@ Repeat
 - Strategic reasoning enters runtime incrementally and remains observable before any automatic execution is enabled.
 - Runtime strategic decisions must remain inspectable across cycles through bounded deterministic history.
 - Automatic strategic readiness must be assembled from fresh explicit observations and remain separate from approval and execution.
+- Automatic strategic execution must require an explicit approval policy, fresh readiness, domain-specific routing and final executor validation.

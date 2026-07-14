@@ -970,6 +970,88 @@ Readiness failures remain isolated from the tactical loop.
 Controlled approval and execution integration remain the next independent
 milestone.
 
+### Controlled Strategic Approval and Infrastructure Execution Integration v1
+
+The fourth strategic runtime integration increment closes the first controlled
+execution path for the Infrastructure domain.
+
+Typical flow:
+
+```text
+StrategicRuntimeReadinessRecord
+        ↓
+StrategicRuntimeApprovalPolicy
+        ↓
+StrategicRuntimeApprovalDecision
+        ↓
+StrategicExecutionGateway
+        ↓
+StrategicExecutionHandoff
+        ↓
+InfrastructureStrategicExecutionAdapter
+        ↓
+PurchasedServerExecutor
+        ↓
+StrategicRuntimeExecutionRecord
+        ↓
+StrategicRuntimeHistoryStore
+```
+
+The runtime may proceed only when:
+
+- one advisory decision was selected;
+- runtime readiness is exactly `evaluated-ready`;
+- the selected opportunity belongs to the Infrastructure domain;
+- one explicit runtime approval policy authorizes execution;
+- approval, readiness, decision and opportunity traceability all match;
+- no equivalent execution is already active or already completed for the same
+  decision and opportunity;
+- the domain adapter and executor perform their own final validation.
+
+The first runtime approval policy is intentionally narrow.
+
+It may approve only one preconfigured class of Infrastructure opportunity,
+subject to explicit safeguards such as:
+
+- allowed strategic domain;
+- allowed opportunity kind;
+- maximum absolute spend;
+- maximum fraction of currently spendable money;
+- mandatory reserve preservation;
+- optional minimum expected RAM gain;
+- optional dry-run-only mode;
+- cooldown between completed strategic executions;
+- maximum readiness and approval age;
+- maximum one execution attempt per decision.
+
+Approval is a typed runtime policy decision.
+
+It is not inferred from repeated readiness, history stability, opportunity
+title or evaluator order.
+
+The runtime coordinator must reuse the existing StrategicExecutionGateway and
+InfrastructureStrategicExecutionAdapter.
+
+It must not:
+
+- create a generic executor registry;
+- support Augmentation execution;
+- purchase, install or reset augmentations;
+- choose or recalculate an Infrastructure plan;
+- bypass final PurchasedServerExecutor validation;
+- execute when readiness is waiting, blocked, stale or invalid;
+- retry failed or partially completed mutations automatically in v1;
+- alter tactical ExecutionPolicy;
+- stop the tactical loop after execution failure.
+
+Execution results and all approval/handoff diagnostics are retained in bounded
+history.
+
+The first version may default to dry-run until explicitly configured for live
+execution.
+
+Expansion to additional domains requires a separate architectural milestone.
+
 ### Managers
 Orchestrate engines. Never execute scripts directly.
 

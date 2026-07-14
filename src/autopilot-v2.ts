@@ -26,7 +26,14 @@ import {
 import { StrategicRuntimeReadinessInputAssembler } from "./framework/runtime-integration/strategic-runtime-readiness-input-assembler";
 import { StrategicRuntimeReadinessCoordinator } from "./framework/runtime-integration/strategic-runtime-readiness-coordinator";
 import { NsStrategicRuntimeReadinessDiagnosticsSink } from "./framework/runtime-integration/strategic-runtime-readiness-diagnostics";
+import { createDefaultStrategicRuntimeApprovalPolicy } from "./framework/runtime-integration/strategic-runtime-approval-model";
+import { StrategicRuntimeApprovalPolicyEvaluator } from "./framework/runtime-integration/strategic-runtime-approval-policy";
+import { StrategicRuntimeExecutionCoordinator } from "./framework/runtime-integration/strategic-runtime-execution-coordinator";
+import { NsStrategicRuntimeExecutionDiagnosticsSink } from "./framework/runtime-integration/strategic-runtime-execution-diagnostics";
 import { StrategicExecutionReadinessEvaluator } from "./framework/strategy/strategic-execution-readiness";
+import { StrategicExecutionGateway } from "./framework/strategy/strategic-execution-gateway";
+import { InfrastructureStrategicExecutionAdapter } from "./framework/infrastructure/infrastructure-strategic-execution-adapter";
+import { executePurchasedServerPlan } from "./framework/infrastructure/purchased-server-executor";
 
 const MANAGED_SCRIPTS = [
   "loop.js",
@@ -62,6 +69,15 @@ export async function main(ns: NS): Promise<void> {
     ),
     new StrategicExecutionReadinessEvaluator(),
     strategicRuntimeReadinessConfiguration
+  );
+  const strategicRuntimeExecutionDiagnostics = new NsStrategicRuntimeExecutionDiagnosticsSink(ns);
+  const strategicRuntimeExecutionCoordinator = new StrategicRuntimeExecutionCoordinator(
+    createDefaultStrategicRuntimeApprovalPolicy(),
+    new StrategicRuntimeApprovalPolicyEvaluator(),
+    new StrategicExecutionGateway(),
+    new InfrastructureStrategicExecutionAdapter(),
+    (plan, options) => executePurchasedServerPlan(ns, plan, options),
+    strategicRuntimeHistoryStore
   );
 
   while (true) {
@@ -155,6 +171,11 @@ export async function main(ns: NS): Promise<void> {
       { runState: state.phase }
     );
     strategicRuntimeReadinessDiagnostics.record(readinessRecord);
+    const executionRecord = strategicRuntimeExecutionCoordinator.executeIfApproved(
+      strategicRecord,
+      readinessRecord
+    );
+    strategicRuntimeExecutionDiagnostics.record(executionRecord);
     try {
       const historyAppend = strategicRuntimeHistoryStore.append(strategicRecord);
       if (historyAppend.status === "invalid" || historyAppend.status === "failed" || historyAppend.status === "persistence-failed") {

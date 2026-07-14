@@ -316,6 +316,7 @@ function opportunity(
     scope: "purchased-servers",
     planFingerprint: getPurchasedServerPlanFingerprint(plan),
     ...overrides,
+    plan: overrides.plan ?? plan,
   };
 }
 

@@ -185,6 +185,37 @@ The package reuses the existing StrategicExecutionReadinessEvaluator and may
 use read-only context and observation providers. No approval source, gateway
 invocation, executor routing or strategic mutation belongs in this increment.
 
+### controlled strategic runtime execution
+
+The runtime-integration package owns runtime approval coordination and the
+generic handoff invocation boundary.
+
+Expected responsibilities include:
+
+- `strategic-runtime-approval-model.ts`
+  - policy, decision, status and diagnostic models;
+- `strategic-runtime-approval-policy.ts`
+  - explicit conservative Infrastructure-only approval rules;
+- `strategic-runtime-execution-model.ts`
+  - runtime execution attempt and result records;
+- `strategic-runtime-execution-coordinator.ts`
+  - readiness, approval, gateway and domain-adapter orchestration;
+- `strategic-runtime-execution-diagnostics.ts`
+  - stable rendering and history integration;
+- `framework/tools/strategic-runtime-execute-infrastructure.ts`
+  - explicit dry-run-by-default diagnostic and manual tool;
+- `framework/tests/test-strategic-runtime-approval-*.ts`;
+- `framework/tests/test-strategic-runtime-execution-*.ts`.
+
+The runtime-integration package may depend on generic strategy contracts and on
+one explicitly supplied Infrastructure execution port.
+
+The concrete InfrastructureStrategicExecutionAdapter remains inside
+`framework/infrastructure`.
+
+No generic domain executor registry, plugin system, queue or retry engine
+belongs in v1.
+
 ### managers
 Orchestrate engines. Never execute scripts directly.
 

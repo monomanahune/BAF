@@ -94,3 +94,39 @@ record to history.
 Autopilot must not assemble readiness facts, interpret conditions, convert
 `ready` into approval, call the gateway, invoke an executor or alter tactical
 policy. Readiness failure remains non-fatal.
+
+## Controlled Infrastructure strategic execution
+
+After one runtime readiness record is `evaluated-ready`, the Autopilot may
+invoke one StrategicRuntimeExecutionCoordinator.
+
+Conceptual flow:
+
+```text
+strategicRecord =
+    strategicRuntimeCoordinator.runIfDue(...)
+
+readinessRecord =
+    strategicRuntimeReadinessCoordinator.evaluateIfApplicable(strategicRecord)
+
+executionRecord =
+    strategicRuntimeExecutionCoordinator.executeIfApproved(
+        strategicRecord,
+        readinessRecord
+    )
+
+append all diagnostics to bounded history
+```
+
+The Autopilot must not:
+
+- evaluate approval rules;
+- construct StrategicExecutionApproval;
+- call StrategicExecutionGateway directly;
+- resolve Infrastructure plans;
+- invoke PurchasedServerExecutor directly;
+- retry failed execution automatically;
+- alter tactical policy from execution results.
+
+The tactical loop continues after approval rejection, dry-run, completion,
+partial completion or failure.

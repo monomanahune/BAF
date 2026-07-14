@@ -1382,3 +1382,80 @@ and are retained in bounded history.
 - The generic readiness evaluator remains authoritative.
 - Approval and execution remain separate and deferred.
 - Controlled approval and execution integration becomes the next milestone.
+
+## Decision 0033
+
+The first automatic strategic execution path is Infrastructure-only, explicitly
+approved by policy, dry-run by default and non-retrying.
+
+### Context
+
+Runtime now produces advisory decisions, bounded history and fresh readiness
+results.
+
+One selected Infrastructure decision may become `ready`, but readiness is not
+approval and does not authorize mutation.
+
+The generic StrategicExecutionGateway, InfrastructureStrategicExecutionAdapter
+and PurchasedServerExecutor already exist and have been validated manually.
+
+Integrating every strategic domain through a generic executor registry would be
+premature because Infrastructure is the only domain with a complete execution
+adapter.
+
+Automatic retry after a partial mutation could also repeat purchases or
+replacement actions without a fresh strategic cycle.
+
+### Decision
+
+Introduce one StrategicRuntimeApprovalPolicy and one
+StrategicRuntimeExecutionCoordinator.
+
+The first policy may approve Infrastructure opportunities only.
+
+It uses explicit safeguards:
+
+- allowed opportunity kinds;
+- absolute and relative cost limits;
+- financial reserve preservation;
+- optional minimum measurable impact;
+- readiness and approval freshness;
+- execution cooldown;
+- maximum attempt count;
+- dry-run or explicitly enabled live mode.
+
+The policy creates one explicit StrategicExecutionApproval only when all
+configured safeguards are satisfied.
+
+The coordinator then reuses:
+
+- StrategicExecutionGateway;
+- InfrastructureStrategicExecutionAdapter;
+- PurchasedServerExecutor.
+
+It does not recalculate plans or bypass final executor validation.
+
+The default mode is dry-run.
+
+Live execution requires explicit configuration.
+
+The runtime prevents duplicate attempts for the same decision and opportunity.
+
+Failed or partially completed execution is recorded but not retried
+automatically in v1.
+
+Approval rejection, gateway rejection and execution failure are non-fatal to
+the tactical loop.
+
+Augmentation execution and a generic executor registry remain outside this
+milestone.
+
+### Consequences
+
+- BAF gains its first complete controlled strategic mutation path.
+- Readiness, approval, handoff and execution remain separate and observable.
+- Existing Infrastructure safety boundaries remain authoritative.
+- Automatic execution begins with the only domain that has a validated adapter.
+- Dry-run remains the safe default.
+- Duplicate and automatic retry risks are constrained.
+- Sustained runtime validation is required before expanding to another domain.

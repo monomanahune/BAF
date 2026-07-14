@@ -570,6 +570,66 @@ identity and goal/objective mismatches, affordability, satisfied/waiting/
 blocked/unknown conditions, every readiness status, failure isolation, history
 recording, determinism and absence of approval/gateway/executor calls.
 
+## Controlled Strategic Runtime Approval and Execution
+
+Runtime approval and execution components must:
+
+- require readiness status exactly `evaluated-ready`;
+- use one explicit immutable approval policy;
+- support Infrastructure only in v1;
+- preserve policy version and evaluated safeguards;
+- create explicit StrategicExecutionApproval only after approval;
+- reuse StrategicExecutionGateway unchanged;
+- reuse InfrastructureStrategicExecutionAdapter unchanged;
+- preserve PurchasedServerExecutor final validation;
+- default to dry-run unless live execution is explicitly enabled;
+- prevent duplicate attempts for one decision/opportunity pair;
+- apply cooldown and maximum-attempt rules;
+- preserve all nested results;
+- isolate rejection and failures from tactical execution;
+- record execution diagnostics in bounded history;
+- remain deterministic except for the underlying explicit mutation.
+
+They must not:
+
+- approve non-ready decisions;
+- infer approval from history or repeated readiness;
+- approve by opportunity title or identifier;
+- select or replace a StrategicDecision;
+- recalculate or modify a PurchasedServerPlan;
+- bypass StrategicExecutionGateway;
+- bypass InfrastructureStrategicExecutionAdapter;
+- introduce a generic executor registry;
+- support Augmentation execution;
+- retry partial or failed mutations automatically;
+- mutate ExecutionPolicy;
+- stop the tactical loop.
+
+The v1 implementation is complete only when tests cover:
+
+- readiness not applicable;
+- waiting, blocked, stale and invalid readiness rejection;
+- policy disabled;
+- unsupported domain;
+- unsupported opportunity kind;
+- exact and exceeded absolute cost limit;
+- exact and exceeded spendable-budget ratio;
+- reserve preservation;
+- minimum impact rule when configured;
+- cooldown active and expired;
+- maximum attempt count;
+- dry-run default;
+- explicit live execution enablement;
+- approval identity and expiration;
+- gateway approved, not-approved, stale and invalid results;
+- plan identity mismatch;
+- executor completed, partially-completed, failed and dry-run results;
+- duplicate-attempt prevention;
+- tactical continuation;
+- history recording;
+- absence of augmentation execution;
+- deterministic approval and runtime records.
+
 ## Testing
 
 Every major component must have an isolated test script.

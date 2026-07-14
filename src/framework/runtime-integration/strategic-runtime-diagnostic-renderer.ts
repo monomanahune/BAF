@@ -49,6 +49,10 @@ export class StrategicRuntimeDiagnosticRenderer {
         lines.push(`[HISTORY][READINESS][RECORD] seq=${entry.sequence} status=${entry.record.status} id=${entry.record.id} source=${entry.record.sourceRuntimeCycleId} fingerprint=${entry.fingerprint}`);
         lines.push(`[HISTORY][READINESS][RESULT] assembly=${entry.record.assemblyResult?.status ?? "none"} readiness=${entry.record.readinessResult?.status ?? "none"} decision=${entry.record.decisionId ?? "none"} opportunity=${entry.record.opportunityId ?? "none"}`);
       }
+      for (const entry of snapshot.executionEntries.slice(-(options.limit ?? snapshot.executionEntries.length))) {
+        lines.push(`[HISTORY][EXECUTION][RECORD] seq=${entry.sequence} status=${entry.record.status} id=${entry.record.id} source=${entry.record.sourceRuntimeCycleId} fingerprint=${entry.fingerprint}`);
+        lines.push(`[HISTORY][EXECUTION][RESULT] approval=${entry.record.approvalDecision.status} gateway=${entry.record.gatewayResult?.status ?? "none"} adapter=${entry.record.executionResult?.status ?? "none"} dryRun=${entry.record.executionAttempt?.dryRun ?? "none"} decision=${entry.record.decisionId ?? "none"} opportunity=${entry.record.opportunityId ?? "none"}`);
+      }
     } else if (view === "transitions") {
       const transitions = summary.transitions.slice(-(options.limit ?? summary.transitions.length));
       if (transitions.length === 0) lines.push("[HISTORY][TRANSITIONS] none");
@@ -82,6 +86,7 @@ function renderHeader(
     `[HISTORY][SUMMARY] executed=${summary.executedCycleCount} notDue=${summary.notDueCount} inputUnavailable=${summary.inputUnavailableCount} completed=${summary.completedCount} noDecision=${summary.completedWithoutDecisionCount} ambiguous=${summary.ambiguousCount} failed=${summary.failedCount} recoveries=${summary.recoveryCount}`,
     `[HISTORY][LATEST] objective=${summary.latestObjective ?? "none"} decision=${summary.latestSelectedDecisionId ?? "none"} opportunity=${summary.latestSelectedOpportunityId ?? "none"} avgIntervalMs=${summary.averageIntervalMs ?? "none"}`,
     `[HISTORY][READINESS] ready=${summary.readinessRecordsByStatus["evaluated-ready"]} notReady=${summary.readinessRecordsByStatus["evaluated-not-ready"]} notApplicable=${summary.readinessRecordsByStatus["not-applicable"]} stale=${summary.readinessRecordsByStatus.stale} invalid=${summary.readinessRecordsByStatus.invalid} failed=${summary.readinessRecordsByStatus.failed} latest=${summary.latestReadinessStatus ?? "none"}`,
+    `[HISTORY][EXECUTION] records=${snapshot.executionEntries.length} latest=${snapshot.executionEntries[snapshot.executionEntries.length - 1]?.record.status ?? "none"}`,
   ];
 }
 

@@ -622,6 +622,127 @@ Invokes runtime readiness only after exactly one selected decision, delegates
 evaluation to the existing readiness evaluator, preserves all diagnostics and
 performs no approval or execution.
 
+## StrategicRuntimeApprovalPolicy
+
+Represents explicit immutable rules controlling whether one runtime-ready
+StrategicDecision may receive automatic approval.
+
+Typical fields include:
+
+- policy identifier and version;
+- enabled flag;
+- allowed strategic domain;
+- allowed opportunity or decision kinds;
+- dry-run-only flag;
+- maximum absolute cost;
+- maximum spendable-budget ratio;
+- required minimum remaining reserve;
+- optional minimum measurable impact;
+- execution cooldown;
+- maximum readiness age;
+- maximum approval lifetime;
+- maximum attempts per decision;
+- explanation.
+
+The first policy supports Infrastructure only.
+
+It must not infer authorization from titles, identifiers, history frequency or
+free text.
+
+## StrategicRuntimeApprovalDecision
+
+Represents the result of evaluating one ready runtime decision against one
+explicit approval policy.
+
+Supported statuses include:
+
+- `approved`;
+- `rejected`;
+- `not-applicable`;
+- `disabled`;
+- `stale`;
+- `invalid`;
+- `failed`.
+
+Typical fields include:
+
+- approval decision identifier;
+- policy identifier and version;
+- source runtime cycle and readiness record identifiers;
+- selected decision and opportunity identifiers;
+- evaluated safeguards;
+- produced StrategicExecutionApproval, when approved;
+- rejection reasons;
+- warnings;
+- errors;
+- explanation.
+
+An approval decision is not an execution result.
+
+## StrategicRuntimeExecutionAttempt
+
+Represents one immutable request to process one approved Infrastructure
+handoff.
+
+Typical fields include:
+
+- attempt identifier;
+- source readiness and approval identifiers;
+- handoff identifier;
+- domain;
+- dry-run mode;
+- execution options;
+- attempt timestamp;
+- explanation.
+
+The request must not contain a recalculated domain plan.
+
+## StrategicRuntimeExecutionRecord
+
+Represents the complete runtime outcome of one controlled strategic execution
+attempt.
+
+Typical fields include:
+
+- runtime execution record identifier;
+- source strategic cycle identifier;
+- readiness record;
+- approval decision;
+- StrategicExecutionHandoffResult;
+- StrategicExecutionResult when an adapter was invoked;
+- runtime summary status;
+- elapsed time;
+- warnings;
+- errors;
+- explanation.
+
+Supported summary statuses include:
+
+- `not-applicable`;
+- `not-approved`;
+- `handoff-rejected`;
+- `dry-run`;
+- `completed`;
+- `partially-completed`;
+- `failed`;
+- `stale`;
+- `invalid`.
+
+Nested gateway, adapter and domain execution results remain authoritative.
+
+## StrategicRuntimeExecutionCoordinator
+
+Represents the runtime coordinator that:
+
+- validates one ready runtime readiness record;
+- invokes StrategicRuntimeApprovalPolicy;
+- passes explicit approval to StrategicExecutionGateway;
+- routes one approved Infrastructure handoff to the existing
+  InfrastructureStrategicExecutionAdapter;
+- preserves all nested diagnostics;
+- prevents duplicate attempts for the same decision and opportunity;
+- performs no planning and no strategic selection.
+
 ## StrategicOpportunity
 
 Represents a long-term opportunity that may be evaluated by a future strategic

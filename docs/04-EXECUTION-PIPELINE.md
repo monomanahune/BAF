@@ -129,3 +129,24 @@ StrategicRuntimeCycleRecord
 
 This pipeline evaluates readiness only. It creates no approval, handoff or
 execution.
+
+## Controlled Infrastructure strategic execution runtime pipeline
+
+```text
+StrategicRuntimeReadinessRecord
+→ readiness exactly evaluated-ready
+→ StrategicRuntimeApprovalPolicy
+→ StrategicRuntimeApprovalDecision
+→ StrategicExecutionGateway
+→ StrategicExecutionHandoffResult
+→ InfrastructureStrategicExecutionAdapter
+→ PurchasedServerExecutor
+→ StrategicExecutionResult
+→ StrategicRuntimeExecutionRecord
+→ StrategicRuntimeHistoryStore
+```
+
+This first controlled runtime execution path supports Infrastructure only.
+
+It does not support Augmentation purchase, installation or reset and introduces
+no generic executor registry.

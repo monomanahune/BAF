@@ -79,6 +79,44 @@ Readiness runs only after exactly one selected decision. Unknown, stale or
 unavailable facts prevent `ready`. The existing readiness evaluator remains
 authoritative, and repeated `ready` history never implies approval.
 
+## Controlled strategic runtime approval and execution
+
+Runtime approval answers:
+
+```text
+May this exact ready Infrastructure decision proceed through the existing
+gateway under the configured safety policy?
+```
+
+It does not answer:
+
+```text
+Which decision should be selected?
+```
+
+The policy is evaluated only after readiness is exactly `ready`.
+
+The initial policy is lexically and structurally explicit, not score-based.
+
+It may authorize only preconfigured Infrastructure opportunity kinds and
+enforces cost, reserve, freshness, cooldown, attempt-count and dry-run
+constraints.
+
+Approval status is independent from readiness.
+
+A ready decision may still be rejected.
+
+After approval, the existing StrategicExecutionGateway validates traceability
+and creates the handoff.
+
+The existing InfrastructureStrategicExecutionAdapter and
+PurchasedServerExecutor remain responsible for domain plan resolution and final
+pre-mutation validation.
+
+No automatic retry occurs after failed or partial mutation in v1.
+
+Execution failure is non-fatal to the tactical loop.
+
 ## Strategic decisions
 
 Strategic decisions optimise long-term progression.
