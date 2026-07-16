@@ -87,7 +87,13 @@ export class StrategicRuntimeInputAssembler {
       });
     }
 
-    const progressionSnapshot = createProgressionSnapshot(this.ns, options.runState, options.assembledAt, warnings);
+    const progressionSnapshot = createProgressionSnapshot(
+      this.ns,
+      this.configuration,
+      options.runState,
+      options.assembledAt,
+      warnings
+    );
     const context = createEvaluationContext(this.ns, this.configuration, goal, options.runState);
     const evaluators: StrategicOpportunityEvaluator[] = [
       new InfrastructureStrategicOpportunityEvaluator(this.ns),
@@ -171,6 +177,7 @@ export class StrategicRuntimeInputAssembler {
 
 function createProgressionSnapshot(
   ns: NS,
+  configuration: StrategicRuntimeConfiguration,
   runState: string | null,
   observedAt: number,
   warnings: StrategicRuntimeIssue[]
@@ -185,6 +192,25 @@ function createProgressionSnapshot(
   const ownedIncludingQueued = typeof singularity?.getOwnedAugmentations === "function"
     ? singularity.getOwnedAugmentations(true)
     : undefined;
+  const portfolioFactions = configuration.augmentationPortfolio
+    ? [...new Set(configuration.augmentationPortfolio.targets.flatMap((target) => target.acceptableFactions ?? []))].sort()
+    : [];
+  const factionReputation = typeof singularity?.getFactionRep === "function"
+    ? Object.fromEntries(portfolioFactions.map((faction) => [
+        faction,
+        safeRead(
+          () => singularity.getFactionRep?.(faction as never) ?? 0,
+          0,
+          warnings,
+          `faction-reputation-unavailable:${faction}`
+        ),
+      ]))
+    : undefined;
+  const targetNames = configuration.augmentationPortfolio?.targets.map((target) => target.name) ?? [];
+  const acquired = new Set(ownedIncludingQueued ?? []);
+  const queued = installed && ownedIncludingQueued
+    ? ownedIncludingQueued.filter((augmentation) => !installed.includes(augmentation))
+    : undefined;
 
   return freezeBitNodeProgressionSnapshot({
     bitNode: safeRead(() => ns.getResetInfo().currentNode, undefined, warnings, "reset-info-unavailable"),
@@ -194,10 +220,12 @@ function createProgressionSnapshot(
     availableFactionInvitations: typeof singularity?.checkFactionInvitations === "function"
       ? singularity.checkFactionInvitations()
       : undefined,
+    factionReputation,
     ownedAugmentations: installed,
-    queuedAugmentations: installed && ownedIncludingQueued
-      ? ownedIncludingQueued.filter((augmentation) => !installed.includes(augmentation))
-      : undefined,
+    queuedAugmentations: queued,
+    resetReady: targetNames.length > 0 &&
+      targetNames.every((name) => acquired.has(name)) &&
+      Boolean(queued && queued.length > 0),
     worldDaemonReachable,
     worldDaemonRequiredHackingLevel: worldDaemonReachable
       ? safeRead(() => ns.getServerRequiredHackingLevel(WORLD_DAEMON), undefined, warnings, "world-daemon-required-hacking-unavailable")

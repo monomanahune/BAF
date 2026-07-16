@@ -8,6 +8,9 @@ import { StrategicObjectiveCycle } from "../strategy/strategic-objective-cycle";
 import { LexicographicStrategicObjectiveResolver } from "../strategy/strategic-objective-resolver";
 import type { StrategicExecutionReadinessSnapshot } from "../strategy/strategic-execution-readiness";
 import type {
+  StrategicObjectiveCandidateSource,
+} from "../strategy/strategic-objective";
+import type {
   StrategicRuntimeConfiguration,
   StrategicRuntimeCycleRecord,
   StrategicRuntimeCycleStatus,
@@ -36,7 +39,9 @@ export class StrategicRuntimeCoordinator {
     private readonly scheduler: StrategicRuntimeScheduler,
     private readonly assembler: StrategicRuntimeInputAssembler,
     private readonly diagnostics: StrategicRuntimeDiagnosticsSink,
-    private readonly now: () => number = () => Date.now()
+    private readonly now: () => number = () => Date.now(),
+    private readonly candidateSource: StrategicObjectiveCandidateSource<BitNodeProgressionSnapshot> =
+      new BitNodeProgressionObjectiveAdvisor()
   ) {}
 
   getState(): StrategicRuntimeState {
@@ -121,7 +126,7 @@ export class StrategicRuntimeCoordinator {
         objectiveBaseContext: input.strategicContext,
         objectiveCycle: new StrategicObjectiveCycle<BitNodeProgressionSnapshot>({
           sourceId: "BitNodeProgressionObjectiveAdvisor",
-          candidateSource: new BitNodeProgressionObjectiveAdvisor(),
+          candidateSource: this.candidateSource,
           resolver: new LexicographicStrategicObjectiveResolver(),
           snapshotMetadata: createProgressionSnapshotMetadata,
         }),

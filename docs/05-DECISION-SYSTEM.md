@@ -72,6 +72,80 @@ A target change occurs only when:
 
 Early-game runtime decisions are continuously recomputed and remain tactical.
 
+## Functional progression-cycle decisions
+
+The long-term goal may remain `complete-bitnode`, but the active operational
+objective must follow the current repeatable progression cycle.
+
+Initial resolution order is based on explicit prerequisites:
+
+```text
+missing required access capability
+→ acquire access capability
+
+relevant faction not joined
+→ acquire faction access
+
+required faction reputation insufficient
+→ increase faction reputation
+
+configured augmentation portfolio incomplete
+→ acquire augmentations
+
+portfolio sufficiently acquired but reset not justified
+→ continue productive money/XP progression
+
+reset justified and installation safe
+→ install augmentations and restart
+
+post-reset runtime not productive
+→ recover productive runtime
+
+all configured repeatable progression complete
+→ advance toward final BitNode milestones
+```
+
+This is prerequisite progression, not a weighted global score.
+
+Daedalus may remain visible as a future milestone, but it must not be reported
+as the immediate bottleneck when an earlier configured augmentation or faction
+phase is active.
+
+## Target and execution-mode decision
+
+Tactical optimization selects target and execution mode together.
+
+The decision evaluates at least:
+
+- current target money and security state;
+- preparation work required;
+- available runtime capability;
+- distributed RAM actually usable;
+- expected money or XP throughput;
+- execution duration and stability;
+- current tactical purpose.
+
+Selection flow:
+
+```text
+no richer engine affordable
+→ lightweight fallback
+
+target not prepared and preparation affordable
+→ prepare
+
+money purpose and normal money engine affordable
+→ money engine
+
+XP purpose and XP engine affordable
+→ XP engine
+
+batch prerequisites and RAM satisfied
+→ atomic batch
+```
+
+A fallback loop must not remain selected merely because it is already running.
+
 ## Strategic runtime scheduling
 
 Strategic reasoning is slower-lived than tactical execution. Autopilot does not

@@ -42,7 +42,7 @@ function testDistributed(): void {
 }
 
 function testNormal(): void {
-  const result = resolve(observation({ homeMaxRam: 256, externalRootedRam: 32, normalRuntimeAvailable: true }));
+  const result = resolve(observation({ homeMaxRam: 32, externalRootedRam: 8, normalRuntimeAvailable: true }));
   assertEqual(result.status, "normal-runtime", "Expected normal-runtime.");
 }
 

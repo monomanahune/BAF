@@ -293,8 +293,8 @@ export function createDefaultEarlyGameRuntimeProfiles(homeReserve: number): read
     profile({
       id: "normal-runtime",
       order: 40,
-      minimumHomeRam: 128,
-      minimumExternalRam: 0,
+      minimumHomeRam: 32,
+      minimumExternalRam: 8,
       workerKind: null,
       workerScript: null,
       targetMode: "balanced",
@@ -304,7 +304,7 @@ export function createDefaultEarlyGameRuntimeProfiles(homeReserve: number): read
       allowNormalManagers: true,
       enableStrategicRuntime: true,
       nextProfile: null,
-      explanation: "Normal tactical runtime is affordable; early-game coordinator abstains.",
+      explanation: "Normal tactical managers are affordable from combined Home and rooted external RAM; early-game coordinator abstains.",
     }),
   ]);
 }

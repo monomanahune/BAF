@@ -445,6 +445,40 @@ It must not depend on strategic execution adapters or mutate strategic policy.
 No TOR/program purchase, infrastructure purchase, augmentation execution,
 reset, second Autopilot or Bootstrap fallback belongs in v1.
 
+### autopilot recovery
+
+Autopilot recovery is not a new package hierarchy by default.
+
+The milestone primarily modifies and reconnects existing responsibilities in:
+
+- `framework/autopilot` or the current Autopilot entry;
+- `framework/decision`;
+- `framework/managers`;
+- `framework/engines`;
+- `framework/scheduler`;
+- `framework/common` targeting utilities;
+- `framework/progression`;
+- `framework/augmentations`;
+- runtime integration boundaries already implemented.
+
+New domain-specific files are permitted only for missing real actions, such as:
+
+- access-program observation, planning and execution;
+- faction invitation/work observation and execution;
+- augmentation purchase execution;
+- augmentation reset evaluation and guarded installation;
+- a unified tool index and operator guide.
+
+Do not create a top-level generic recovery framework, coordinator registry,
+workflow abstraction or new diagnostic platform.
+
+Expected documentation responsibilities include:
+
+- `docs/tools.md` or the repository-equivalent tool index;
+- exact command examples for every retained operator tool;
+- classification of each tool as read-only, dry-run, mutating or destructive;
+- expected prerequisites and outputs.
+
 ### state
 Run lifecycle state and state machine.
 

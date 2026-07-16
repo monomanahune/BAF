@@ -72,6 +72,7 @@ export async function executeExecutionPlan(
 ): Promise<ExecutionResult> {
   let requestedThreads = 0;
   let launchedThreads = 0;
+  const launchedPids: number[] = [];
 
   for (const item of plan.requests) {
     requestedThreads += item.request.threads;
@@ -100,13 +101,17 @@ export async function executeExecutionPlan(
       );
 
       if (pid === 0) {
+        for (const launchedPid of launchedPids) {
+          ns.kill(launchedPid);
+        }
         return {
           requestedThreads,
-          launchedThreads,
+          launchedThreads: 0,
           success: false,
         };
       }
 
+      launchedPids.push(pid);
       launchedThreads += allocation.threads;
     }
   }

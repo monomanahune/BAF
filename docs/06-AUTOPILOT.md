@@ -167,3 +167,44 @@ The Autopilot must not:
 - contain profile-transition rules.
 
 Early-game failures remain non-fatal to the control loop.
+
+## Functional recovery behavior
+
+Until Autopilot Functional Recovery v1 is validated, the normal loop must make
+capability activation and current progression phase visible.
+
+Conceptual loop:
+
+```text
+while(true)
+    refresh observations
+    resolve affordable RuntimeCapabilitySet
+    resolve current RunProgressionCycle
+    select target and execution mode together
+    invoke the corresponding existing manager or engine
+    invoke due progression actions through explicit domain boundaries
+    measure actual RAM use, XP rate and money rate
+    record concise operational diagnostics
+    sleep
+```
+
+The Autopilot must not import every optional subsystem eagerly when that import
+prevents useful earlier execution.
+
+Optional expensive capabilities must be invoked through boundaries that keep
+the base control loop launchable at the minimum practical RAM.
+
+Operational diagnostics must state at least:
+
+- current progression phase;
+- current tactical purpose;
+- selected target;
+- selected execution mode;
+- whether preparation is required;
+- allocated and actually used RAM;
+- active threads and hosts;
+- next progression action;
+- reason an action is blocked.
+
+The Autopilot must not repeatedly report Daedalus as the immediate bottleneck
+while an earlier augmentation progression cycle is active.

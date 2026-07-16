@@ -47,3 +47,6 @@ Repeat
 - Automatic strategic readiness must be assembled from fresh explicit observations and remain separate from approval and execution.
 - Automatic strategic execution must require an explicit approval policy, fresh readiness, domain-specific routing and final executor validation.
 - Fresh-BitNode autonomy requires an explicit early-game runtime phase that rapidly converts limited resources into normal tactical capability without turning Bootstrap into a second Autopilot.
+- Architectural completion requires demonstrated gameplay autonomy, not only implemented contracts, tests or diagnostic tools.
+- The active strategic objective must reflect the current profitable progression cycle rather than only the final BitNode destination.
+- Lightweight fallback execution must yield to preparation and higher-throughput money or XP engines as soon as measured runtime capability permits.

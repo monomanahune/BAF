@@ -136,3 +136,34 @@ export function findPath(ns: NS, target: string) : void {
   ns.tprint(`home -> ${path.join(" -> ")}`);
   ns.tprint(path.map((server) => `connect ${server}`).join("; "));
 }
+
+export function getNetworkPath(ns: NS, target: string): readonly string[] | null {
+  const visited = new Set<string>(["home"]);
+  const queue: string[] = ["home"];
+  const parents = new Map<string, string>();
+
+  while (queue.length > 0) {
+    const current = queue.shift();
+    if (!current) continue;
+    if (current === target) break;
+
+    for (const neighbor of [...ns.scan(current)].sort((a, b) => a.localeCompare(b))) {
+      if (visited.has(neighbor)) continue;
+      visited.add(neighbor);
+      parents.set(neighbor, current);
+      queue.push(neighbor);
+    }
+  }
+
+  if (!visited.has(target)) return null;
+  const path: string[] = [];
+  let current = target;
+  while (current !== "home") {
+    path.push(current);
+    const parent = parents.get(current);
+    if (!parent) return null;
+    current = parent;
+  }
+  path.reverse();
+  return Object.freeze(["home", ...path]);
+}

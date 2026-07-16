@@ -1140,6 +1140,109 @@ The phase ends through an explicit profile transition to `normal-runtime`.
 No process handoff is required because the full Autopilot remains active
 throughout the phase.
 
+### Autopilot Functional Recovery v1
+
+Autopilot Functional Recovery reconnects the existing tactical, strategic and
+execution components around one observable gameplay outcome:
+
+```text
+Autopilot launch
+        ↓
+Exploit all usable rooted RAM
+        ↓
+Select target and execution mode together
+        ↓
+Prepare when required
+        ↓
+Run the best affordable money or XP engine
+        ↓
+Acquire missing access capabilities
+        ↓
+Progress relevant factions
+        ↓
+Acquire an explicit augmentation portfolio
+        ↓
+Evaluate reset value
+        ↓
+Install and restart
+        ↓
+Resume productive execution
+```
+
+This milestone is a functional consolidation milestone.
+
+It must prefer correction, activation and simplification of existing
+components over introducing new generic orchestration layers.
+
+The Autopilot remains the single normal control loop, but it must now coordinate
+capabilities according to measured runtime affordability rather than waiting for
+one monolithic full-runtime threshold.
+
+Runtime capability activation is explicit and incremental:
+
+- lightweight distributed execution;
+- target preparation;
+- normal money or XP execution;
+- batch-capable execution when affordable;
+- strategic runtime when affordable;
+- Singularity-backed progression actions when available.
+
+Target selection and execution-mode selection are one coordinated tactical
+decision. A target is not considered optimal independently from:
+
+- its current security and money state;
+- the preparation cost;
+- the available execution engines;
+- the current distributed RAM;
+- measured XP or money throughput;
+- the active tactical purpose.
+
+`loop.js` is a fallback worker only. It must not remain authoritative when the
+PrepareEngine and higher-throughput money or XP engines are affordable.
+
+The active strategic objective must distinguish the long-term goal from the
+current run cycle. For a normal augmentation progression run, valid current
+objectives may include:
+
+- acquire missing access programs;
+- join a relevant faction;
+- increase relevant faction reputation;
+- acquire the next explicit augmentation portfolio;
+- prepare an augmentation reset;
+- install augmentations and restart;
+- resume post-reset progression.
+
+Daedalus and WorldDaemon remain long-term milestones and must not automatically
+become the active operational objective while earlier augmentation cycles are
+still economically and strategically required.
+
+The first recovery milestone may automate the following existing or minimally
+extended execution boundaries:
+
+- TOR and port-opening program acquisition;
+- safe faction invitation acceptance;
+- faction work selection and execution;
+- explicit augmentation portfolio purchasing;
+- reset-value evaluation;
+- guarded augmentation installation and restart.
+
+These responsibilities remain separated internally, but they are delivered and
+validated together because they form one real progression loop.
+
+The milestone must not introduce:
+
+- a new general-purpose Autopilot;
+- a FunctionalRecoveryCoordinator;
+- a new generic workflow engine;
+- another strategic comparison engine;
+- a new telemetry or history layer;
+- hidden weighted scores;
+- BitNode-5-specific hardcoding.
+
+Existing diagnostic tools required to operate or inspect the runtime must be
+indexed and documented with exact commands, arguments, mutation risk and
+expected output.
+
 ### Managers
 Orchestrate engines. Never execute scripts directly.
 

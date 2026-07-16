@@ -173,3 +173,30 @@ The full Autopilot remains active throughout this phase.
 
 The pipeline performs tactical progression only and introduces no strategic
 purchase or irreversible action.
+
+## Autopilot functional recovery pipeline
+
+```text
+Game and runtime observations
+→ RuntimeCapabilitySet
+→ RunProgressionCycle
+→ coordinated TargetExecutionDecision
+→ PrepareEngine when required
+→ MoneyEngine | XPEngine | BatchEngine | lightweight fallback
+→ progress measurement
+→ access-program plan/execution when required
+→ faction invitation/work plan/execution when required
+→ explicit augmentation portfolio planning/purchase
+→ reset assessment
+→ guarded installation and restart
+→ post-reset Bootstrap and productive runtime
+```
+
+This pipeline reuses existing boundaries and closes one real progression loop.
+
+`lightweight-fallback` is selected only when richer measured capabilities are
+unavailable.
+
+Every mutating step requires its own explicit plan, validation and result, but
+the milestone is accepted only when the complete gameplay journey works without
+manual intervention.

@@ -1,0 +1,72 @@
+# BAF operator tools
+
+Commands below are entered in the Bitburner terminal. Unless `--execute`,
+`--live-policy` or `--live-install` is explicitly present, diagnostic tools are
+read-only or dry-run.
+
+## Normal runtime entries
+
+| Script | Exact command | Risk | Purpose and expected output |
+|---|---|---|---|
+| `bootstrap.js` | `run bootstrap.js` | mutating | Starts the low-RAM Bootstrap and hands off to the full Autopilot when ready. |
+| `autopilot-v2.js` | `run autopilot-v2.js` | mutating | Starts the normal orchestration loop, tactical execution and optional runtimes. |
+| `progression-runtime.js` | `run progression-runtime.js` | mutating, install dry-run | Runs TOR/program, faction, portfolio and reset progression; installation is only validated. |
+| `progression-runtime.js` | `run progression-runtime.js --live-install` | destructive | Same progression cycle with explicit authorization to install augmentations and restart through `bootstrap.js`. |
+| `strategic-runtime.js` | `run strategic-runtime.js` | dry-run by default | Runs the optional advisory/readiness/Infrastructure runtime outside the base Autopilot import graph. |
+
+## Functional-recovery diagnostics
+
+| Script | Exact command and arguments | Risk | Expected output |
+|---|---|---|---|
+| `framework/tools/functional-recovery-status.js` | `run framework/tools/functional-recovery-status.js [homeReserve=32]` | read-only | Base/optional RAM cost, every `RuntimeCapability`, eligible/used hosts, actual RAM and threads, coordinated Money/XP target and mode. |
+| `framework/tools/early-game-runtime.js` | `run framework/tools/early-game-runtime.js --scenario=real` | dry-run | Current early-game observation, selected profile/target and distributed deployment plan. Add `--execute` to mutate workers. Synthetic scenarios: `8gb-home`, `16gb-home`, `no-external`, `multi-rooted`, `new-openers`, `normal-runtime`. |
+| `framework/tools/bootstrap-diagnostic.js` | `run framework/tools/bootstrap-diagnostic.js [homeRam] [reserve=2] [scenario] [usedRam=0]` | read-only | Bootstrap observation, stage, plan and handoff diagnostics. |
+| `framework/tools/augmentation-observation.js` | `run framework/tools/augmentation-observation.js` | read-only | Singularity capability status, ownership, faction offers and augmentation metadata. |
+| `framework/tools/augmentation-purchase-plan.js` | `run framework/tools/augmentation-purchase-plan.js "BitWire=1,Synaptic Enhancement Implant=1" [reserve=0] [money=current] [priceMultiplier=game]` | read-only | Exact prerequisite-aware `AugmentationPurchasePlan`. JSON target arrays are also accepted. |
+| `framework/tools/augmentation-strategic-opportunity.js` | `run framework/tools/augmentation-strategic-opportunity.js "BitWire=1" complete-bitnode acquire-augmentations progression [reserve=0] [money=current] [multiplier=game] [portfolioId] [requiredJustification]` | read-only | Portfolio applicability, plan and advisory opportunity traceability. |
+| `framework/tools/bitnode-progression-objectives.js` | `run framework/tools/bitnode-progression-objectives.js [goal=complete-bitnode] [scenario=""]` | read-only | Progression candidates and resolved objective. |
+
+## Infrastructure and strategic tools
+
+| Script | Exact command and arguments | Risk | Expected output |
+|---|---|---|---|
+| `framework/tools/infrastructure-report.js` | `run framework/tools/infrastructure-report.js` | read-only | Rooted/purchased/Home RAM and upgrade analysis. |
+| `framework/tools/infrastructure-opportunities.js` | `run framework/tools/infrastructure-opportunities.js [--budget=N] [--reserve=N] [--horizon=N]` | read-only | Infrastructure strategic opportunities. |
+| `framework/tools/purchased-server-plan.js` | `run framework/tools/purchased-server-plan.js [budget=current] [reserve=0]` | read-only | Deterministic purchased-server plan. |
+| `framework/tools/purchased-server-execute.js` | `run framework/tools/purchased-server-execute.js [--budget=N] [--reserve=N] [--prefix=pserv] [--abort-on-first-failure]` | dry-run | Validates the current purchased-server plan. Add `--execute` for live purchases/replacements. |
+| `framework/tools/infrastructure-strategic-execute.js` | `run framework/tools/infrastructure-strategic-execute.js [--budget=N] [--reserve=N] [--prefix=pserv] [--evaluated-at=N] [--max-handoff-age-ms=N] [--abort-on-first-failure]` | dry-run | Manual handoff through the Infrastructure adapter. Add `--execute` for mutation. |
+| `framework/tools/strategic-runtime-advisory.js` | `run framework/tools/strategic-runtime-advisory.js [--goal=complete-bitnode] [--reserve=N] [--horizon=N] [--interval=N] [--retry=N] [--disabled]` | read-only | One scheduled runtime advisory cycle. |
+| `framework/tools/strategic-runtime-readiness.js` | `run framework/tools/strategic-runtime-readiness.js [scenario=ready]` | read-only | Runtime readiness scenarios and diagnostics. |
+| `framework/tools/strategic-runtime-execute-infrastructure.js` | `run framework/tools/strategic-runtime-execute-infrastructure.js [--scenario=approved] [--budget=N] [--reserve=N] [--prefix=baf-strategy] [--abort-on-first-failure]` | dry-run | Controlled approval/gateway/adapter diagnostic. Live mutation requires both `--execute --live-policy`. |
+| `framework/tools/strategic-runtime-history.js` | `run framework/tools/strategic-runtime-history.js [--view=summary|latest|details|transitions|failures] [--limit=N] [--status=STATUS] [--max=N] [--retain-not-due] [--size] [--synthetic]` | read-only | Bounded process-local strategic history. `--clear=CONFIRM` clears only this store instance. |
+| `framework/tools/strategic-advisory-cycle.js` | `run framework/tools/strategic-advisory-cycle.js [scenario=ready]` | read-only | End-to-end advisory scenario. |
+| `framework/tools/strategic-readiness.js` | `run framework/tools/strategic-readiness.js [scenario=ready]` | read-only | Generic readiness evaluator scenario. |
+| `framework/tools/strategic-execution-gateway.js` | `run framework/tools/strategic-execution-gateway.js [scenario=valid]` | read-only | Approval-to-handoff validation scenario. |
+
+## Tactical and legacy diagnostics
+
+| Script | Exact command and arguments | Risk | Expected output |
+|---|---|---|---|
+| `framework/tools/progress-eta.js` | `run framework/tools/progress-eta.js [hack|money] [target=9000] [sampleSeconds=60]` | read-only, waits | Samples progress and prints ETA. |
+| `framework/tools/progress-monitor.js` | `run framework/tools/progress-monitor.js [interval=60] [hackTarget=9000] [moneyTarget=0] [daedalusRepTarget=0]` | read-only, continuous | Periodic progress snapshots. |
+| `framework/tools/xp-profiler.js` | `run framework/tools/xp-profiler.js` | read-only, waits | XP throughput profile. |
+| `tools/analyze-target.js` | `run tools/analyze-target.js [target=n00dles]` | read-only | Detailed target timings and values. |
+| `tools/debug-target.js` | `run tools/debug-target.js [money|xp|balanced]` | read-only | Target score diagnostics. |
+| `tools/find-best-target.js` | `run tools/find-best-target.js [money|xp|balanced]` | read-only | Best target under the requested score. |
+| `tools/targets.js` | `run tools/targets.js` | read-only | Target list. |
+| `tools/find-path.js` | `run tools/find-path.js [target=CSEC]` | read-only | Deterministic connection path. |
+| `tools/root-all.js` | `run tools/root-all.js` | mutating | Roots every currently rootable server. |
+| `tools/snapshot.js` | `run tools/snapshot.js` | read-only | Current game snapshot. |
+| `tools/augmentation-planner.js` | `run tools/augmentation-planner.js [includeNeuroFlux=false]` | read-only | Legacy augmentation analysis; normal runtime uses the typed observer/planner instead. |
+
+## Tests
+
+Run the Bitburner suite with:
+
+```text
+run framework/tests/run-all.js
+```
+
+The suite mutates only fake test state unless an individual test explicitly
+documents otherwise. A launch failure usually means insufficient Home RAM or a
+missing transpiled dependency.

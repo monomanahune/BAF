@@ -40,75 +40,83 @@
 * Strategic Runtime Diagnostics and History v1
 * Strategic Runtime Readiness Integration v1
 * Controlled Strategic Approval and Infrastructure Execution Integration v1
+* Early Game Runtime Progression v1 implementation
 
 ## In Progress
 
-### Early Game Runtime Progression v1
+### Autopilot Functional Recovery v1
+
+Purpose:
+
+Restore the primary product outcome before adding more architecture:
+
+```text
+From an Autopilot-capable run state, progress autonomously through one complete
+augmentation cycle and resume productive execution after reset.
+```
 
 Definition of completion:
 
-* activates automatically after Bootstrap handoff while runtime maturity is
-  below `normal-runtime`;
-* observes Home RAM, external rooted RAM, rootability, hacking level, available
-  port programs, active workers and component RAM costs;
-* resolves one explicit deterministic runtime maturity profile;
-* supports `minimal`, `distributed-lightweight`, `tactical-ready` and
-  `normal-runtime` profiles;
-* adapts existing tactical ExecutionPolicy without introducing a second
-  Autopilot;
-* selects one deterministic early-game target through explicit XP, money or
-  balanced policy;
-* deploys lightweight workers across all eligible rooted hosts;
-* preserves configured Home reserve and per-host RAM constraints;
-* roots and redeploys idempotently as capability grows;
-* changes targets only under explicit validity or measurable-improvement rules;
-* reuses existing managers, engines, scheduler and execution boundaries;
-* justifies every lightweight-specific component with measured RAM costs;
-* transitions explicitly to normal runtime;
-* performs no strategic purchase, TOR/program purchase, Home upgrade,
-  augmentation mutation or reset;
-* includes isolated tests and one runtime diagnostic/simulation tool.
+* base Autopilot launch RAM is measured and reduced or modularized so useful
+  capabilities activate progressively rather than through one monolithic
+  threshold;
+* actual RAM use, host count, thread count and execution mode are observable;
+* target and execution mode are selected together;
+* `loop.js` or equivalent lightweight execution is fallback-only;
+* targets are prepared through PrepareEngine when required;
+* MoneyEngine, XPEngine and batch execution activate as soon as their measured
+  prerequisites are satisfied;
+* all eligible rooted hosts are used without consuming Home reserve;
+* the active operational objective follows a repeatable augmentation
+  progression cycle rather than jumping directly to Daedalus;
+* TOR and required port-opening programs are acquired automatically when the
+  required capability is available and policy allows it;
+* newly rootable servers are incorporated automatically;
+* relevant faction invitations and faction work are handled automatically;
+* one explicit augmentation portfolio is purchased through the existing
+  AugmentationPurchasePlan boundary;
+* reset value is evaluated explicitly;
+* augmentation installation and restart are guarded and traceable;
+* productive execution resumes after reset without manual script launches;
+* all retained diagnostic and manual tools are indexed with exact commands,
+  arguments, prerequisites, mutation risk and expected output;
+* no new generic coordinator, workflow engine, telemetry layer or opaque score
+  is introduced.
 
 Completion gate:
 
-* all existing and dedicated tests passing;
-* post-reset runtime progresses without manual worker launches;
-* all eligible rooted hosts are demonstrably used;
-* XP and money progression improve over the current Bootstrap-only behavior;
-* Home reserve and duplicate-worker protections are validated;
-* profile transition to normal runtime is observed;
-* RAM, deployment and progression metrics are measured;
-* architecture review confirms that Bootstrap remains minimal and Autopilot
-  contains orchestration only.
-
+* all existing and dedicated tests pass;
+* one real BN5 or equivalent run demonstrates target preparation followed by a
+  richer execution engine;
+* actual throughput is compared with the previous persistent lightweight-loop
+  behavior;
+* no manual TOR, program, faction work, augmentation purchase, installation,
+  reset or worker launch is required in the demonstrated cycle;
+* one post-reset restart resumes productive execution;
+* every manual intervention, if any, is treated as a failed completion gate;
+* architecture review confirms that existing components were activated or
+  minimally extended rather than wrapped in new abstraction layers.
 
 ## Next Milestone
 
-Complete Early Game Runtime Progression v1.
+Complete Autopilot Functional Recovery v1.
 
 ## Next Major Milestone
 
-Validate one complete fresh-BitNode autonomous runtime path:
-
-```text
-Bootstrap
-→ Early Game Runtime Progression
-→ Normal tactical runtime
-→ Strategic runtime
-```
+Run sustained autonomous validation only after the functional recovery gate is
+satisfied.
 
 ## Following Milestone
 
-After sustained validation, decide between:
+Choose exactly one next expansion from evidence gathered during the recovered
+run:
 
-1. Early Program Acquisition strategic domain;
-2. Augmentation purchase execution architecture;
-3. Augmentation installation and reset architecture.
+1. broader augmentation portfolio strategy;
+2. additional reset optimization;
+3. another strategic domain.
 
-No parallel milestone should start before early-game autonomy is stable.
-
-The first integration remains conservative and observable.
-
+No new strategic domain or passive validation layer starts before the recovery
+milestone is complete.
 
 ## Future Strategic Domains
 

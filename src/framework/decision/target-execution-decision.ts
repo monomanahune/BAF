@@ -1,0 +1,274 @@
+import type { NS } from "@ns";
+import { calculateBatchThreads } from "../common/batching";
+import { getTargetScores } from "../common/targeting";
+import type { RuntimeCapabilitySet } from "../context/runtime-capability";
+import { getRuntimeCapability } from "../context/runtime-capability";
+
+export type TacticalPurpose = "money" | "xp";
+export type TacticalExecutionMode =
+  | "lightweight-fallback"
+  | "prepare"
+  | "money-engine"
+  | "xp-engine"
+  | "batch";
+
+export interface TargetExecutionCandidate {
+  readonly target: string;
+  readonly mode: TacticalExecutionMode;
+  readonly prepared: boolean;
+  readonly preparationRam: number;
+  readonly ramRequirement: number;
+  readonly expectedMoneyPerSecond: number;
+  readonly expectedXpPerSecond: number;
+  readonly score: number;
+  readonly explanation: string;
+}
+
+export interface TargetExecutionDecision {
+  readonly tacticalPurpose: TacticalPurpose;
+  readonly target: string | null;
+  readonly executionMode: TacticalExecutionMode | null;
+  readonly preparationRequired: boolean;
+  readonly expectedMoneyPerSecond: number;
+  readonly expectedXpPerSecond: number;
+  readonly ramRequirement: number;
+  readonly availableRam: number;
+  readonly candidates: readonly TargetExecutionCandidate[];
+  readonly exclusions: readonly { readonly target: string; readonly reason: string }[];
+  readonly explanation: string;
+}
+
+export interface TargetExecutionDecisionOptions {
+  readonly purpose: TacticalPurpose;
+  readonly availableRam: number;
+  readonly capabilities: RuntimeCapabilitySet;
+  readonly moneyThreshold?: number;
+  readonly securityTolerance?: number;
+}
+
+export function selectTargetExecutionDecision(
+  ns: NS,
+  options: TargetExecutionDecisionOptions
+): TargetExecutionDecision {
+  const moneyThreshold = options.moneyThreshold ?? 0.95;
+  const securityTolerance = options.securityTolerance ?? 1;
+  const candidates: TargetExecutionCandidate[] = [];
+  const exclusions: { target: string; reason: string }[] = [];
+
+  for (const score of getTargetScores(ns).sort((a, b) => a.server.localeCompare(b.server))) {
+    try {
+      const candidate = evaluateTarget(
+        ns,
+        score.server,
+        score.moneyScore,
+        score.xpScore,
+        options,
+        moneyThreshold,
+        securityTolerance
+      );
+      if (candidate) candidates.push(candidate);
+      else exclusions.push({ target: score.server, reason: "No affordable compatible execution mode." });
+    } catch (error) {
+      exclusions.push({
+        target: score.server,
+        reason: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  candidates.sort(compareCandidates);
+  exclusions.sort((a, b) => a.target.localeCompare(b.target));
+  const selected = candidates[0] ?? null;
+
+  return Object.freeze({
+    tacticalPurpose: options.purpose,
+    target: selected?.target ?? null,
+    executionMode: selected?.mode ?? null,
+    preparationRequired: selected?.mode === "prepare",
+    expectedMoneyPerSecond: selected?.expectedMoneyPerSecond ?? 0,
+    expectedXpPerSecond: selected?.expectedXpPerSecond ?? 0,
+    ramRequirement: selected?.ramRequirement ?? 0,
+    availableRam: options.availableRam,
+    candidates: Object.freeze(candidates),
+    exclusions: Object.freeze(exclusions.map((entry) => Object.freeze(entry))),
+    explanation: selected
+      ? `Selected ${selected.target} with ${selected.mode}; target and engine were evaluated together.`
+      : "No target and execution mode pair is currently affordable.",
+  });
+}
+
+function evaluateTarget(
+  ns: NS,
+  target: string,
+  moneyScore: number,
+  xpScore: number,
+  options: TargetExecutionDecisionOptions,
+  moneyThreshold: number,
+  securityTolerance: number
+): TargetExecutionCandidate | null {
+  const maxMoney = ns.getServerMaxMoney(target);
+  const currentMoney = ns.getServerMoneyAvailable(target);
+  const minSecurity = ns.getServerMinSecurityLevel(target);
+  const currentSecurity = ns.getServerSecurityLevel(target);
+  const moneyRatio = currentMoney / Math.max(1, maxMoney);
+  const securityDelta = Math.max(0, currentSecurity - minSecurity);
+  const prepared = moneyRatio >= moneyThreshold && securityDelta <= securityTolerance;
+  const hackTimeSeconds = Math.max(0.001, ns.getHackTime(target) / 1000);
+  const weakenTimeSeconds = Math.max(0.001, ns.getWeakenTime(target) / 1000);
+  const chance = ns.hackAnalyzeChance(target);
+  const hackFraction = Math.max(0, ns.hackAnalyze(target));
+  const expectedMoneyPerSecond = maxMoney * hackFraction * chance / hackTimeSeconds;
+  const expectedXpPerSecond = Math.max(0.001, xpScore) / weakenTimeSeconds;
+  const preparationRam = estimatePreparationRam(ns, target, moneyRatio, securityDelta);
+
+  if (options.purpose === "xp") {
+    const normalXp = getRuntimeCapability(options.capabilities, "normal-xp-execution");
+    if (normalXp?.available && (normalXp.measuredRamCost ?? Infinity) <= options.availableRam) {
+      return candidate(
+        target,
+        "xp-engine",
+        prepared,
+        preparationRam,
+        normalXp.measuredRamCost ?? 0,
+        0,
+        expectedXpPerSecond,
+        xpScore,
+        "Normal XP engine is available and affordable."
+      );
+    }
+
+    return fallbackCandidate(options, target, prepared, preparationRam, expectedMoneyPerSecond, expectedXpPerSecond, xpScore);
+  }
+
+  const preparation = getRuntimeCapability(options.capabilities, "target-preparation");
+  if (!prepared && preparation?.available && preparationRam <= options.availableRam) {
+    const preparationPenalty = 1 + preparationRam / Math.max(options.availableRam, 1);
+    return candidate(
+      target,
+      "prepare",
+      false,
+      preparationRam,
+      Math.max(preparation.measuredRamCost ?? 0, Math.min(preparationRam, options.availableRam)),
+      expectedMoneyPerSecond,
+      0,
+      moneyScore / preparationPenalty,
+      `Target needs preparation: money ${(moneyRatio * 100).toFixed(1)}%, security +${securityDelta.toFixed(2)}.`
+    );
+  }
+
+  if (prepared && batchFits(ns, target, options.availableRam) && getRuntimeCapability(options.capabilities, "atomic-batch-execution")?.available) {
+    return candidate(
+      target,
+      "batch",
+      true,
+      0,
+      estimateBatchRam(ns, target),
+      expectedMoneyPerSecond * 1.25,
+      0,
+      moneyScore * 1.25,
+      "Prepared target and a complete atomic batch fit the current allocation."
+    );
+  }
+
+  const normalMoney = getRuntimeCapability(options.capabilities, "normal-money-execution");
+  if (prepared && normalMoney?.available && (normalMoney.measuredRamCost ?? Infinity) <= options.availableRam) {
+    return candidate(
+      target,
+      "money-engine",
+      true,
+      0,
+      normalMoney.measuredRamCost ?? 0,
+      expectedMoneyPerSecond,
+      0,
+      moneyScore,
+      "Prepared target and normal money engine are affordable."
+    );
+  }
+
+  return fallbackCandidate(options, target, prepared, preparationRam, expectedMoneyPerSecond, expectedXpPerSecond, moneyScore);
+}
+
+function fallbackCandidate(
+  options: TargetExecutionDecisionOptions,
+  target: string,
+  prepared: boolean,
+  preparationRam: number,
+  expectedMoneyPerSecond: number,
+  expectedXpPerSecond: number,
+  score: number
+): TargetExecutionCandidate | null {
+  const fallback = getRuntimeCapability(options.capabilities, "distributed-lightweight-execution");
+  if (!fallback?.available || (fallback.measuredRamCost ?? Infinity) > options.availableRam) return null;
+
+  return candidate(
+    target,
+    "lightweight-fallback",
+    prepared,
+    preparationRam,
+    fallback.measuredRamCost ?? 0,
+    expectedMoneyPerSecond * 0.2,
+    expectedXpPerSecond * 0.2,
+    score * 0.2,
+    "Richer required engines are unavailable or unaffordable; lightweight fallback is explicit."
+  );
+}
+
+function estimatePreparationRam(ns: NS, target: string, moneyRatio: number, securityDelta: number): number {
+  const weakenRam = ns.getScriptRam("weaken-once.js", "home");
+  const growRam = ns.getScriptRam("grow-once.js", "home");
+  const weakenThreads = Math.ceil(securityDelta / Math.max(ns.weakenAnalyze(1), 0.0001));
+  const growMultiplier = Math.max(1.01, 1 / Math.max(moneyRatio, 0.0001));
+  const growThreads = Number.isFinite(growMultiplier)
+    ? Math.max(0, Math.ceil(ns.growthAnalyze(target, growMultiplier)))
+    : 0;
+  return weakenThreads * weakenRam + growThreads * growRam;
+}
+
+function estimateBatchRam(ns: NS, target: string): number {
+  const threads = calculateBatchThreads(ns, target, { hackMoneyRatio: 0.03 });
+  return threads.hackThreads * ns.getScriptRam("hack-once.js", "home")
+    + threads.growThreads * ns.getScriptRam("grow-once.js", "home")
+    + (threads.weaken1Threads + threads.weaken2Threads) * ns.getScriptRam("weaken-once.js", "home");
+}
+
+function batchFits(ns: NS, target: string, availableRam: number): boolean {
+  const ram = estimateBatchRam(ns, target);
+  return ram > 0 && ram <= availableRam;
+}
+
+function candidate(
+  target: string,
+  mode: TacticalExecutionMode,
+  prepared: boolean,
+  preparationRam: number,
+  ramRequirement: number,
+  expectedMoneyPerSecond: number,
+  expectedXpPerSecond: number,
+  score: number,
+  explanation: string
+): TargetExecutionCandidate {
+  return Object.freeze({
+    target,
+    mode,
+    prepared,
+    preparationRam,
+    ramRequirement,
+    expectedMoneyPerSecond,
+    expectedXpPerSecond,
+    score,
+    explanation,
+  });
+}
+
+function compareCandidates(a: TargetExecutionCandidate, b: TargetExecutionCandidate): number {
+  if (b.score !== a.score) return b.score - a.score;
+  if (modeRank(b.mode) !== modeRank(a.mode)) return modeRank(b.mode) - modeRank(a.mode);
+  return a.target.localeCompare(b.target);
+}
+
+function modeRank(mode: TacticalExecutionMode): number {
+  if (mode === "batch") return 5;
+  if (mode === "money-engine" || mode === "xp-engine") return 4;
+  if (mode === "prepare") return 3;
+  return 1;
+}

@@ -576,6 +576,71 @@ The v1 implementation is complete only when tests cover:
 - tactical continuation after deployment failure;
 - absence of strategic purchases and Bootstrap mutation.
 
+## Autopilot Functional Recovery
+
+Functional recovery work must:
+
+- begin from observed real-run failures;
+- prefer wiring or correcting existing components;
+- measure actual RAM use rather than only configured allocation;
+- select target and execution mode together;
+- treat lightweight loops as fallback only;
+- invoke PrepareEngine before money exploitation when target state requires it;
+- activate normal money, XP and batch engines as soon as measured capability
+  permits;
+- use all eligible rooted execution hosts;
+- keep long-term goal and current repeatable progression phase separate;
+- automate access programs, faction progression, explicit augmentation
+  purchasing and guarded reset through distinct typed boundaries;
+- preserve financial reserve and final pre-mutation validation;
+- document every retained operator tool;
+- prove behavior through one real run.
+
+Functional recovery work must not:
+
+- introduce a new generic coordinator or workflow engine;
+- add another strategic decision engine;
+- add a new diagnostic history subsystem;
+- declare completion from unit tests alone;
+- keep tools without discoverable documentation;
+- hard-code BN5, Daedalus, one faction, one target or one server;
+- infer reset value from augmentation count alone;
+- install augmentations without explicit restart configuration;
+- hide manual intervention in acceptance evidence.
+
+The milestone is complete only when a real run demonstrates, without manual
+intervention:
+
+- productive execution after Autopilot launch;
+- measured use of all eligible rooted RAM;
+- preparation followed by a richer engine when affordable;
+- automatic TOR and required program acquisition when Singularity permits;
+- automatic rooting expansion after program acquisition;
+- safe faction invitation acceptance and faction work;
+- purchase of one explicit augmentation portfolio;
+- explicit reset assessment;
+- guarded installation and restart;
+- resumed productive execution after reset.
+
+Required tests include:
+
+- capability activation under several Home RAM levels;
+- fallback-to-prepare transition;
+- prepare-to-money transition;
+- XP and money mode selection;
+- batch activation and atomic allocation;
+- actual-versus-allocated RAM accounting;
+- target/mode coordinated selection;
+- access-program budget and reserve handling;
+- faction work applicability and stop conditions;
+- exact augmentation plan execution;
+- partial purchase failure preservation;
+- reset continue/prepare/ready states;
+- installation guard and restart script validation;
+- no Daedalus immediate objective during an earlier active cycle;
+- complete post-reset resume scenario;
+- tool documentation coverage.
+
 ## Strategic Runtime Advisory Integration
 
 Runtime strategic integration components must use explicit cadence, immutable

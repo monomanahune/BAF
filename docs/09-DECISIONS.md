@@ -1523,3 +1523,88 @@ It does not modify Bootstrap stage logic and introduces no second Autopilot.
 - Early Program Acquisition may later be introduced as a separate strategic
   domain.
 - Augmentation execution remains deferred until early-game autonomy is stable.
+
+## Decision 0035
+
+Functional gameplay autonomy takes precedence over further architectural
+expansion, and milestone completion requires a demonstrated end-to-end run.
+
+### Context
+
+The framework contains extensive tactical, strategic, readiness, approval,
+execution and diagnostic architecture.
+
+A real BN5 run nevertheless required manual intervention for:
+
+- TOR acquisition;
+- port-opening program acquisition;
+- faction work;
+- augmentation purchases;
+- effective tactical script launches.
+
+The Autopilot continued running a lightweight loop on `foodnstuff` despite
+substantial available RAM and existing Prepare, Money, XP and batch
+capabilities.
+
+It also reported Daedalus as the money bottleneck while the practical current
+progression need was to accumulate augmentations, reset and repeat.
+
+This demonstrates that implemented architecture and isolated tests do not by
+themselves prove usable autonomy.
+
+Proceeding with passive end-to-end validation or another domain would measure
+or extend a functionally incomplete system.
+
+### Decision
+
+Suspend passive Fresh BitNode Autonomous Runtime Validation and further domain
+expansion.
+
+Promote Autopilot Functional Recovery v1 as the sole active milestone.
+
+The milestone must reconnect and minimally extend existing components to
+deliver one complete augmentation progression cycle:
+
+```text
+productive tactical execution
+→ access capability acquisition
+→ faction progression
+→ explicit augmentation portfolio purchase
+→ reset assessment
+→ guarded installation and restart
+→ productive post-reset execution
+```
+
+Target selection and execution-mode selection become one coordinated tactical
+decision.
+
+Lightweight loops are fallback-only and must yield to preparation and richer
+engines as soon as measured capabilities permit.
+
+The active operational objective follows an explicit repeatable progression
+cycle. Daedalus and WorldDaemon remain long-term milestones and cannot override
+unsatisfied earlier augmentation-cycle objectives.
+
+Completion requires evidence from one real run with no hidden manual actions.
+Tests, tools and documentation remain necessary but are not sufficient.
+
+The implementation must prefer correction and activation of existing
+components over new generic layers.
+
+No FunctionalRecoveryCoordinator, generic workflow engine, new strategic
+engine or telemetry platform is introduced.
+
+All retained tools must be discoverable through one documented index.
+
+### Consequences
+
+- The roadmap is driven again by the product goal of autonomous BitNode
+  progression.
+- Existing abstractions must demonstrate operational value.
+- Early-game, tactical and strategic transitions are reviewed together.
+- TOR, programs, faction work, augmentation purchase and reset become immediate
+  functional priorities.
+- Passive validation is deferred until the runtime performs the correct
+  gameplay journey.
+- Future milestones require real-run evidence, not only architectural
+  completeness.

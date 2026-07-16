@@ -1,219 +1,224 @@
 import type { NS } from "@ns";
-
-// Current framework entry point.
+import { observeRuntimeCapabilities } from "./framework/context/runtime-capability";
+import {
+  selectTargetExecutionDecision,
+  type TargetExecutionDecision,
+} from "./framework/decision/target-execution-decision";
+import { EarlyGameRuntimeCoordinator } from "./framework/early-game/early-game-runtime-coordinator";
+import { createDefaultEarlyGameRuntimeConfiguration } from "./framework/early-game/early-game-runtime-model";
 import { runInfrastructureManager } from "./framework/managers/infrastructure-manager";
+import { runMoneyManager } from "./framework/managers/money-manager";
+import { ensureOptionalRuntime } from "./framework/managers/optional-runtime-manager";
 import {
   allocateRuntimeRam,
   stopManagedRuntimeScripts,
 } from "./framework/managers/runtime-manager";
-import { selectAutopilotTargets } from "./framework/managers/target-manager";
-import { isMoneyTargetPrepared, runMoneyManager } from "./framework/managers/money-manager";
 import { runXpManager } from "./framework/managers/xp-manager";
-import { runShareManager } from "./framework/managers/share-manager";
-import { manageFaction } from "./framework/managers/faction-manager";
-import { determineRunState } from "./framework/state/run-state-machine";
-import { GameContext } from "./framework/context/game-context"; 
-import { analyzeBottleneck } from "./framework/decision/bottleneck-analyzer"
-import { createDefaultStrategicRuntimeConfiguration } from "./framework/runtime-integration/strategic-runtime-model";
-import { StrategicRuntimeScheduler } from "./framework/runtime-integration/strategic-runtime-scheduler";
-import { StrategicRuntimeInputAssembler } from "./framework/runtime-integration/strategic-runtime-input-assembler";
-import { StrategicRuntimeCoordinator } from "./framework/runtime-integration/strategic-runtime-coordinator";
-import { NsStrategicRuntimeDiagnosticsSink } from "./framework/runtime-integration/strategic-runtime-diagnostics";
-import { getStrategicRuntimeHistoryStore } from "./framework/runtime-integration/strategic-runtime-history-singleton";
-import {
-  createDefaultStrategicRuntimeReadinessConfiguration,
-} from "./framework/runtime-integration/strategic-runtime-readiness-model";
-import { StrategicRuntimeReadinessInputAssembler } from "./framework/runtime-integration/strategic-runtime-readiness-input-assembler";
-import { StrategicRuntimeReadinessCoordinator } from "./framework/runtime-integration/strategic-runtime-readiness-coordinator";
-import { NsStrategicRuntimeReadinessDiagnosticsSink } from "./framework/runtime-integration/strategic-runtime-readiness-diagnostics";
-import { createDefaultStrategicRuntimeApprovalPolicy } from "./framework/runtime-integration/strategic-runtime-approval-model";
-import { StrategicRuntimeApprovalPolicyEvaluator } from "./framework/runtime-integration/strategic-runtime-approval-policy";
-import { StrategicRuntimeExecutionCoordinator } from "./framework/runtime-integration/strategic-runtime-execution-coordinator";
-import { NsStrategicRuntimeExecutionDiagnosticsSink } from "./framework/runtime-integration/strategic-runtime-execution-diagnostics";
-import { StrategicExecutionReadinessEvaluator } from "./framework/strategy/strategic-execution-readiness";
-import { StrategicExecutionGateway } from "./framework/strategy/strategic-execution-gateway";
-import { InfrastructureStrategicExecutionAdapter } from "./framework/infrastructure/infrastructure-strategic-execution-adapter";
-import { executePurchasedServerPlan } from "./framework/infrastructure/purchased-server-executor";
-import { EarlyGameRuntimeCoordinator } from "./framework/early-game/early-game-runtime-coordinator";
-import { createDefaultEarlyGameRuntimeConfiguration } from "./framework/early-game/early-game-runtime-model";
+import { ACCESS_PROGRAMS } from "./framework/progression/access-program";
 
+const HOME_RESERVED_RAM = 32;
 const MANAGED_SCRIPTS = [
   "loop.js",
+  "farm.js",
   "farm-xp.js",
   "share-ram-loop.js",
   "hack-once.js",
   "grow-once.js",
   "weaken-once.js",
   "batch-manager.js",
-  "bootstrap.js",
   "prepare.js",
-  "farm.js",
-]; 
+];
 
 export async function main(ns: NS): Promise<void> {
-
-  let lastSignature = "";
-  const strategicRuntimeConfiguration = createDefaultStrategicRuntimeConfiguration();
-  const strategicRuntimeCoordinator = new StrategicRuntimeCoordinator(
-    strategicRuntimeConfiguration,
-    new StrategicRuntimeScheduler(),
-    new StrategicRuntimeInputAssembler(ns, strategicRuntimeConfiguration),
-    new NsStrategicRuntimeDiagnosticsSink(ns)
-  );
-  const strategicRuntimeHistoryStore = getStrategicRuntimeHistoryStore();
-  const strategicRuntimeReadinessConfiguration = createDefaultStrategicRuntimeReadinessConfiguration();
-  const strategicRuntimeReadinessDiagnostics = new NsStrategicRuntimeReadinessDiagnosticsSink(ns);
-  const strategicRuntimeReadinessCoordinator = new StrategicRuntimeReadinessCoordinator(
-    new StrategicRuntimeReadinessInputAssembler(
-      ns,
-      strategicRuntimeConfiguration,
-      strategicRuntimeReadinessConfiguration
-    ),
-    new StrategicExecutionReadinessEvaluator(),
-    strategicRuntimeReadinessConfiguration
-  );
-  const strategicRuntimeExecutionDiagnostics = new NsStrategicRuntimeExecutionDiagnosticsSink(ns);
-  const strategicRuntimeExecutionCoordinator = new StrategicRuntimeExecutionCoordinator(
-    createDefaultStrategicRuntimeApprovalPolicy(),
-    new StrategicRuntimeApprovalPolicyEvaluator(),
-    new StrategicExecutionGateway(),
-    new InfrastructureStrategicExecutionAdapter(),
-    (plan, options) => executePurchasedServerPlan(ns, plan, options),
-    strategicRuntimeHistoryStore
-  );
-  const earlyGameRuntimeCoordinator = new EarlyGameRuntimeCoordinator(
+  const earlyGame = new EarlyGameRuntimeCoordinator(
     ns,
-    createDefaultEarlyGameRuntimeConfiguration()
+    createDefaultEarlyGameRuntimeConfiguration({ homeReserve: HOME_RESERVED_RAM })
   );
+  let lastSignature = "";
 
   while (true) {
     runInfrastructureManager(ns);
 
-    const ctx = new GameContext(ns);
-    const state = determineRunState(ns, ctx);
-    const bottleneck = analyzeBottleneck(ns, ctx);
-
-    ns.tprint(
-      `[BOTTLENECK] ${bottleneck.bottleneck} | ${bottleneck.reason}`
-    );
-
-    const policy = {
-      moneyRatio: bottleneck.policy.moneyRatio,
-      xpRatio: bottleneck.policy.xpRatio,
-      shareRatio: bottleneck.policy.shareRatio,
-      homeReservedRam: 32,
-    };
-
-    await manageFaction(ns, {
-      preferredFaction: bottleneck.policy.preferredFaction,
-    });
-
-    ns.tprint(`[STATE] ${state.phase} | ${state.reason}`);
-    ns.tprint(`[BOTTLENECK] ${bottleneck.bottleneck} | ${bottleneck.reason}`);
-
-    const earlyGameResult = await earlyGameRuntimeCoordinator.runIfEarlyGame();
+    const earlyResult = await earlyGame.runIfEarlyGame();
     ns.print(
-      `[EARLY] status=${earlyGameResult.status} ` +
-      `profile=${earlyGameResult.profileResolution.selectedProfile?.id ?? "none"} ` +
-      `target=${earlyGameResult.targetResult?.selectedTarget ?? "none"} ` +
-      `threads=${earlyGameResult.deploymentPlan?.totalThreads ?? 0} ` +
-      `rooted=${earlyGameResult.rootedCount} | ${earlyGameResult.explanation}`
+      `[EARLY] status=${earlyResult.status} profile=${earlyResult.profileResolution.selectedProfile?.id ?? "none"} ` +
+      `target=${earlyResult.targetResult?.selectedTarget ?? "none"} threads=${earlyResult.deploymentPlan?.totalThreads ?? 0}`
     );
-    if (earlyGameResult.status !== "normal-runtime-reached") {
+    if (earlyResult.status !== "normal-runtime-reached") {
       await ns.sleep(60_000);
       continue;
     }
 
+    const policy = createTacticalPolicy(ns);
+    const launchCapabilities = observeRuntimeCapabilities(ns, {
+      homeReservedRam: HOME_RESERVED_RAM,
+      reclaimableScripts: MANAGED_SCRIPTS,
+    });
+    const singularityAvailable = launchCapabilities.capabilities
+      .find((capability) => capability.id === "singularity-observation")?.available === true;
+    const strategicAvailable = launchCapabilities.capabilities
+      .find((capability) => capability.id === "strategic-runtime")?.available === true;
+    const progressionRuntime = singularityAvailable
+      ? await ensureOptionalRuntime(ns, {
+          script: "progression-runtime.js",
+          args: ["--live-install"],
+          homeReservedRam: HOME_RESERVED_RAM,
+          explanation: "Progression runtime launched with explicit live installation authorization.",
+        })
+      : unavailableOptionalRuntime("progression-runtime.js", "Required Singularity observation is unavailable.");
+    const strategicRuntime = strategicAvailable
+      ? await ensureOptionalRuntime(ns, {
+          script: "strategic-runtime.js",
+          args: [],
+          homeReservedRam: HOME_RESERVED_RAM,
+          explanation: "Optional strategic runtime launched outside the tactical base entry.",
+        })
+      : unavailableOptionalRuntime("strategic-runtime.js", "Measured strategic runtime is unavailable or unaffordable.");
+
     const allocation = allocateRuntimeRam(ns, policy, MANAGED_SCRIPTS);
-
-    const { moneyTarget, xpTarget } = selectAutopilotTargets(ns);
-
-    const moneyRam = allocation.money.ram;
-    const xpRam = allocation.xp.ram;
-    const shareRam = allocation.share.ram;
-
-    ns.tprint(
-      `[AUTO] money=${moneyTarget} xp=${xpTarget} ` +
-      `ram=${moneyRam.toFixed(1)}/${xpRam.toFixed(1)}/${shareRam.toFixed(1)}`
-    );
-
-    const prepared = isMoneyTargetPrepared(ns, moneyTarget, 0.95, 1);
-
-    const signature = JSON.stringify({ 
-      moneyTarget,
-      xpTarget,
-      prepared,
-      moneyRam: bucket(moneyRam),
-      xpRam: bucket(xpRam),
-      shareRam: bucket(shareRam),
+    const capabilities = observeRuntimeCapabilities(ns, {
+      homeReservedRam: HOME_RESERVED_RAM,
+      reclaimableScripts: MANAGED_SCRIPTS,
     });
+    const moneyDecision = selectTargetExecutionDecision(ns, {
+      purpose: "money",
+      availableRam: allocation.money.ram,
+      capabilities,
+    });
+    const xpDecision = selectTargetExecutionDecision(ns, {
+      purpose: "xp",
+      availableRam: allocation.xp.ram,
+      capabilities,
+    });
+    const signature = JSON.stringify({
+      moneyTarget: moneyDecision.target,
+      moneyMode: moneyDecision.executionMode,
+      xpTarget: xpDecision.target,
+      xpMode: xpDecision.executionMode,
+      moneyRam: bucket(allocation.money.ram),
+      xpRam: bucket(allocation.xp.ram),
+    });
+    const changed = signature !== lastSignature;
 
-    if (signature !== lastSignature) {
-      ns.tprint(`[AUTO] Reconfiguration detected.`); 
-
+    if (changed) {
       stopManagedRuntimeScripts(ns, MANAGED_SCRIPTS);
-
-      if (moneyRam > 1) {
-        await runMoneyManager(ns, {
-          target: moneyTarget,
-          ramBudget: allocation.money.budget,
-          homeReservedRam: policy.homeReservedRam,
-        });
-      }
-
-      if (xpRam > 1) {
-        await runXpManager(ns, {
-          target: xpTarget,
-          ramBudget: allocation.xp.budget,
-          homeReservedRam: policy.homeReservedRam,
-        });
-      }
-
-      if (shareRam > 1) {
-        await runShareManager(ns, {
-          ramBudget: allocation.share.budget,
-          homeReservedRam: policy.homeReservedRam,
-        });
-      }
-
-      lastSignature = signature;
-    } else {
-      ns.print(`[AUTO] No change, keeping current deployment.`);
     }
 
-    const strategicRecord = await strategicRuntimeCoordinator.runIfDue({
-      runState: state.phase,
-      bottleneck: bottleneck.bottleneck,
-    });
-    const readinessRecord = strategicRuntimeReadinessCoordinator.evaluateIfApplicable(
-      strategicRecord,
-      { runState: state.phase }
-    );
-    strategicRuntimeReadinessDiagnostics.record(readinessRecord);
-    const executionRecord = strategicRuntimeExecutionCoordinator.executeIfApproved(
-      strategicRecord,
-      readinessRecord
-    );
-    strategicRuntimeExecutionDiagnostics.record(executionRecord);
-    try {
-      const historyAppend = strategicRuntimeHistoryStore.append(strategicRecord);
-      if (historyAppend.status === "invalid" || historyAppend.status === "failed" || historyAppend.status === "persistence-failed") {
-        ns.print(`[STRATEGY][HISTORY][ERROR] status=${historyAppend.status} | ${historyAppend.explanation}`);
-      } else if (historyAppend.status !== "skipped") {
-        ns.print(`[STRATEGY][HISTORY] status=${historyAppend.status} retained=${historyAppend.retainedCount} dropped=${historyAppend.droppedCount}`);
-      }
-      const readinessAppend = strategicRuntimeHistoryStore.appendReadiness(readinessRecord);
-      if (readinessAppend.status === "invalid" || readinessAppend.status === "failed" || readinessAppend.status === "persistence-failed") {
-        ns.print(`[STRATEGY][HISTORY][READINESS][ERROR] status=${readinessAppend.status} | ${readinessAppend.explanation}`);
-      }
-    } catch (error) {
-      ns.print(`[STRATEGY][HISTORY][ERROR] append failed but tactical loop continues | ${error instanceof Error ? error.message : String(error)}`);
+    const moneyRunning = runningThreadsForDecision(ns, moneyDecision);
+    if (moneyDecision.target && moneyDecision.executionMode && allocation.money.ram > 0 && (changed || moneyRunning === 0)) {
+      await runMoneyManager(ns, {
+        target: moneyDecision.target,
+        ramBudget: allocation.money.budget,
+        homeReservedRam: HOME_RESERVED_RAM,
+        executionMode: moneyDecision.executionMode === "xp-engine" ? "money-engine" : moneyDecision.executionMode,
+      });
     }
 
+    const xpRunning = runningThreadsForDecision(ns, xpDecision);
+    if (xpDecision.target && xpDecision.executionMode === "xp-engine" && allocation.xp.ram > 0 && (changed || xpRunning === 0)) {
+      await runXpManager(ns, {
+        target: xpDecision.target,
+        ramBudget: allocation.xp.budget,
+        homeReservedRam: HOME_RESERVED_RAM,
+      });
+    }
+
+    const measurement = measureRuntime(ns);
+    ns.print(`[PHASE] ${ACCESS_PROGRAMS.some((program) => !ns.fileExists(program, "home")) ? "access-capability" : "augmentation-cycle"}`);
+    ns.print(
+      `[TACTICAL] purpose=money target=${moneyDecision.target ?? "none"} ` +
+      `mode=${moneyDecision.executionMode ?? "none"} prepare=${moneyDecision.preparationRequired}`
+    );
+    ns.print(
+      `[RAM] allocated=${(allocation.money.ram + allocation.xp.ram).toFixed(1)} ` +
+      `planned=${(moneyDecision.ramRequirement + xpDecision.ramRequirement).toFixed(1)} ` +
+      `running=${measurement.runningRam.toFixed(1)} hosts=${measurement.hosts} threads=${measurement.threads}`
+    );
+    ns.print(
+      `[CAPABILITY] progression=${progressionRuntime.status}:${progressionRuntime.ramCost.toFixed(1)}GB ` +
+      `strategic=${strategicRuntime.status}:${strategicRuntime.ramCost.toFixed(1)}GB`
+    );
+    ns.print(
+      `[NEXT] ${moneyDecision.explanation} ` +
+      `${moneyDecision.exclusions[0]?.reason ?? ""}`
+    );
+
+    lastSignature = signature;
     await ns.sleep(60_000);
   }
 }
 
+function createTacticalPolicy(ns: NS) {
+  const missingPrograms = ACCESS_PROGRAMS.some((program) => !ns.fileExists(program, "home"));
+  return {
+    moneyRatio: missingPrograms ? 0.85 : 0.75,
+    xpRatio: missingPrograms ? 0.15 : 0.25,
+    shareRatio: 0,
+    homeReservedRam: HOME_RESERVED_RAM,
+  };
+}
+
+function runningThreadsForDecision(ns: NS, decision: TargetExecutionDecision): number {
+  if (!decision.target || !decision.executionMode) return 0;
+  const scripts = scriptsForMode(decision.executionMode);
+  return capabilitiesHosts(ns).reduce((total, host) =>
+    total + ns.ps(host)
+      .filter((process) =>
+        scripts.includes(process.filename) &&
+        process.args.some((argument) => String(argument) === decision.target)
+      )
+      .reduce((threads, process) => threads + process.threads, 0)
+  , 0);
+}
+
+function scriptsForMode(mode: NonNullable<TargetExecutionDecision["executionMode"]>): readonly string[] {
+  if (mode === "lightweight-fallback") return ["loop.js"];
+  if (mode === "prepare") return ["grow-once.js", "weaken-once.js"];
+  if (mode === "money-engine") return ["farm.js"];
+  if (mode === "xp-engine") return ["farm-xp.js"];
+  return ["hack-once.js", "grow-once.js", "weaken-once.js"];
+}
+
+function measureRuntime(ns: NS): { runningRam: number; threads: number; hosts: number } {
+  let runningRam = 0;
+  let threads = 0;
+  let hosts = 0;
+  for (const host of capabilitiesHosts(ns)) {
+    const processes = ns.ps(host).filter((process) => MANAGED_SCRIPTS.includes(process.filename));
+    if (processes.length === 0) continue;
+    hosts++;
+    for (const process of processes) {
+      threads += process.threads;
+      runningRam += ns.getScriptRam(process.filename, host) * process.threads;
+    }
+  }
+  return { runningRam, threads, hosts };
+}
+
+function capabilitiesHosts(ns: NS): string[] {
+  const visited = new Set<string>();
+  const queue = ["home"];
+  while (queue.length > 0) {
+    const host = queue.shift();
+    if (!host || visited.has(host)) continue;
+    visited.add(host);
+    for (const neighbor of ns.scan(host)) {
+      if (!visited.has(neighbor)) queue.push(neighbor);
+    }
+  }
+  return [...visited].filter((host) => ns.hasRootAccess(host)).sort((a, b) => a.localeCompare(b));
+}
+
 function bucket(value: number): number {
-  return Math.floor(value / 128) * 128;
+  return Math.floor(value / 64) * 64;
+}
+
+function unavailableOptionalRuntime(script: string, explanation: string) {
+  return Object.freeze({
+    script,
+    status: "unavailable" as const,
+    ramCost: 0,
+    host: null,
+    explanation,
+  });
 }

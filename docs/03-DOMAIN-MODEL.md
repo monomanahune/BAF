@@ -886,6 +886,146 @@ It:
 
 It performs no strategic purchase or irreversible action.
 
+## RuntimeCapabilitySet
+
+Represents the immutable set of runtime capabilities currently affordable and
+available to the Autopilot.
+
+Typical capabilities include:
+
+- distributed lightweight execution;
+- target preparation;
+- normal money execution;
+- normal XP execution;
+- atomic batching;
+- strategic advisory runtime;
+- Singularity observation;
+- access-program acquisition;
+- faction work;
+- augmentation purchasing;
+- augmentation installation and restart.
+
+Each capability records availability, measured RAM cost, missing prerequisites
+and explanation.
+
+Capabilities are factual runtime affordances, not strategic priorities.
+
+## TacticalExecutionMode
+
+Represents the execution mechanism selected together with one target.
+
+Supported initial modes may include:
+
+- `lightweight-fallback`;
+- `prepare`;
+- `money-engine`;
+- `xp-engine`;
+- `batch`.
+
+The selected mode must preserve its measured RAM requirement, target-state
+requirements, expected throughput and explanation.
+
+## TargetExecutionDecision
+
+Represents one coordinated tactical decision containing:
+
+- tactical purpose;
+- selected target;
+- selected execution mode;
+- current target state;
+- required preparation;
+- expected money or XP throughput;
+- RAM requirement and available allocation;
+- candidate exclusions;
+- deterministic explanation.
+
+Target and execution mode must not be selected independently.
+
+## RunProgressionCycle
+
+Represents the current repeatable progression cycle inside the long-term
+BitNode goal.
+
+Supported initial phases may include:
+
+- `access-capability`;
+- `faction-access`;
+- `faction-reputation`;
+- `augmentation-acquisition`;
+- `reset-preparation`;
+- `installation-and-restart`;
+- `post-reset-recovery`;
+- `final-bitnode-progression`.
+
+The cycle is derived from explicit observations and configured augmentation
+portfolio facts.
+
+It prevents final milestones such as Daedalus or WorldDaemon from becoming the
+operational objective before earlier repeatable progression phases are
+satisfied.
+
+## AccessProgramPlan
+
+Represents an explicit deterministic plan for TOR and port-opening program
+acquisition.
+
+It contains observed ownership, missing items, prices, budget, reserve,
+ordered purchases, blockers and explanation.
+
+The plan must not purchase anything.
+
+## FactionProgressionPlan
+
+Represents one explicit current faction action, such as accepting an invitation
+or performing one supported faction work type toward a configured reputation
+target.
+
+It preserves faction identity, target reputation, current reputation, work
+type, expected gain when observable and blockers.
+
+## AugmentationPurchaseExecutionResult
+
+Represents the result of purchasing the exact sequence from one existing
+AugmentationPurchasePlan.
+
+It preserves completed, skipped and failed purchases, actual spend, plan
+identity, reserve validation and complete diagnostics.
+
+It does not install augmentations.
+
+## AugmentationResetAssessment
+
+Represents whether the current purchased augmentation set justifies an
+installation reset.
+
+Typical facts include:
+
+- installed and purchased-but-not-installed augmentations;
+- configured minimum portfolio completion;
+- expected capability gain when explicitly available;
+- current run age and progression rates;
+- remaining affordable high-value targets;
+- post-reset bootstrap readiness;
+- blockers and explanation.
+
+Supported statuses include:
+
+- `continue-current-run`;
+- `prepare-reset`;
+- `ready-to-install`;
+- `blocked`;
+- `invalid`.
+
+## AugmentationInstallationResult
+
+Represents one guarded installation and restart attempt.
+
+It records the exact purchased set, restart script, validation status and
+mutation outcome.
+
+It must never be produced from implicit approval or missing restart
+configuration.
+
 ## StrategicOpportunity
 
 Represents a long-term opportunity that may be evaluated by a future strategic

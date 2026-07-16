@@ -115,6 +115,16 @@ function findFittingBatch(
       hackMoneyRatio: ratio,
     });
 
+    if (
+      threads.hackThreads <= 0 ||
+      threads.growThreads <= 0 ||
+      threads.weaken1Threads < 0 ||
+      threads.weaken2Threads < 0
+    ) {
+      ratio *= 0.8;
+      continue;
+    }
+
     const estimatedRam =
       threads.hackThreads * hackRam +
       threads.weaken1Threads * weakenRam +
