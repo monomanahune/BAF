@@ -17,6 +17,8 @@ import { runXpManager } from "./framework/managers/xp-manager";
 import { ACCESS_PROGRAMS } from "./framework/progression/access-program";
 
 const HOME_RESERVED_RAM = 32;
+const NORMAL_TACTICAL_LOOP_MS = 60_000;
+const BATCH_TACTICAL_LOOP_MS = 5_000;
 const MANAGED_SCRIPTS = [
   "loop.js",
   "farm.js",
@@ -30,6 +32,9 @@ const MANAGED_SCRIPTS = [
 ];
 
 export async function main(ns: NS): Promise<void> {
+  ns.disableLog("scan");
+  ns.disableLog("sleep");
+
   const earlyGame = new EarlyGameRuntimeCoordinator(
     ns,
     createDefaultEarlyGameRuntimeConfiguration({ homeReserve: HOME_RESERVED_RAM })
@@ -160,7 +165,9 @@ export async function main(ns: NS): Promise<void> {
     );
 
     lastSignature = signature;
-    await ns.sleep(60_000);
+    const loopDelay = tacticalLoopDelay(moneyDecision);
+    ns.print(`[LOOP] next=${(loopDelay / 1000).toFixed(1)}s`);
+    await ns.sleep(loopDelay);
   }
 }
 
@@ -193,6 +200,12 @@ function scriptsForMode(mode: NonNullable<TargetExecutionDecision["executionMode
   if (mode === "money-engine") return ["farm.js"];
   if (mode === "xp-engine") return ["farm-xp.js"];
   return ["hack-once.js", "grow-once.js", "weaken-once.js"];
+}
+
+function tacticalLoopDelay(moneyDecision: TargetExecutionDecision): number {
+  return moneyDecision.executionMode === "batch"
+    ? BATCH_TACTICAL_LOOP_MS
+    : NORMAL_TACTICAL_LOOP_MS;
 }
 
 function measureRuntime(ns: NS): { runningRam: number; threads: number; hosts: number } {
