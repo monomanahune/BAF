@@ -162,7 +162,7 @@ function evaluateTarget(
       "batch",
       true,
       0,
-      estimateBatchRam(ns, target),
+      estimateBatchRam(ns, target, options.availableRam),
       expectedMoneyPerSecond * 1.25,
       0,
       moneyScore * 1.25,
@@ -224,15 +224,20 @@ function estimatePreparationRam(ns: NS, target: string, moneyRatio: number, secu
   return weakenThreads * weakenRam + growThreads * growRam;
 }
 
-function estimateBatchRam(ns: NS, target: string): number {
+function estimateBatchRam(ns: NS, target: string, availableRam = Number.POSITIVE_INFINITY): number {
   const threads = calculateBatchThreads(ns, target, { hackMoneyRatio: 0.03 });
-  return threads.hackThreads * ns.getScriptRam("hack-once.js", "home")
+  const singleBatchRam = threads.hackThreads * ns.getScriptRam("hack-once.js", "home")
     + threads.growThreads * ns.getScriptRam("grow-once.js", "home")
     + (threads.weaken1Threads + threads.weaken2Threads) * ns.getScriptRam("weaken-once.js", "home");
+
+  if (!Number.isFinite(availableRam)) return singleBatchRam;
+  const budgetLimit = Math.floor(availableRam / Math.max(singleBatchRam, 0.0001));
+  const safetyLimit = Math.max(1, Math.floor(0.30 / Math.max(threads.hackPercent, 0.0001)));
+  return singleBatchRam * Math.max(0, Math.min(budgetLimit, safetyLimit));
 }
 
 function batchFits(ns: NS, target: string, availableRam: number): boolean {
-  const ram = estimateBatchRam(ns, target);
+  const ram = estimateBatchRam(ns, target, availableRam);
   return ram > 0 && ram <= availableRam;
 }
 

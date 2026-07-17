@@ -1,5 +1,5 @@
 import type { NS } from "@ns";
-import { runBatchEngine } from "../engines/batch-engine";
+import { runBatchEngine, runBatchEngineDetailed } from "../engines/batch-engine";
 import { createRamBudget } from "../scheduler/ram-allocator";
 
 export async function main(ns: NS): Promise<void> {
@@ -42,6 +42,28 @@ async function runBatchEngineRegressionTest(): Promise<void> {
 
   if (fittingNs.execCalls.length !== 4) {
     throw new Error(`Expected 4 batch launches, got ${fittingNs.execCalls.length}.`);
+  }
+
+  const multiNs = createBatchEngineNs();
+
+  const multi = await runBatchEngineDetailed(multiNs, {
+    target: "n00dles",
+    ramBudget: createRamBudget([{ host: "batch-host", ram: 24 }]),
+    homeReservedRam: 0,
+    requestedHackRatio: 0.05,
+    spacingMs: 200,
+  });
+
+  if (!multi.success) {
+    throw new Error("Expected multi-group batch engine to launch.");
+  }
+
+  if (multi.batchGroups !== 3) {
+    throw new Error(`Expected 3 batch groups, got ${multi.batchGroups}.`);
+  }
+
+  if (multiNs.execCalls.length !== 12) {
+    throw new Error(`Expected 12 batch launches, got ${multiNs.execCalls.length}.`);
   }
 }
 

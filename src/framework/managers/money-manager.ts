@@ -2,7 +2,7 @@ import type { NS } from "@ns";
 import type { RamBudget } from "../scheduler/ram-allocator";
 import { getRamBudgetTotal } from "../scheduler/ram-allocator";
 import { runMoneyLoopEngine } from "../engines/money-loop-engine";
-import { runBatchEngine } from "../engines/batch-engine";
+import { runBatchEngineDetailed } from "../engines/batch-engine";
 import { isPreparedForBatch, runPrepareEngine } from "../engines/prepare-engine";
 import { runMoneyEngine, type MoneyEngineResult } from "../engines/money-engine";
 import type { TacticalExecutionMode } from "../decision/target-execution-decision";
@@ -53,7 +53,7 @@ export async function runMoneyManager(
   }
 
   if (mode === "batch") {
-    const ok = await runBatchEngine(ns, {
+    const batch = await runBatchEngineDetailed(ns, {
       target: options.target,
       ramBudget: options.ramBudget,
       homeReservedRam: options.homeReservedRam,
@@ -61,11 +61,11 @@ export async function runMoneyManager(
       spacingMs: 500,
     });
 
-    if (ok) {
-      return result("batch", "launched", options, getRamBudgetTotal(options.ramBudget), 0);
+    if (batch.success) {
+      return result("batch", "launched", options, batch.launchedRam, batch.launchedThreads);
     }
 
-    ns.print("[MONEY] Batch failed; retaining normal money execution.");
+    ns.print(`[MONEY] Batch failed; retaining normal money execution. ${batch.explanation}`);
   }
 
   const normal = await runMoneyEngine(ns, options);

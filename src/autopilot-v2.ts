@@ -99,6 +99,10 @@ export async function main(ns: NS): Promise<void> {
       xpRam: bucket(allocation.xp.ram),
     });
     const changed = signature !== lastSignature;
+    let moneyStatus = "skipped";
+    let moneyLaunchedRam = 0;
+    let moneyLaunchedThreads = 0;
+    let xpLaunchedThreads = 0;
 
     if (changed) {
       stopManagedRuntimeScripts(ns, MANAGED_SCRIPTS);
@@ -106,21 +110,29 @@ export async function main(ns: NS): Promise<void> {
 
     const moneyRunning = runningThreadsForDecision(ns, moneyDecision);
     if (moneyDecision.target && moneyDecision.executionMode && allocation.money.ram > 0 && (changed || moneyRunning === 0)) {
-      await runMoneyManager(ns, {
+      const result = await runMoneyManager(ns, {
         target: moneyDecision.target,
         ramBudget: allocation.money.budget,
         homeReservedRam: HOME_RESERVED_RAM,
         executionMode: moneyDecision.executionMode === "xp-engine" ? "money-engine" : moneyDecision.executionMode,
       });
+      moneyStatus = `${result.mode}/${result.status}`;
+      moneyLaunchedRam = result.launchedRam;
+      moneyLaunchedThreads = result.launchedThreads;
+    } else if (moneyRunning > 0) {
+      moneyStatus = "already-running";
+      moneyLaunchedThreads = moneyRunning;
     }
 
     const xpRunning = runningThreadsForDecision(ns, xpDecision);
     if (xpDecision.target && xpDecision.executionMode === "xp-engine" && allocation.xp.ram > 0 && (changed || xpRunning === 0)) {
-      await runXpManager(ns, {
+      xpLaunchedThreads = await runXpManager(ns, {
         target: xpDecision.target,
         ramBudget: allocation.xp.budget,
         homeReservedRam: HOME_RESERVED_RAM,
       });
+    } else if (xpRunning > 0) {
+      xpLaunchedThreads = xpRunning;
     }
 
     const measurement = measureRuntime(ns);
@@ -133,6 +145,10 @@ export async function main(ns: NS): Promise<void> {
       `[RAM] allocated=${(allocation.money.ram + allocation.xp.ram).toFixed(1)} ` +
       `planned=${(moneyDecision.ramRequirement + xpDecision.ramRequirement).toFixed(1)} ` +
       `running=${measurement.runningRam.toFixed(1)} hosts=${measurement.hosts} threads=${measurement.threads}`
+    );
+    ns.print(
+      `[EXECUTION] money=${moneyStatus} launchedRam=${moneyLaunchedRam.toFixed(1)} ` +
+      `moneyThreads=${moneyLaunchedThreads} xpThreads=${xpLaunchedThreads}`
     );
     ns.print(
       `[CAPABILITY] progression=${progressionRuntime.status}:${progressionRuntime.ramCost.toFixed(1)}GB ` +
