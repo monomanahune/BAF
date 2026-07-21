@@ -1,4 +1,5 @@
 import type { NS } from "@ns";
+import { GameContext } from "./framework/context/game-context";
 import { observeRuntimeCapabilities } from "./framework/context/runtime-capability";
 import {
   selectTargetExecutionDecision,
@@ -15,6 +16,9 @@ import {
 } from "./framework/managers/runtime-manager";
 import { runXpManager } from "./framework/managers/xp-manager";
 import { ACCESS_PROGRAMS } from "./framework/progression/access-program";
+import type { RamPolicy } from "./framework/scheduler/ram-allocator";
+import { determineRunState } from "./framework/state/run-state-machine";
+import { RunPhase, type RunState } from "./framework/state/run-state";
 
 const HOME_RESERVED_RAM = 32;
 const NORMAL_TACTICAL_LOOP_MS = 60_000;
@@ -32,8 +36,7 @@ const MANAGED_SCRIPTS = [
 ];
 
 export async function main(ns: NS): Promise<void> {
-  ns.disableLog("scan");
-  ns.disableLog("sleep");
+  disableNoisyLogs(ns);
 
   const earlyGame = new EarlyGameRuntimeCoordinator(
     ns,
@@ -54,7 +57,8 @@ export async function main(ns: NS): Promise<void> {
       continue;
     }
 
-    const policy = createTacticalPolicy(ns);
+    const runState = determineRunState(ns, new GameContext(ns));
+    const policy = createTacticalPolicy(ns, runState);
     const launchCapabilities = observeRuntimeCapabilities(ns, {
       homeReservedRam: HOME_RESERVED_RAM,
       reclaimableScripts: MANAGED_SCRIPTS,
@@ -141,7 +145,11 @@ export async function main(ns: NS): Promise<void> {
     }
 
     const measurement = measureRuntime(ns);
-    ns.print(`[PHASE] ${ACCESS_PROGRAMS.some((program) => !ns.fileExists(program, "home")) ? "access-capability" : "augmentation-cycle"}`);
+    ns.print(`[PHASE] ${runState.phase}`);
+    ns.print(
+      `[POLICY] money=${ns.format.percent(policy.moneyRatio)} ` +
+      `xp=${ns.format.percent(policy.xpRatio)} share=${ns.format.percent(policy.shareRatio)}`
+    );
     ns.print(
       `[TACTICAL] purpose=money target=${moneyDecision.target ?? "none"} ` +
       `mode=${moneyDecision.executionMode ?? "none"} prepare=${moneyDecision.preparationRequired}`
@@ -171,8 +179,35 @@ export async function main(ns: NS): Promise<void> {
   }
 }
 
-function createTacticalPolicy(ns: NS) {
+function disableNoisyLogs(ns: NS): void {
+  for (const functionName of [
+    "scan",
+    "sleep",
+    "getServerMaxMoney",
+    "getServerMoneyAvailable",
+    "getServerMinSecurityLevel",
+    "getServerSecurityLevel",
+    "getServerRequiredHackingLevel",
+    "getServerMaxRam",
+    "getServerUsedRam",
+    "getHackingLevel",
+  ]) {
+    ns.disableLog(functionName);
+  }
+}
+
+export function createTacticalPolicy(ns: NS, runState?: RunState): RamPolicy {
+  if (runState?.phase === RunPhase.BitNodeRush) {
+    return {
+      moneyRatio: 0.05,
+      xpRatio: 0.95,
+      shareRatio: 0,
+      homeReservedRam: HOME_RESERVED_RAM,
+    };
+  }
+
   const missingPrograms = ACCESS_PROGRAMS.some((program) => !ns.fileExists(program, "home"));
+
   return {
     moneyRatio: missingPrograms ? 0.85 : 0.75,
     xpRatio: missingPrograms ? 0.15 : 0.25,

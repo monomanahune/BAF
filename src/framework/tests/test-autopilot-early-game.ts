@@ -20,6 +20,14 @@ export async function main(ns: NS): Promise<void> {
     throw new Error("Bootstrap must not absorb early-game runtime logic.");
   }
 
-  ns.tprint("[TEST][PASS] autopilot-early-game: delegated coordinator, no target hardcoding, bootstrap unchanged");
+  if (!autopilot.includes("RunPhase.BitNodeRush") || !autopilot.includes("xpRatio: 0.95")) {
+    throw new Error("BitNodeRush policy must reserve almost all runtime RAM for XP.");
+  }
+
+  if (!autopilot.includes("moneyRatio: missingPrograms ? 0.85 : 0.75") || !autopilot.includes("xpRatio: missingPrograms ? 0.15 : 0.25")) {
+    throw new Error("Non-final tactical policy must keep the normal money/XP split.");
+  }
+
+  ns.tprint("[TEST][PASS] autopilot-early-game: delegated coordinator, final XP policy, no target hardcoding, bootstrap unchanged");
   ns.tprint("[TEST] autopilot-early-game: 1/1 PASS.");
 }
