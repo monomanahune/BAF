@@ -15,7 +15,15 @@ import {
   allocateRuntimeRam,
   stopManagedRuntimeScripts,
 } from "./framework/managers/runtime-manager";
+import {
+  ensureOptionalRuntime,
+  type OptionalRuntimeResult,
+} from "./framework/managers/optional-runtime-manager";
 import { runXpManager, type XpManagerResult } from "./framework/managers/xp-manager";
+import {
+  FUNCTIONAL_RECOVERY_ACCESS_CAPACITY_CONFIGURATION,
+  FUNCTIONAL_RECOVERY_ACCESS_CONFIGURATION,
+} from "./framework/progression/functional-recovery-config";
 import type { RamPolicy } from "./framework/scheduler/ram-allocator";
 import { determineRunState } from "./framework/state/run-state-machine";
 import { RunPhase, type RunState } from "./framework/state/run-state";
@@ -26,7 +34,27 @@ const BATCH_TACTICAL_LOOP_MS = 5_000;
 const PREPARE_TACTICAL_LOOP_MS = 5_000;
 const TARGET_IMPROVEMENT_RATIO = 0.15;
 const METRIC_DIAGNOSTIC_INTERVAL_MS = 60_000;
-const RECOVERY_SLICE = "Slice 1 - Productive Tactical Runtime";
+const ACCESS_RUNTIME_SUPERVISION_INTERVAL_MS = 30_000;
+const ACCESS_RUNTIME_SCRIPT = "access-runtime.js";
+const ACCESS_CAPACITY_RUNTIME_SCRIPT = "access-capacity-runtime.js";
+const ACCESS_RUNTIME_DEPENDENCIES = Object.freeze([
+  "framework/managers/access-acquisition-manager.js",
+  "framework/progression/access-capability-repository.js",
+  "framework/progression/access-acquisition-engine.js",
+  "framework/progression/access-program.js",
+  "framework/progression/functional-recovery-config.js",
+  "framework/engines/root-engine.js",
+  "framework/common/network.js",
+]);
+const ACCESS_CAPACITY_RUNTIME_DEPENDENCIES = Object.freeze([
+  "framework/managers/access-runtime-capacity-manager.js",
+  "framework/progression/access-runtime-capacity-repository.js",
+  "framework/progression/access-runtime-capacity.js",
+  "framework/progression/functional-recovery-config.js",
+  "framework/infrastructure/purchased-server-executor.js",
+  "framework/common/network.js",
+]);
+const RECOVERY_SLICE = "Slice 2 - Access and Root Expansion";
 const MANAGED_SCRIPTS = [
   "loop.js",
   "farm.js",
@@ -53,6 +81,9 @@ export async function main(ns: NS): Promise<void> {
   let previousXpDecision: TargetExecutionDecision | null = null;
   let lastMoneyExecution: MoneyManagerResult | null = null;
   let lastXpExecution: XpManagerResult | null = null;
+  let lastAccessRuntimeCheckAt = 0;
+  let lastAccessRuntime: OptionalRuntimeResult | null = null;
+  let lastAccessCapacityRuntime: OptionalRuntimeResult | null = null;
 
   while (true) {
     const runState = determineRunState(ns);
@@ -75,6 +106,66 @@ export async function main(ns: NS): Promise<void> {
     if (earlyResult.status !== "normal-runtime-reached") {
       await ns.sleep(60_000);
       continue;
+    }
+
+    const accessNow = Date.now();
+    if (accessNow - lastAccessRuntimeCheckAt >= ACCESS_RUNTIME_SUPERVISION_INTERVAL_MS) {
+      lastAccessRuntimeCheckAt = accessNow;
+      try {
+        lastAccessRuntime = await ensureOptionalRuntime(ns, {
+          script: ACCESS_RUNTIME_SCRIPT,
+          dependencies: ACCESS_RUNTIME_DEPENDENCIES,
+          args: [],
+          homeReservedRam: HOME_RESERVED_RAM,
+          allowExternalHosts: true,
+          explanation: `Access observation every ${FUNCTIONAL_RECOVERY_ACCESS_CONFIGURATION.observationIntervalMs}ms; at most one purchase per cycle with reserve ${FUNCTIONAL_RECOVERY_ACCESS_CONFIGURATION.financialReserve}.`,
+        });
+        if (lastAccessRuntime.status === "unavailable" && lastSignature === "") {
+          stopManagedRuntimeScripts(ns, MANAGED_SCRIPTS);
+          lastAccessRuntime = await ensureOptionalRuntime(ns, {
+            script: ACCESS_RUNTIME_SCRIPT,
+            dependencies: ACCESS_RUNTIME_DEPENDENCIES,
+            args: [],
+            homeReservedRam: HOME_RESERVED_RAM,
+            allowExternalHosts: true,
+            explanation: `Access runtime launched during the normal startup redeployment; cadence=${FUNCTIONAL_RECOVERY_ACCESS_CONFIGURATION.observationIntervalMs}ms reserve=${FUNCTIONAL_RECOVERY_ACCESS_CONFIGURATION.financialReserve}.`,
+          });
+        }
+      } catch (error) {
+        lastAccessRuntime = Object.freeze({
+          script: ACCESS_RUNTIME_SCRIPT,
+          status: "failed",
+          ramCost: ns.getScriptRam(ACCESS_RUNTIME_SCRIPT, "home"),
+          host: null,
+          explanation: `Access runtime supervision failed: ${error instanceof Error ? error.message : String(error)}`,
+        });
+      }
+      if (lastAccessRuntime.status === "unavailable") {
+        try {
+          lastAccessCapacityRuntime = await ensureOptionalRuntime(ns, {
+            script: ACCESS_CAPACITY_RUNTIME_SCRIPT,
+            dependencies: ACCESS_CAPACITY_RUNTIME_DEPENDENCIES,
+            args: [HOME_RESERVED_RAM],
+            homeReservedRam: HOME_RESERVED_RAM,
+            allowExternalHosts: true,
+            explanation: `Capacity prerequisite runtime launched; it will preserve ${FUNCTIONAL_RECOVERY_ACCESS_CAPACITY_CONFIGURATION.financialReserve}, buy at most one exact-fit server, verify it, and stop.`,
+          });
+        } catch (error) {
+          lastAccessCapacityRuntime = Object.freeze({
+            script: ACCESS_CAPACITY_RUNTIME_SCRIPT,
+            status: "failed",
+            ramCost: ns.getScriptRam(ACCESS_CAPACITY_RUNTIME_SCRIPT, "home"),
+            host: null,
+            explanation: `Access capacity runtime supervision failed: ${error instanceof Error ? error.message : String(error)}`,
+          });
+        }
+      } else {
+        lastAccessCapacityRuntime = null;
+      }
+      ns.print(`[ACCESS][RUNTIME] status=${lastAccessRuntime.status} host=${lastAccessRuntime.host ?? "none"} ram=${lastAccessRuntime.ramCost}GB reserve=${FUNCTIONAL_RECOVERY_ACCESS_CONFIGURATION.financialReserve} cadence=${FUNCTIONAL_RECOVERY_ACCESS_CONFIGURATION.observationIntervalMs}ms cooldown=${FUNCTIONAL_RECOVERY_ACCESS_CONFIGURATION.attemptCooldownMs}ms | ${lastAccessRuntime.explanation}`);
+      if (lastAccessCapacityRuntime) {
+        ns.print(`[ACCESS][CAPACITY][RUNTIME] status=${lastAccessCapacityRuntime.status} host=${lastAccessCapacityRuntime.host ?? "none"} ram=${lastAccessCapacityRuntime.ramCost}GB reserve=${FUNCTIONAL_RECOVERY_ACCESS_CAPACITY_CONFIGURATION.financialReserve} cadence=${FUNCTIONAL_RECOVERY_ACCESS_CAPACITY_CONFIGURATION.observationIntervalMs}ms cooldown=${FUNCTIONAL_RECOVERY_ACCESS_CAPACITY_CONFIGURATION.attemptCooldownMs}ms | ${lastAccessCapacityRuntime.explanation}`);
+      }
     }
 
     const allocation = allocateRuntimeRam(ns, policy, MANAGED_SCRIPTS);

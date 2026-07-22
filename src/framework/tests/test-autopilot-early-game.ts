@@ -28,8 +28,8 @@ export async function main(ns: NS): Promise<void> {
     throw new Error("Non-final tactical policy must keep the explicit normal money/XP split.");
   }
 
-  if (autopilot.includes("progression/access-program") || autopilot.includes("ensureOptionalRuntime")) {
-    throw new Error("Slice 1 Autopilot must not eagerly import or launch later-slice runtimes.");
+  if (autopilot.includes('from "./framework/progression/access-capability-repository"') || autopilot.includes("singularity.purchase")) {
+    throw new Error("Autopilot must keep the Singularity access graph isolated in access-runtime.js.");
   }
 
   if (autopilot.includes("infrastructure-manager")) {
@@ -40,6 +40,6 @@ export async function main(ns: NS): Promise<void> {
     throw new Error("Autopilot diagnostics must measure actual managed-script money and XP throughput.");
   }
 
-  ns.tprint("[TEST][PASS] autopilot-early-game: delegated coordinator, final XP policy, no target hardcoding, tactical base excludes expensive advisory imports");
+  ns.tprint("[TEST][PASS] autopilot-early-game: delegated coordinator, final XP policy, no target hardcoding, tactical base excludes expensive Singularity imports");
   ns.tprint("[TEST] autopilot-early-game: 1/1 PASS.");
 }

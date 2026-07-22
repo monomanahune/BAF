@@ -18,6 +18,7 @@ export async function main(ns: NS): Promise<void> {
   runPartialExecutionTest();
   runAbortOnFirstFailureTest();
   runReserveValidationTest();
+  runChangedCostValidationTest();
   ns.tprint("Purchased server executor regression test passed.");
 }
 
@@ -173,6 +174,19 @@ function runReserveValidationTest(): void {
   }
 }
 
+function runChangedCostValidationTest(): void {
+  const fakeNs = createExecutorNs({ money: 100_000, serverCostPerRam: 1_100 });
+  const result = executePurchasedServerPlan(fakeNs, createPlan([buy(8)]), defaultOptions());
+
+  if (result.status !== "failed" || !result.errors.some((error) => error.includes("cost changed"))) {
+    throw new Error("Expected a changed live purchase cost to invalidate the exact plan.");
+  }
+
+  if (fakeNs.cloud.getServerNames().length !== 0) {
+    throw new Error("Changed purchase cost must be rejected before mutation.");
+  }
+}
+
 function defaultOptions(
   overrides: Partial<PurchasedServerExecutionOptions> = {}
 ): PurchasedServerExecutionOptions {
@@ -201,8 +215,8 @@ function replace(host: string, targetRam: number): PurchasedServerPlanStep {
     type: "replace",
     host,
     targetRam,
-    cost: targetRam * 1_000,
-    ramGain: targetRam,
+    cost: (targetRam - 2) * 1_000,
+    ramGain: targetRam - 2,
     reason: "test replace",
   };
 }
@@ -233,6 +247,7 @@ interface FakeExecutorOptions {
   money: number;
   servers?: Record<string, number>;
   failPurchases?: Set<string>;
+  serverCostPerRam?: number;
 }
 
 interface FakeExecutorNs extends NS {
@@ -261,7 +276,7 @@ function createExecutorNs(options: FakeExecutorOptions): FakeExecutorNs {
       getServerNames: () => Object.keys(servers).sort((a, b) => a.localeCompare(b)),
       getServerLimit: () => 25,
       getRamLimit: () => 16,
-      getServerCost: (ram: number) => ram * 1_000,
+      getServerCost: (ram: number) => ram * (options.serverCostPerRam ?? 1_000),
       getServerUpgradeCost: (server: string, ram: number) => {
         const currentRam = servers[server];
         if (!currentRam || ram <= currentRam) {
@@ -283,11 +298,12 @@ function createExecutorNs(options: FakeExecutorOptions): FakeExecutorNs {
         return true;
       },
       purchaseServer: (hostname: string, ram: number) => {
-        if (failPurchases.has(hostname) || money < ram * 1_000 || hostname in servers) {
+        const cost = ram * (options.serverCostPerRam ?? 1_000);
+        if (failPurchases.has(hostname) || money < cost || hostname in servers) {
           return "";
         }
 
-        money -= ram * 1_000;
+        money -= cost;
         servers[hostname] = ram;
         return hostname;
       },

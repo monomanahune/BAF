@@ -2,6 +2,7 @@ import type { NS } from "@ns";
 import { resolveRunProgressionCycle } from "../progression/run-progression-cycle";
 import type { AccessProgramObservation } from "../progression/access-program";
 import { ACCESS_PROGRAMS } from "../progression/access-program";
+import { accessObservation } from "./access-test-fixtures";
 
 export async function main(ns: NS): Promise<void> {
   const tests: readonly { name: string; run: () => void }[] = [
@@ -68,15 +69,7 @@ function observation(overrides: Partial<Parameters<typeof resolveRunProgressionC
 }
 
 function access(ownedPrograms: readonly string[]): AccessProgramObservation {
-  return {
-    observedAt: 1,
-    torOwned: true,
-    ownedPrograms,
-    availablePrograms: [],
-    money: 1_000_000_000,
-    singularityAvailable: true,
-    warnings: [],
-  };
+  return accessObservation({ ownedPrograms });
 }
 
 function assertPhase(

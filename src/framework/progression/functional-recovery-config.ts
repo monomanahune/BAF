@@ -21,6 +21,46 @@ export const FUNCTIONAL_RECOVERY_PORTFOLIO: FunctionalRecoveryPortfolio = Object
 export const FUNCTIONAL_RECOVERY_FINANCIAL_RESERVE = 25_000_000;
 export const FUNCTIONAL_RECOVERY_RESTART_SCRIPT = "bootstrap.js";
 
+export interface AccessAcquisitionConfiguration {
+  readonly automaticPurchaseEnabled: boolean;
+  readonly financialReserve: number;
+  readonly observationIntervalMs: number;
+  readonly attemptCooldownMs: number;
+  readonly maximumPlanAgeMs: number;
+  readonly maximumPurchaseCost: number | null;
+}
+
+export const FUNCTIONAL_RECOVERY_ACCESS_CONFIGURATION: AccessAcquisitionConfiguration = Object.freeze({
+  automaticPurchaseEnabled: true,
+  financialReserve: 250_000,
+  observationIntervalMs: 30_000,
+  attemptCooldownMs: 60_000,
+  maximumPlanAgeMs: 5_000,
+  maximumPurchaseCost: null,
+});
+
+export interface AccessRuntimeCapacityConfiguration {
+  readonly automaticPurchaseEnabled: boolean;
+  readonly financialReserve: number;
+  readonly observationIntervalMs: number;
+  readonly attemptCooldownMs: number;
+  readonly maximumPlanAgeMs: number;
+  readonly maximumPurchaseCost: number | null;
+  readonly hostnamePrefix: string;
+  readonly homeReservedRam: number;
+}
+
+export const FUNCTIONAL_RECOVERY_ACCESS_CAPACITY_CONFIGURATION: AccessRuntimeCapacityConfiguration = Object.freeze({
+  automaticPurchaseEnabled: true,
+  financialReserve: FUNCTIONAL_RECOVERY_ACCESS_CONFIGURATION.financialReserve,
+  observationIntervalMs: 30_000,
+  attemptCooldownMs: 60_000,
+  maximumPlanAgeMs: 5_000,
+  maximumPurchaseCost: null,
+  hostnamePrefix: "baf-access",
+  homeReservedRam: 32,
+});
+
 function target(name: string, acceptableFactions: readonly string[]): AugmentationPurchaseTarget {
   return Object.freeze({
     name,

@@ -27,8 +27,8 @@ export async function main(ns: NS): Promise<void> {
   assertEqual(reclaimed.hosts[0]?.reclaimableRam, 2, "Host diagnostics must expose reclaimable RAM.");
 
   const source = ns.read("autopilot-v2.js") || ns.read("autopilot-v2.ts");
-  if (source.includes("ensureOptionalRuntime") || source.includes('from "./progression-runtime"')) {
-    throw new Error("Optional progression imports must not block the Slice 1 tactical entry.");
+  if (source.includes('from "./progression-runtime"') || source.includes('from "./framework/progression/access-capability-repository"')) {
+    throw new Error("Expensive Singularity implementation imports must not enter the tactical Autopilot graph.");
   }
 
   ns.tprint("[TEST] runtime-capability: 9/9 PASS.");
@@ -44,6 +44,7 @@ function fakeNs(maxRam: number, usedRam: number, fallbackRunning = false): NS {
     "hack-once.js": 2,
     "strategic-runtime.js": 20,
     "progression-runtime.js": 30,
+    "access-runtime.js": 12,
   };
   return {
     scan: () => [],

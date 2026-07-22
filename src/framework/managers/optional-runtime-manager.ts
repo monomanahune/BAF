@@ -5,8 +5,10 @@ import { createRamBudget } from "../scheduler/ram-allocator";
 
 export interface OptionalRuntimeRequest {
   readonly script: string;
+  readonly dependencies?: readonly string[];
   readonly args: readonly (string | number | boolean)[];
   readonly homeReservedRam: number;
+  readonly allowExternalHosts?: boolean;
   readonly explanation: string;
 }
 
@@ -35,29 +37,36 @@ export async function ensureOptionalRuntime(
   if (!ns.fileExists(request.script, "home") || ramCost <= 0) {
     return result(request.script, "unavailable", ramCost, null, `${request.script} is missing or has unknown RAM cost.`);
   }
-  const homeAvailable = Math.max(
-    0,
-    ns.getServerMaxRam("home") - ns.getServerUsedRam("home") - request.homeReservedRam
-  );
-  if (homeAvailable < ramCost) {
+  const eligible = getRootedServers(ns)
+    .filter((host) => request.allowExternalHosts === true || host === "home")
+    .map((host) => ({
+      host,
+      available: Math.max(0, ns.getServerMaxRam(host) - ns.getServerUsedRam(host) - (host === "home" ? request.homeReservedRam : 0)),
+    }))
+    .sort((a, b) => b.available - a.available || a.host.localeCompare(b.host));
+  const largest = eligible[0] ?? { host: "none", available: 0 };
+  if (largest.available < ramCost) {
     return result(
       request.script,
       "unavailable",
       ramCost,
       null,
-      `${request.script} requires ${ramCost}GB on home; ${homeAvailable}GB is available after reserve.`
+      `${request.script} requires ${ramCost}GB on one rooted host; the largest eligible free slice is ${largest.available}GB on ${largest.host}.`
     );
   }
 
   const execution = await executeRequest(ns, {
     role: "share",
     script: request.script,
+    dependencies: request.dependencies,
     threads: 1,
     args: [...request.args],
     priority: 100,
   }, {
     homeReservedRam: request.homeReservedRam,
-    ramBudget: createRamBudget([{ host: "home", ram: homeAvailable }]),
+    ramBudget: request.allowExternalHosts === true
+      ? createRamBudget(eligible.map((entry) => ({ host: entry.host, ram: entry.available })))
+      : createRamBudget([{ host: "home", ram: largest.available }]),
   });
   const launchedHost = getRootedServers(ns)
     .sort((a, b) => a.localeCompare(b))

@@ -11,13 +11,10 @@ import {
   assessAugmentationReset,
   installAugmentations,
 } from "./framework/augmentations/augmentation-reset";
-import { runRootEngine } from "./framework/engines/root-engine";
 import { getAllServers } from "./framework/common/network";
+import { AccessAcquisitionManager } from "./framework/managers/access-acquisition-manager";
 import {
   ACCESS_PROGRAMS,
-  executeAccessProgramPlan,
-  observeAccessPrograms,
-  planAccessPrograms,
 } from "./framework/progression/access-program";
 import {
   executeFactionAccessPlan,
@@ -34,10 +31,11 @@ import { resolveRunProgressionCycle } from "./framework/progression/run-progress
 
 export async function main(ns: NS): Promise<void> {
   const liveInstall = ns.args.some((argument) => String(argument) === "--live-install");
+  const accessManager = new AccessAcquisitionManager(ns);
 
   while (true) {
     try {
-      await runProgressionCycle(ns, liveInstall);
+      await runProgressionCycle(ns, liveInstall, accessManager);
     } catch (error) {
       ns.print(`[PROGRESSION][ERROR] ${error instanceof Error ? error.message : String(error)}`);
     }
@@ -45,13 +43,14 @@ export async function main(ns: NS): Promise<void> {
   }
 }
 
-async function runProgressionCycle(ns: NS, liveInstall: boolean): Promise<void> {
-  const accessObservation = observeAccessPrograms(ns);
-  const accessPlan = planAccessPrograms(
-    accessObservation,
-    FUNCTIONAL_RECOVERY_FINANCIAL_RESERVE,
-    ACCESS_PROGRAMS
-  );
+async function runProgressionCycle(
+  ns: NS,
+  liveInstall: boolean,
+  accessManager: AccessAcquisitionManager
+): Promise<void> {
+  const accessCycle = accessManager.runCycle();
+  const accessObservation = accessCycle.observation;
+  const accessPlan = accessCycle.planning;
   const portfolio = FUNCTIONAL_RECOVERY_PORTFOLIO;
   const factionAccess = planFactionAccess(ns, portfolio.id);
   const ownership = observeOwnership(ns);
@@ -95,11 +94,7 @@ async function runProgressionCycle(ns: NS, liveInstall: boolean): Promise<void> 
   ns.print(`[PROGRESSION] objective=${progression.currentObjective}`);
 
   if (progression.phase === "access-capability") {
-    const execution = executeAccessProgramPlan(ns, accessPlan);
-    const rooted = execution.status === "completed" || execution.status === "partial"
-      ? runRootEngine(ns)
-      : 0;
-    ns.print(`[NEXT] access=${execution.status} spent=${execution.spent} newly-rooted=${rooted} | ${accessPlan.explanation}`);
+    ns.print(`[NEXT] access=${accessCycle.status} spent=${accessCycle.acquisition?.actualSpend ?? 0} newly-rooted=${accessCycle.newRootedHostCount} | ${accessPlan.explanation}`);
     return;
   }
 

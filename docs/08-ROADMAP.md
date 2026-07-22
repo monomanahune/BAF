@@ -58,7 +58,7 @@ augmentation cycle and resume productive execution after reset.
 The milestone remains one end-to-end acceptance gate, but implementation and
 validation proceed through four ordered vertical slices.
 
-#### Slice 1 — Productive Tactical Runtime — ACTIVE
+#### Slice 1 — Productive Tactical Runtime — IMPLEMENTED AND LIVE-VALIDATED
 
 Observable outcome:
 
@@ -82,7 +82,7 @@ Completion criteria:
 * target changes follow explicit validity or measurable-improvement rules;
 * one real BN2 run demonstrates fallback-to-prepare and prepare-to-richer-engine transitions without manual worker launch.
 
-#### Slice 2 — Access and Root Expansion
+#### Slice 2 — Access and Root Expansion — IMPLEMENTED, LIVE VALIDATION PENDING
 
 Observable outcome:
 
@@ -100,6 +100,23 @@ Completion criteria:
 * newly rootable servers are incorporated automatically;
 * distributed deployment expands without consuming Home reserve;
 * purchase or root failures remain traceable and non-fatal to tactical execution.
+
+Implemented scope:
+
+* TOR, program ownership, Dark Web prices, Home money and network root impact are observed explicitly;
+* one immutable acquisition plan selects at most one useful item with deterministic RAM/server/cost/canonical comparison;
+* a 250,000 reserve, observation cadence, attempt cooldown, plan age and optional maximum cost are centralised configuration;
+* exact ownership, price, money, reserve, capability and network impact are revalidated immediately before mutation;
+* successful ownership is verified, RootEngine is rerun and a complete post-root observation is produced;
+* the existing RuntimeManager and ThreadScheduler incorporate new rooted hosts on the following normal tactical allocation;
+* failures and budget waiting do not terminate productive tactical execution;
+* when `access-runtime.js` cannot fit on any rooted host, a smaller supervised prerequisite runtime plans, revalidates and buys exactly one minimum-fit purchased server through the existing PurchasedServerExecutor while tactical work continues;
+* the capacity prerequisite preserves the same financial reserve and Home RAM reserve, performs no implicit deletion or upgrade, and exposes its waiting, validation, purchase and verification diagnostics;
+* local typecheck and the complete 68-script test suite pass.
+
+The slice is not complete until the documented BN2 run demonstrates the
+automatic purchase and capacity expansion without manual TOR or program
+acquisition.
 
 #### Slice 3 — Faction and Augmentation Cycle
 
@@ -182,11 +199,13 @@ Until then:
 
 ## Next Milestone
 
-Complete Slice 1 — Productive Tactical Runtime.
+Live-validate Slice 2 — Access and Root Expansion in BN2 without manual TOR or
+program acquisition.
 
 ## Next Major Milestone
 
-Complete Autopilot Functional Recovery v1 through Slices 2, 3 and 4.
+Complete Autopilot Functional Recovery v1 through the live Slice 2 gate, then
+Slices 3 and 4.
 
 ## Following Milestone
 

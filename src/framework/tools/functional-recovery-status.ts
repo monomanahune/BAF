@@ -29,8 +29,8 @@ export async function main(ns: NS): Promise<void> {
   });
   const running = measure(ns, reserve);
 
-  ns.tprint(`[RECOVERY][RAM] autopilot=${formatRam(ns.getScriptRam("autopilot-v2.js", "home"))} progression=${formatRam(ns.getScriptRam("progression-runtime.js", "home"))} strategic=${formatRam(ns.getScriptRam("strategic-runtime.js", "home"))}`);
-  ns.tprint(`[RECOVERY][SLICE] Slice 1 - Productive Tactical Runtime`);
+  ns.tprint(`[RECOVERY][RAM] autopilot=${formatRam(ns.getScriptRam("autopilot-v2.js", "home"))} accessCapacity=${formatRam(ns.getScriptRam("access-capacity-runtime.js", "home"))} access=${formatRam(ns.getScriptRam("access-runtime.js", "home"))} progression=${formatRam(ns.getScriptRam("progression-runtime.js", "home"))} strategic=${formatRam(ns.getScriptRam("strategic-runtime.js", "home"))}`);
+  ns.tprint(`[RECOVERY][SLICE] Slice 2 - Access and Root Expansion (implemented; live validation pending)`);
   ns.tprint(`[RECOVERY][RAM] budget=${formatRam(capabilities.availableRootedRam)} planned=${formatRam(money.ramRequirement + xp.ramRequirement)} actual=${formatRam(running.ram)} eligibleHosts=${capabilities.eligibleHosts.length} activeHosts=${running.hosts}`);
   ns.tprint(`[RECOVERY][THREADS] planned-minimum=${plannedMinimumThreads(ns, money, xp)} active=${running.threads} moneyRate=${running.moneyPerSecond.toFixed(2)}/s xpRate=${running.xpPerSecond.toFixed(4)}/s`);
   for (const capability of capabilities.capabilities) {

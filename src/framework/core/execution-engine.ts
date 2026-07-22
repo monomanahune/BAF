@@ -91,8 +91,9 @@ export async function executeExecutionPlan(
   }
 
   for (const item of plan.requests) {
-    if (!ns.fileExists(item.request.script, "home")) {
-      ns.tprint(`[EXEC][ERROR] Missing script ${item.request.script}`);
+    const missing = requestFiles(item.request).filter((file) => !ns.fileExists(file, "home"));
+    if (missing.length > 0) {
+      ns.tprint(`[EXEC][ERROR] Missing execution file(s): ${missing.join(", ")}`);
       return {
         requestedThreads,
         plannedThreads: requestedThreads,
@@ -101,7 +102,7 @@ export async function executeExecutionPlan(
         launchedRam: 0,
         plannedHosts,
         launchedHosts: Object.freeze([]),
-        failedHosts: Object.freeze([{ host: "home", reason: `Missing script ${item.request.script}.` }]),
+        failedHosts: Object.freeze([{ host: "home", reason: `Missing execution file(s): ${missing.join(", ")}.` }]),
         success: false,
       };
     }
@@ -110,7 +111,7 @@ export async function executeExecutionPlan(
   for (const item of plan.requests) {
     for (const allocation of item.allocations) {
       try {
-        const copied = await ns.scp(item.request.script, allocation.host, "home");
+        const copied = await ns.scp([...requestFiles(item.request)], allocation.host, "home");
         if (!copied) {
           failedHosts.push({ host: allocation.host, reason: `Failed to deploy ${item.request.script}.` });
           for (const launchedPid of launchedPids) ns.kill(launchedPid);
@@ -169,9 +170,10 @@ export async function executeRequest(
     return executionResult(request.threads, 0, 0, 0, 0, [], [], [{ host: "home", reason: `Invalid RAM for ${request.script}.` }], false);
   }
 
-  if (!ns.fileExists(request.script, "home")) {
-    ns.tprint(`[EXEC][ERROR] Missing script ${request.script}`);
-    return executionResult(request.threads, 0, 0, 0, 0, [], [], [{ host: "home", reason: `Missing script ${request.script}.` }], false);
+  const missing = requestFiles(request).filter((file) => !ns.fileExists(file, "home"));
+  if (missing.length > 0) {
+    ns.tprint(`[EXEC][ERROR] Missing execution file(s): ${missing.join(", ")}`);
+    return executionResult(request.threads, 0, 0, 0, 0, [], [], [{ host: "home", reason: `Missing execution file(s): ${missing.join(", ")}.` }], false);
   }
   const schedule = scheduleThreads(ns, {
     script: request.script,
@@ -187,7 +189,7 @@ export async function executeRequest(
 
   for (const allocation of schedule.allocations) {
     try {
-      const copied = await ns.scp(request.script, allocation.host, "home");
+      const copied = await ns.scp([...requestFiles(request)], allocation.host, "home");
       if (!copied) {
         failedHosts.push({ host: allocation.host, reason: `Failed to deploy ${request.script}.` });
         continue;
@@ -218,6 +220,10 @@ export async function executeRequest(
     failedHosts,
     launched === request.threads
   );
+}
+
+function requestFiles(request: ExecutionRequest): readonly string[] {
+  return Object.freeze([...new Set([request.script, ...(request.dependencies ?? [])])]);
 }
 
 function uniqueHosts(allocations: readonly ThreadAllocation[]): readonly string[] {

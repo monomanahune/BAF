@@ -157,7 +157,7 @@ while(true)
 The exact integration may allow shared tactical steps in both phases, but the
 Autopilot must call one coordinator rather than contain profile rules itself.
 
-The Autopilot must not:
+The EarlyGameRuntimeCoordinator must not:
 
 - hard-code `n00dles`;
 - launch `loop.js` directly;
@@ -243,7 +243,90 @@ Autopilot diagnostics must make the slice gate visible by reporting:
 - measured money or XP throughput;
 - reason the runtime cannot leave fallback mode.
 
-Slices 2 through 4 are enabled only after the previous slice has produced its
+During Slice 2, the Autopilot supervises `access-runtime.js` through the
+existing OptionalRuntimeManager and ExecutionEngine. This isolates the
+Singularity RAM cost from the 32 GB-capable Autopilot import graph. The access
+runtime is a specialised domain process, not a second Autopilot: it never
+selects tactical targets and never launches workers.
+
+If no rooted host can contain that monolithic runtime, the Autopilot supervises
+the smaller `access-capacity-runtime.js` through the same boundary. That
+specialised prerequisite process observes the exact access-runtime RAM,
+selects the smallest valid power-of-two purchased server that can contain it,
+waits without stopping tactical production, then delegates one exact purchase
+to the existing PurchasedServerExecutor. It does not run the general
+Infrastructure optimisation policy and exits as soon as capacity exists or
+the planned server is verified. On the following supervision pass,
+`access-runtime.js` is deployed normally on the new host.
+
+The capacity purchase has its own immutable plan, immediate re-observation,
+price/budget/reserve/slot/hostname validation, one-attempt limit and cooldown.
+It never deletes or silently upgrades a server when purchased-server slots are
+full. The default policy is centralised in
+`FUNCTIONAL_RECOVERY_ACCESS_CAPACITY_CONFIGURATION`: automatic purchase is
+enabled, the shared 250,000 reserve and 32 GB Home reserve are preserved, both
+cadence and failed-attempt cooldown are explicit, and there is no additional
+maximum purchase cost. For the observed 84.55 GB access runtime, this means one
+128 GB server rather than an arbitrary budget-maximising infrastructure plan.
+
+Its explicit cycle is:
+
+```text
+complete access/network/Home observation
+    ↓
+immutable single-item acquisition plan
+    ↓ immediate exact revalidation
+at most one TOR or program purchase attempt
+    ↓ ownership verification after success
+RootEngine
+    ↓ complete post-root observation
+normal tactical re-observation and distributed allocation
+```
+
+The default access policy is centralised in
+`FUNCTIONAL_RECOVERY_ACCESS_CONFIGURATION`:
+
+- automatic acquisition enabled;
+- 250,000 financial reserve;
+- 30 second observation cadence;
+- 60 second cooldown after an attempted mutation;
+- 5 second maximum plan age;
+- no additional maximum purchase cost.
+
+The planner compares immediate program candidates lexicographically by:
+
+1. newly usable RAM;
+2. newly rootable server count;
+3. lower observed cost;
+4. canonical program order.
+
+When no one-program gain exists, one cheaper program may be selected only as
+an explicit bridge toward the nearest observed port threshold with measurable
+RAM. TOR is handled in the same way as the required Dark Web prerequisite. If
+no such current or bridged gain exists, the planner abstains.
+
+The executor does not select or recalculate another acquisition. Immediately
+before mutation it verifies ownership, exact current price, money after
+reserve, plan age, capability availability, the capability snapshot and the
+network impact fingerprint. A changed or failed fact invalidates the plan.
+After any attempt, another decision requires a new complete observation and
+the configured cooldown. There is no mutation retry inside a cycle.
+
+Access-capacity diagnostics first report required and target RAM, the exact
+server cost, available and spendable money, reserve, validation, attempt count
+and verified hostname. Access diagnostics then report owned capabilities, next item, observed cost,
+available and spendable money, reserve, newly rootable hosts, projected RAM,
+validation, purchase, RootEngine result, newly rooted host count and new usable
+RAM. An unavailable runtime host, observation error, unaffordable plan,
+purchase failure or root failure remains non-fatal to productive tactical
+execution.
+
+`RootEngine` remains the single root authority. After it succeeds, the normal
+RuntimeManager and ThreadScheduler see the refreshed rooted-host set. The
+purchase executor does not deploy workers. Home reserve remains part of the
+normal tactical and optional-runtime allocation constraints.
+
+Slices 3 and 4 are enabled only after the previous slice has produced its
 live acceptance evidence. This is configuration and delivery sequencing, not a
 second runtime state machine.
 

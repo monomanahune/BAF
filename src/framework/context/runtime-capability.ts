@@ -69,7 +69,9 @@ export function observeRuntimeCapabilities(
     const availableRootedRam = hosts.reduce((total, host) => total + host.availableRam, 0);
     const singularity = (ns as unknown as { singularity?: Record<string, unknown> }).singularity;
     const progressionRuntimeRam = measuredScriptRam(ns, "progression-runtime.js");
+    const accessRuntimeRam = measuredScriptRam(ns, "access-runtime.js");
     const optionalHomeRam = usableRam(ns, "home", options.homeReservedRam, options.reclaimableScripts ?? []);
+    const optionalRootedRam = hosts.reduce((largest, host) => Math.max(largest, host.availableRam), 0);
 
     const capabilities: RuntimeCapability[] = [
       scriptCapability(
@@ -123,14 +125,16 @@ export function observeRuntimeCapabilities(
         ["getOwnedAugmentations", "checkFactionInvitations"],
         progressionRuntimeRam,
         optionalHomeRam,
+        "progression-runtime.js",
         "Singularity observation requires owned augmentations and invitations APIs."
       ),
       apiCapability(
         "program-acquisition",
         singularity,
         ["purchaseTor", "purchaseProgram", "getDarkwebPrograms", "getDarkwebProgramCost"],
-        progressionRuntimeRam,
-        optionalHomeRam,
+        accessRuntimeRam,
+        optionalRootedRam,
+        "access-runtime.js",
         "Program acquisition requires the Dark Web purchase APIs."
       ),
       apiCapability(
@@ -139,6 +143,7 @@ export function observeRuntimeCapabilities(
         ["checkFactionInvitations", "joinFaction", "getFactionRep", "getFactionWorkTypes", "workForFaction"],
         progressionRuntimeRam,
         optionalHomeRam,
+        "progression-runtime.js",
         "Faction progression requires invitation, reputation and work APIs."
       ),
       apiCapability(
@@ -147,6 +152,7 @@ export function observeRuntimeCapabilities(
         ["purchaseAugmentation", "getAugmentationPrice", "getAugmentationRepReq"],
         progressionRuntimeRam,
         optionalHomeRam,
+        "progression-runtime.js",
         "Augmentation purchasing requires purchase and final validation APIs."
       ),
       apiCapability(
@@ -155,6 +161,7 @@ export function observeRuntimeCapabilities(
         ["getOwnedAugmentations", "installAugmentations"],
         progressionRuntimeRam,
         optionalHomeRam,
+        "progression-runtime.js",
         "Augmentation installation requires queued ownership observation and installAugmentations."
       ),
     ];
@@ -246,6 +253,7 @@ function apiCapability(
   functions: readonly string[],
   measuredRamCost: number | null,
   affordableRam: number,
+  runtimeScript: string,
   explanation: string
 ): RuntimeCapability {
   if (!namespace) {
@@ -254,7 +262,7 @@ function apiCapability(
 
   const missing = functions.filter((name) => typeof namespace[name] !== "function");
   if (measuredRamCost === null) {
-    return capability(id, "unknown", null, ["progression-runtime.js RAM cost unavailable"], explanation);
+    return capability(id, "unknown", null, [`${runtimeScript} RAM cost unavailable`], explanation);
   }
   if (measuredRamCost > affordableRam) {
     return capability(

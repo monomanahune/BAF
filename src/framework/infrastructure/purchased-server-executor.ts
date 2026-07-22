@@ -253,6 +253,12 @@ function validateAction(
     errors.push(`Invalid required cost for action ${action.index + 1}.`);
   }
 
+  if (action.requiredCost !== action.step.cost) {
+    errors.push(
+      `Purchase cost changed for action ${action.index + 1}: planned=${action.step.cost}, current=${action.requiredCost}.`
+    );
+  }
+
   if (targets.has(action.targetHostname)) {
     errors.push(`Duplicate target hostname: ${action.targetHostname}.`);
   }

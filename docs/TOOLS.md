@@ -10,6 +10,8 @@ read-only or dry-run.
 |---|---|---|---|
 | `bootstrap.js` | `run bootstrap.js` | mutating | Starts the low-RAM Bootstrap and hands off to the full Autopilot when ready. |
 | `autopilot-v2.js` | `run autopilot-v2.js` | mutating | Starts the normal orchestration loop, tactical execution and optional runtimes. |
+| `access-capacity-runtime.js` | `run access-capacity-runtime.js [homeReserve=32]` | mutating | Runs the one-server access-runtime capacity prerequisite directly. Normal evidence must use the Autopilot-supervised instance instead. |
+| `access-runtime.js` | `run access-runtime.js` | mutating | Runs the specialised access cadence directly. Normal evidence must use the Autopilot-supervised instance instead. |
 | `progression-runtime.js` | `run progression-runtime.js` | mutating, install dry-run | Runs TOR/program, faction, portfolio and reset progression; installation is only validated. |
 | `progression-runtime.js` | `run progression-runtime.js --live-install` | destructive | Same progression cycle with explicit authorization to install augmentations and restart through `bootstrap.js`. |
 | `strategic-runtime.js` | `run strategic-runtime.js` | dry-run by default | Runs the optional advisory/readiness/Infrastructure runtime outside the base Autopilot import graph. |
@@ -19,6 +21,7 @@ read-only or dry-run.
 | Script | Exact command and arguments | Risk | Expected output |
 |---|---|---|---|
 | `framework/tools/functional-recovery-status.js` | `run framework/tools/functional-recovery-status.js [homeReserve=32]` | read-only | Base/optional RAM cost, every `RuntimeCapability`, eligible/used hosts, actual RAM and threads, coordinated Money/XP target and mode. |
+| `framework/tools/access-expansion.js` | `run framework/tools/access-expansion.js [reserve=250000]` | read-only | TOR/program ownership, observed prices, exact next acquisition, spendable budget, newly rootable servers and immediate or prerequisite RAM gain. |
 | `framework/tools/early-game-runtime.js` | `run framework/tools/early-game-runtime.js --scenario=real` | dry-run | Current early-game observation, selected profile/target and distributed deployment plan. Add `--execute` to mutate workers. Synthetic scenarios: `8gb-home`, `16gb-home`, `no-external`, `multi-rooted`, `new-openers`, `normal-runtime`. |
 | `framework/tools/bootstrap-diagnostic.js` | `run framework/tools/bootstrap-diagnostic.js [homeRam] [reserve=2] [scenario] [usedRam=0]` | read-only | Bootstrap observation, stage, plan and handoff diagnostics. |
 | `framework/tools/augmentation-observation.js` | `run framework/tools/augmentation-observation.js` | read-only | Singularity capability status, ownership, faction offers and augmentation metadata. |
@@ -71,35 +74,40 @@ The suite mutates only fake test state unless an individual test explicitly
 documents otherwise. A launch failure usually means insufficient Home RAM or a
 missing transpiled dependency.
 
-## BN2 Functional Recovery validation sequence
+## BN2 Functional Recovery Slice 2 validation sequence
 
-The following sequence uses existing tools and introduces no new runtime entry.
-It is the operator evidence path for the active Productive Tactical Runtime
-slice.
+The following sequence is the operator evidence path for Access and Root
+Expansion. Do not run `access-capacity-runtime.js` or `access-runtime.js`
+directly during the evidence run.
 
 ```text
 run framework/tests/run-all.js
 run framework/tools/functional-recovery-status.js 32
-run framework/tools/early-game-runtime.js --scenario=real
+run framework/tools/access-expansion.js 250000
 run autopilot-v2.js
 ```
 
 During the live Autopilot run, record:
 
 - current recovery slice;
-- RuntimeCapabilitySet;
-- selected target and execution mode;
-- preparation status;
-- eligible and active hosts;
-- planned and actual RAM;
-- active thread count;
-- measured money or XP throughput;
-- transitions from fallback to prepare and from prepare to a richer engine;
+- `[ACCESS][RUNTIME]` status, measured RAM and selected host;
+- `[ACCESS][CAPACITY][RUNTIME]` host and lightweight runtime RAM while the full access runtime cannot fit;
+- `[ACCESS][CAPACITY]` required RAM, minimum purchased-server RAM, exact cost, money, reserve, validation, one-attempt status and verified hostname;
+- owned TOR and port-opening programs;
+- next planned acquisition, observed price, available money and preserved reserve;
+- the waiting-for-budget interval while money or XP workers remain productive;
+- immediate validation and exact purchase status;
+- RootEngine result, newly rooted host count and new usable RAM;
+- eligible and active hosts before and after acquisition;
+- the following distributed tactical allocation and preserved Home reserve;
 - every manual action.
 
-`run progression-runtime.js` remains a direct mutating runtime entry and cannot
-be used as evidence that `autopilot-v2.js` autonomously integrated the same
-behavior.
+While capacity is pending, inspect the host reported by
+`[ACCESS][CAPACITY][RUNTIME]` with
+`tail access-capacity-runtime.js <reported-host>`. After `[ACCESS][RUNTIME]`
+reports its host, use `tail access-runtime.js <reported-host>`. A direct run of
+either runtime, or `run progression-runtime.js`, cannot be used as evidence that
+`autopilot-v2.js` autonomously integrated the behavior.
 
 Gang commands or manual Gang actions are outside the current slice. They must be
 recorded separately and must not conceal manual worker, access-program, faction,
