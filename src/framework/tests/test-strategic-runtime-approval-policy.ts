@@ -125,7 +125,7 @@ function testCooldownActive(): void {
   const result = evaluate({
     history,
     requestLiveExecution: true,
-    policy: { dryRunOnly: false, liveExecutionEnabled: true, executionCooldownMs: 1_000 },
+    policy: { dryRunOnly: false, liveExecutionEnabled: true, executionCooldownMs: 1_000, maximumAttemptsPerDecision: 2 },
   });
   assertEqual(result.status, "rejected", "Expected cooldown rejection.");
 }
@@ -135,7 +135,7 @@ function testCooldownExpired(): void {
   const result = evaluate({
     history,
     requestLiveExecution: true,
-    policy: { dryRunOnly: false, liveExecutionEnabled: true, executionCooldownMs: 1_000 },
+    policy: { dryRunOnly: false, liveExecutionEnabled: true, executionCooldownMs: 1_000, maximumAttemptsPerDecision: 2 },
   });
   assertEqual(result.status, "approved", "Expected cooldown elapsed approval.");
 }

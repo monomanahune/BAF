@@ -43,7 +43,7 @@ const AUTOPILOT_DEPENDENCIES = Object.freeze([
 ]);
 
 export const DEFAULT_BOOTSTRAP_CONFIGURATION: Readonly<BootstrapConfiguration> = Object.freeze({
-  homeReserve: 2,
+  homeReserve: 0,
   loopDelayMs: 10_000,
   maxObservationAgeMs: 5_000,
   bootstrapEntryScript: "framework/bootstrap/bootstrap-entry.js",

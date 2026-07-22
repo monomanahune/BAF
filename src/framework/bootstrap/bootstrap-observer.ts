@@ -7,6 +7,7 @@ import type {
   BootstrapIssue,
   BootstrapManagedProcess,
   BootstrapObservation,
+  BootstrapProcessObservation,
   BootstrapProgramObservation,
   BootstrapScriptObservation,
   BootstrapServerObservation,
@@ -63,6 +64,7 @@ export class BootstrapObserver implements BootstrapObservationSource {
       this.configuration,
       errors
     );
+    const bootstrapProcess = observeBootstrapProcess(this.ns, errors);
     const servers = observeServers(
       this.ns,
       discoveredServers,
@@ -85,6 +87,7 @@ export class BootstrapObserver implements BootstrapObservationSource {
       servers,
       availablePortPrograms,
       managedProcesses: processObservation.managedProcesses,
+      bootstrapProcess,
       allProcesses: processObservation.allProcesses,
       scriptRam,
       autopilotDependencies,
@@ -110,6 +113,7 @@ export class BootstrapObserver implements BootstrapObservationSource {
       servers,
       portPrograms,
       availablePortPrograms,
+      bootstrapProcess,
       managedProcesses: processObservation.managedProcesses,
       scriptRam,
       autopilotDependencies,
@@ -123,6 +127,31 @@ export class BootstrapObserver implements BootstrapObservationSource {
 interface ProcessObservation {
   readonly allProcesses: readonly Readonly<{ host: string; process: ProcessInfo }>[] | null;
   readonly managedProcesses: readonly BootstrapManagedProcess[] | null;
+}
+
+function observeBootstrapProcess(
+  ns: NS,
+  errors: BootstrapIssue[]
+): BootstrapProcessObservation | null {
+  try {
+    const running = ns.self();
+    const ramUsage = Number.isFinite(running.ramUsage) && running.ramUsage > 0
+      ? running.ramUsage * running.threads
+      : null;
+    return Object.freeze({
+      pid: running.pid,
+      host: running.server,
+      filename: running.filename,
+      threads: running.threads,
+      ramUsage,
+    });
+  } catch (error) {
+    errors.push(issue(
+      "bootstrap-process-observation-failed",
+      `Could not observe the running Bootstrap process: ${errorMessage(error)}.`
+    ));
+    return null;
+  }
 }
 
 function discoverNetwork(ns: NS, errors: BootstrapIssue[]): readonly string[] | null {
@@ -327,6 +356,7 @@ interface CapabilityInput {
   readonly discoveredServers: readonly string[] | null;
   readonly servers: readonly BootstrapServerObservation[] | null;
   readonly availablePortPrograms: readonly string[] | null;
+  readonly bootstrapProcess: BootstrapProcessObservation | null;
   readonly managedProcesses: readonly BootstrapManagedProcess[] | null;
   readonly allProcesses: readonly Readonly<{ host: string; process: ProcessInfo }>[] | null;
   readonly scriptRam: readonly BootstrapScriptObservation[];
@@ -420,8 +450,11 @@ function buildCapabilities(input: CapabilityInput): readonly BootstrapCapability
   const reclaimableHomeRam = input.managedProcesses === null
     ? null
     : sumKnownRam(input.managedProcesses.filter((process) => process.host === "home"));
-  const availableAfterCleanup = input.homeFreeRam !== null && reclaimableHomeRam !== null
-    ? input.homeFreeRam + reclaimableHomeRam - input.configuration.homeReserve
+  const bootstrapRam = input.bootstrapProcess?.host === "home"
+    ? input.bootstrapProcess.ramUsage
+    : null;
+  const availableAfterCleanup = input.homeFreeRam !== null && reclaimableHomeRam !== null && bootstrapRam !== null
+    ? input.homeFreeRam + reclaimableHomeRam + bootstrapRam - input.configuration.homeReserve
     : null;
   const autopilotRamAvailable = autopilot?.ram !== null && autopilot?.ram !== undefined && availableAfterCleanup !== null
     ? availableAfterCleanup >= autopilot.ram
@@ -432,8 +465,8 @@ function buildCapabilities(input: CapabilityInput): readonly BootstrapCapability
     autopilotRamAvailable === null
       ? "Autopilot RAM or reclaimable Home RAM is unknown."
       : autopilotRamAvailable
-        ? `Autopilot fits after cleanup while preserving ${input.configuration.homeReserve} GB.`
-        : `Autopilot does not fit after cleanup while preserving ${input.configuration.homeReserve} GB.`
+        ? `Autopilot fits after cleanup and atomic Bootstrap replacement while preserving ${input.configuration.homeReserve} GB.`
+        : `Autopilot does not fit after cleanup and atomic Bootstrap replacement while preserving ${input.configuration.homeReserve} GB.`
   );
   const autopilotActive = input.allProcesses === null
     ? null

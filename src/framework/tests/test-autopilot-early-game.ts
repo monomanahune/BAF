@@ -24,10 +24,22 @@ export async function main(ns: NS): Promise<void> {
     throw new Error("BitNodeRush policy must reserve almost all runtime RAM for XP.");
   }
 
-  if (!autopilot.includes("moneyRatio: missingPrograms ? 0.85 : 0.75") || !autopilot.includes("xpRatio: missingPrograms ? 0.15 : 0.25")) {
-    throw new Error("Non-final tactical policy must keep the normal money/XP split.");
+  if (!autopilot.includes("moneyRatio: 0.75") || !autopilot.includes("xpRatio: 0.25")) {
+    throw new Error("Non-final tactical policy must keep the explicit normal money/XP split.");
   }
 
-  ns.tprint("[TEST][PASS] autopilot-early-game: delegated coordinator, final XP policy, no target hardcoding, bootstrap unchanged");
+  if (autopilot.includes("progression/access-program") || autopilot.includes("ensureOptionalRuntime")) {
+    throw new Error("Slice 1 Autopilot must not eagerly import or launch later-slice runtimes.");
+  }
+
+  if (autopilot.includes("infrastructure-manager")) {
+    throw new Error("Slice 1 Autopilot must not eagerly import the expensive infrastructure advisory graph.");
+  }
+
+  if (!autopilot.includes("onlineMoneyMade") || !autopilot.includes("onlineExpGained")) {
+    throw new Error("Autopilot diagnostics must measure actual managed-script money and XP throughput.");
+  }
+
+  ns.tprint("[TEST][PASS] autopilot-early-game: delegated coordinator, final XP policy, no target hardcoding, tactical base excludes expensive advisory imports");
   ns.tprint("[TEST] autopilot-early-game: 1/1 PASS.");
 }

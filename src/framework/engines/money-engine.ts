@@ -15,6 +15,9 @@ export interface MoneyEngineResult {
   readonly launchedRam: number;
   readonly plannedThreads: number;
   readonly launchedThreads: number;
+  readonly plannedHosts: readonly string[];
+  readonly activeHosts: readonly string[];
+  readonly failedHosts: readonly { readonly host: string; readonly reason: string }[];
   readonly success: boolean;
   readonly explanation: string;
 }
@@ -39,6 +42,9 @@ export async function runMoneyEngine(
       launchedRam: 0,
       plannedThreads: 0,
       launchedThreads: 0,
+      plannedHosts: Object.freeze([]),
+      activeHosts: Object.freeze([]),
+      failedHosts: Object.freeze([]),
       success: false,
       explanation: "Normal money engine is not affordable.",
     });
@@ -48,6 +54,11 @@ export async function runMoneyEngine(
   const requests = buildRequests(script, options.target, totalThreads);
   const budget = createRamBudget(options.ramBudget.slices);
   let launchedThreads = 0;
+  let plannedThreads = 0;
+  let plannedRam = 0;
+  const plannedHosts = new Set<string>();
+  const activeHosts = new Set<string>();
+  const failedHosts: { host: string; reason: string }[] = [];
 
   for (const request of requests) {
     const result = await executeRequest(ns, request, {
@@ -55,16 +66,24 @@ export async function runMoneyEngine(
       ramBudget: budget,
     });
     launchedThreads += result.launchedThreads;
+    plannedThreads += result.plannedThreads;
+    plannedRam += result.plannedRam;
+    for (const host of result.plannedHosts) plannedHosts.add(host);
+    for (const host of result.launchedHosts) activeHosts.add(host);
+    failedHosts.push(...result.failedHosts);
   }
 
-  const plannedThreads = requests.reduce((total, request) => total + request.threads, 0);
+  const requestedThreads = requests.reduce((total, request) => total + request.threads, 0);
   return freezeResult({
-    plannedRam: plannedThreads * scriptRam,
+    plannedRam,
     launchedRam: launchedThreads * scriptRam,
     plannedThreads,
     launchedThreads,
-    success: launchedThreads === plannedThreads,
-    explanation: `Normal money roles launched for ${options.target}: ${requests.map((request) => `${request.args[0]}=${request.threads}`).join(", ")}.`,
+    plannedHosts: Object.freeze([...plannedHosts].sort(compareHosts)),
+    activeHosts: Object.freeze([...activeHosts].sort(compareHosts)),
+    failedHosts: Object.freeze(failedHosts.sort((a, b) => compareHosts(a.host, b.host) || a.reason.localeCompare(b.reason))),
+    success: launchedThreads === requestedThreads,
+    explanation: `Normal money roles launched for ${options.target}: ${launchedThreads}/${requestedThreads} requested thread(s); ${requests.map((request) => `${request.args[0]}=${request.threads}`).join(", ")}.`,
   });
 }
 
@@ -94,4 +113,10 @@ function buildRequests(script: string, target: string, totalThreads: number): Ex
 
 function freezeResult(result: MoneyEngineResult): MoneyEngineResult {
   return Object.freeze(result);
+}
+
+function compareHosts(a: string, b: string): number {
+  if (a === "home") return 1;
+  if (b === "home") return -1;
+  return a.localeCompare(b);
 }

@@ -21,7 +21,8 @@ export async function main(ns: NS): Promise<void> {
     { name: "insufficient RAM blocks", run: testInsufficientRam },
     { name: "stale observation blocks", run: testStale },
     { name: "fresh readiness creates immutable handoff", run: testReady },
-    { name: "cleanup is marker-owned and launch occurs once", run: testCleanupAndLaunch },
+    { name: "atomic replacement counts Bootstrap RAM on 32 GB Home", run: testReplacementRam },
+    { name: "cleanup is marker-owned and atomic replacement occurs once", run: testCleanupAndLaunch },
     { name: "launch failure is explicit", run: testLaunchFailure },
     { name: "active Autopilot is never duplicated", run: testAlreadyActive },
   ]);
@@ -67,6 +68,48 @@ function testReady(): void {
   assertEqual(evaluate(readyObservation()).handoff?.id, result.handoff?.id, "Equivalent readiness must be deterministic.");
 }
 
+function testReplacementRam(): void {
+  const base = readyObservation();
+  const managed = Object.freeze({
+    pid: 7,
+    host: "home",
+    filename: "farm-xp.js",
+    threads: 14,
+    args: Object.freeze(["n00dles", "--baf-bootstrap-managed"]),
+    ramUsage: 24.5,
+  });
+  const observation = Object.freeze({
+    ...base,
+    homeMaxRam: 32,
+    homeUsedRam: 31.5,
+    homeFreeRam: 0.5,
+    configuredHomeReserve: 0,
+    bootstrapProcess: Object.freeze({
+      pid: 1,
+      host: "home",
+      filename: "bootstrap.js",
+      threads: 1,
+      ramUsage: 7,
+    }),
+    managedProcesses: Object.freeze([managed]),
+    scriptRam: Object.freeze(base.scriptRam.map((entry) => entry.script === "autopilot-v2.js"
+      ? Object.freeze({ ...entry, ram: 31.55 })
+      : entry)),
+  });
+  const configuration = testBootstrapConfiguration({ homeReserve: 0 });
+  const resolution = new BootstrapStageResolver().resolve(observation, createDefaultBootstrapStages());
+  const result = new BootstrapHandoffEvaluator().evaluate(
+    observation,
+    resolution,
+    "cycle-32gb",
+    configuration,
+    TEST_NOW
+  );
+
+  assertEqual(result.availableRamAfterCleanup, 32, "Managed workers and the replaced Bootstrap process must both be reclaimable.");
+  assertEqual(result.status, "ready", "A 31.55 GB Autopilot must fit on a 32 GB Home through atomic replacement.");
+}
+
 async function testCleanupAndLaunch(): Promise<void> {
   const { ns, state } = fakeBootstrapNs();
   state.processes.set("home", [process(7, "farm-xp.js", ["n00dles", "--baf-bootstrap-managed"]), process(8, "user.js", [])]);
@@ -75,17 +118,17 @@ async function testCleanupAndLaunch(): Promise<void> {
   const observation = readyObservation({ managedProcesses: Object.freeze([managed]) });
   const handoff = requireHandoff(observation);
   const result = await new BootstrapActionExecutor(ns, testBootstrapConfiguration()).executeHandoff(handoff, () => readyObservation());
-  assertEqual(result.status, "completed", "Expected verified launch.");
+  assertEqual(result.status, "completed", "Expected atomic replacement.");
   assertEqual(state.calls.filter((call) => call === "kill:7").length, 1, "Managed process must be stopped once.");
   assertEqual(state.calls.some((call) => call === "kill:8"), false, "Unmanaged process must survive.");
-  assertEqual(state.calls.filter((call) => call === "exec:autopilot-v2.js:home").length, 1, "Autopilot must launch exactly once.");
+  assertEqual(state.calls.filter((call) => call === "spawn:autopilot-v2.js:home").length, 1, "Autopilot must replace Bootstrap exactly once.");
 }
 
 async function testLaunchFailure(): Promise<void> {
   const { ns, state } = fakeBootstrapNs({ execSucceeds: false });
   const result = await new BootstrapActionExecutor(ns, testBootstrapConfiguration()).executeHandoff(requireHandoff(readyObservation()), () => readyObservation());
-  assertEqual(result.status, "launch-failed", "Failed exec must be explicit.");
-  assertEqual(state.calls.filter((call) => call.startsWith("exec:autopilot-v2.js")).length, 1, "Failure still permits only one launch attempt.");
+  assertEqual(result.status, "launch-failed", "Failed atomic replacement must be explicit.");
+  assertEqual(state.calls.filter((call) => call.startsWith("spawn:autopilot-v2.js")).length, 1, "Failure still permits only one replacement attempt.");
 }
 
 async function testAlreadyActive(): Promise<void> {
@@ -93,7 +136,7 @@ async function testAlreadyActive(): Promise<void> {
   state.processes.set("home", [process(91, "autopilot-v2.js", [])]);
   const result = await new BootstrapActionExecutor(ns, testBootstrapConfiguration()).executeHandoff(requireHandoff(readyObservation()), () => readyObservation());
   assertEqual(result.status, "already-active", "Active Autopilot must be detected.");
-  assertEqual(state.calls.some((call) => call.startsWith("exec:autopilot-v2.js")), false, "No duplicate launch is allowed.");
+  assertEqual(state.calls.some((call) => call.startsWith("spawn:autopilot-v2.js")), false, "No duplicate launch is allowed.");
 }
 
 function readyObservation(overrides: Partial<BootstrapObservation> = {}): BootstrapObservation {

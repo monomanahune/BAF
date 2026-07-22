@@ -17,6 +17,7 @@ import { EarlyGameTargetPolicy } from "./early-game-target-policy";
 
 export interface EarlyGameRuntimeCoordinatorOptions {
   readonly dryRun?: boolean;
+  readonly richerTacticalRuntimeAvailable?: boolean;
 }
 
 export interface EarlyGameObservationSource {
@@ -60,6 +61,25 @@ export class EarlyGameRuntimeCoordinator {
 
     try {
       const initialObservation = this.observe(startedAt);
+      if (options.richerTacticalRuntimeAvailable === true) {
+        const cleanup = await this.cleanupManagedWorkers(initialObservation, options.dryRun ?? this.configuration.dryRun);
+        this.normalRuntimeReached = cleanup.failed === 0;
+        return freezeCycle({
+          id: `early-game-cycle:capability-handoff:${startedAt}`,
+          status: cleanup.failed === 0 ? "normal-runtime-reached" : "failed",
+          observation: initialObservation,
+          profileResolution: this.resolver.resolve(initialObservation, this.configuration.profiles),
+          targetResult: null,
+          deploymentPlan: null,
+          executionResult: cleanup,
+          rootedCount: 0,
+          warnings: initialObservation.warnings,
+          errors: cleanup.failed === 0 ? initialObservation.errors : [...initialObservation.errors, ...cleanup.messages],
+          explanation: cleanup.failed === 0
+            ? "A measured richer tactical capability is affordable; early-game fallback workers are cleaned up and normal tactical orchestration takes control."
+            : "Richer tactical capability is available, but early-game worker cleanup failed.",
+        });
+      }
       const rootedCount = options.dryRun || this.configuration.dryRun ? 0 : runRootEngine(this.ns);
       const observation = rootedCount > 0 ? this.observe(this.now()) : initialObservation;
       const profileResolution = this.resolver.resolve(observation, this.configuration.profiles);

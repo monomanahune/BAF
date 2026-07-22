@@ -493,6 +493,36 @@ Expected documentation responsibilities include:
 - classification of each tool as read-only, dry-run, mutating or destructive;
 - expected prerequisites and outputs.
 
+### functional recovery delivery
+
+Functional recovery remains a cross-cutting milestone over existing packages.
+The four delivery slices do not create four new top-level directories.
+
+Expected primary impact by slice:
+
+- Productive Tactical Runtime:
+  - current Autopilot entry;
+  - `framework/decision`;
+  - targeting utilities;
+  - managers, engines, scheduler and execution primitives;
+- Access and Root Expansion:
+  - progression/access-specific observation, plan and execution boundaries;
+  - existing RootEngine and infrastructure observation;
+- Faction and Augmentation Cycle:
+  - existing faction boundaries;
+  - `framework/augmentations` purchase-plan execution only;
+- Reset and Productive Recovery:
+  - augmentation reset assessment and installation boundary;
+  - Bootstrap restart configuration;
+  - post-reset runtime diagnostics.
+
+A new file is permitted only when it represents a missing real action or typed
+result. Do not create slice coordinators, generic step registries or a
+BitNode-specific package merely to organize Functional Recovery.
+
+BN2 Gang mechanics remain future domain work. They do not belong in existing
+tactical, progression or augmentation packages as ad hoc conditionals.
+
 ### state
 Run lifecycle state and state machine.
 

@@ -801,3 +801,65 @@ execution results.
 
 It must preserve cycle, approval, handoff, decision and opportunity
 traceability and must never discard typed domain diagnostics.
+
+## Functional Recovery delivery slices
+
+The four Functional Recovery slices are vertical acceptance boundaries, not
+new architectural layers.
+
+### Slice 1 — Productive Tactical Runtime
+
+Completion requires live evidence that:
+
+- all eligible rooted RAM is considered;
+- target and execution mode are selected together;
+- preparation occurs when required;
+- fallback yields to a richer engine when affordable;
+- actual RAM, hosts, threads and throughput are measured;
+- tactical execution continues after one host or deployment failure.
+
+### Slice 2 — Access and Root Expansion
+
+Completion requires live evidence that:
+
+- missing required access programs are planned explicitly;
+- reserve and affordability are validated before purchase;
+- purchases are exact and traceable;
+- RootEngine re-observes the network after acquisition;
+- newly usable hosts join distributed execution automatically.
+
+### Slice 3 — Faction and Augmentation Cycle
+
+Completion requires live evidence that:
+
+- the active RunProgressionCycle identifies the correct earlier prerequisite;
+- faction invitation or work is selected through typed boundaries;
+- one explicit portfolio is planned through AugmentationPurchasePlanner;
+- execution follows the exact plan;
+- partial or failed purchases remain visible and are not silently retried.
+
+### Slice 4 — Reset and Productive Recovery
+
+Completion requires live evidence that:
+
+- reset value is assessed explicitly;
+- installation requires valid restart configuration and explicit policy;
+- Bootstrap is used after installation;
+- the full Autopilot resumes;
+- productive execution is measured after reset without manual launch.
+
+No slice may be marked complete solely from unit tests or synthetic tools.
+
+## BitNode-specific mechanics during recovery
+
+A BitNode-specific mechanic must not be inserted into generic packages through
+special-case conditionals.
+
+Before Functional Recovery completes, a new BitNode domain may be opened only
+when real evidence shows that the mechanic blocks a required generic recovery
+outcome. Otherwise it remains documented domain debt and a candidate for the
+single next expansion chosen after recovery.
+
+For BN2, Gang is initially outside scope. Gang-related manual activity must be
+listed separately in run evidence and must not conceal manual intervention in
+access-program, faction, augmentation, reset or worker-launch behavior.

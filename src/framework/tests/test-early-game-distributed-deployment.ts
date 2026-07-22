@@ -35,7 +35,7 @@ export async function main(ns: NS): Promise<void> {
 function testAllHosts(): void {
   const deploymentPlan = plan();
   assertEqual(deploymentPlan.eligibleHosts.map((host) => host.host).join(","), "alpha,beta,home", "Expected deterministic eligible hosts.");
-  assertEqual(deploymentPlan.totalThreads, 10, "Expected all host threads.");
+  assertEqual(deploymentPlan.totalThreads, 8, "Expected all host threads after preserving the Home reserve.");
 }
 
 function testHomeReserve(): void {

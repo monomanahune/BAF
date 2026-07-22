@@ -212,3 +212,43 @@ while an earlier augmentation progression cycle is active.
 When `w0r1d_d43m0n` is visible in the network graph, the Autopilot treats the
 run as final BitNode execution and may apply an XP-heavy tactical RAM policy
 for the final hacking requirement.
+
+## Functional recovery slice activation
+
+Autopilot Functional Recovery is integrated incrementally without changing the
+single-loop responsibility.
+
+During Slice 1, the Autopilot must first prove this transition:
+
+```text
+lightweight-fallback
+    ↓ richer capability becomes affordable
+prepare, when target state requires it
+    ↓ target prepared
+money-engine | xp-engine | batch
+```
+
+An already running fallback worker is not evidence that fallback remains the
+correct mode. Capability, target state and expected throughput are recomputed.
+
+Autopilot diagnostics must make the slice gate visible by reporting:
+
+- active recovery slice;
+- resolved RuntimeCapabilitySet;
+- candidate target/mode pairs and exclusions;
+- selected TargetExecutionDecision;
+- required and completed preparation;
+- planned and actual RAM;
+- active hosts and threads;
+- measured money or XP throughput;
+- reason the runtime cannot leave fallback mode.
+
+Slices 2 through 4 are enabled only after the previous slice has produced its
+live acceptance evidence. This is configuration and delivery sequencing, not a
+second runtime state machine.
+
+The Autopilot must not contain BN2 Gang logic during Functional Recovery v1.
+Gang activity may continue to be manual or absent while generic tactical,
+access, faction, augmentation and reset behavior is validated. Such manual Gang
+action must be reported separately and must not be counted as evidence that a
+Functional Recovery action was automated.

@@ -27,7 +27,7 @@ export async function main(ns: NS): Promise<void> {
     schedule,
   });
   const context = new GameContext(ns);
-  const runState = determineRunState(ns, context);
+  const runState = determineRunState(ns);
   const bottleneck = analyzeBottleneck(ns, context);
   const coordinator = new StrategicRuntimeCoordinator(
     configuration,

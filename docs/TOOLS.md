@@ -70,3 +70,37 @@ run framework/tests/run-all.js
 The suite mutates only fake test state unless an individual test explicitly
 documents otherwise. A launch failure usually means insufficient Home RAM or a
 missing transpiled dependency.
+
+## BN2 Functional Recovery validation sequence
+
+The following sequence uses existing tools and introduces no new runtime entry.
+It is the operator evidence path for the active Productive Tactical Runtime
+slice.
+
+```text
+run framework/tests/run-all.js
+run framework/tools/functional-recovery-status.js 32
+run framework/tools/early-game-runtime.js --scenario=real
+run autopilot-v2.js
+```
+
+During the live Autopilot run, record:
+
+- current recovery slice;
+- RuntimeCapabilitySet;
+- selected target and execution mode;
+- preparation status;
+- eligible and active hosts;
+- planned and actual RAM;
+- active thread count;
+- measured money or XP throughput;
+- transitions from fallback to prepare and from prepare to a richer engine;
+- every manual action.
+
+`run progression-runtime.js` remains a direct mutating runtime entry and cannot
+be used as evidence that `autopilot-v2.js` autonomously integrated the same
+behavior.
+
+Gang commands or manual Gang actions are outside the current slice. They must be
+recorded separately and must not conceal manual worker, access-program, faction,
+augmentation or reset actions.

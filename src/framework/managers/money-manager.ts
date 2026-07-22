@@ -1,9 +1,9 @@
 import type { NS } from "@ns";
 import type { RamBudget } from "../scheduler/ram-allocator";
 import { getRamBudgetTotal } from "../scheduler/ram-allocator";
-import { runMoneyLoopEngine } from "../engines/money-loop-engine";
+import { runMoneyLoopEngineDetailed } from "../engines/money-loop-engine";
 import { runBatchEngineDetailed } from "../engines/batch-engine";
-import { isPreparedForBatch, runPrepareEngine } from "../engines/prepare-engine";
+import { isPreparedForBatch, runPrepareEngineDetailed } from "../engines/prepare-engine";
 import { runMoneyEngine, type MoneyEngineResult } from "../engines/money-engine";
 import type { TacticalExecutionMode } from "../decision/target-execution-decision";
 
@@ -21,6 +21,9 @@ export interface MoneyManagerResult {
   readonly launchedRam: number;
   readonly plannedThreads: number;
   readonly launchedThreads: number;
+  readonly plannedHosts: readonly string[];
+  readonly activeHosts: readonly string[];
+  readonly failedHosts: readonly { readonly host: string; readonly reason: string }[];
   readonly explanation: string;
 }
 
@@ -31,25 +34,41 @@ export async function runMoneyManager(
   const mode = options.executionMode ?? (shouldUseBatch(ns, options) ? "batch" : "money-engine");
 
   if (mode === "lightweight-fallback") {
-    const launched = await runMoneyLoopEngine(ns, options.target, options.ramBudget, options.homeReservedRam);
+    const launched = await runMoneyLoopEngineDetailed(ns, options.target, options.ramBudget, options.homeReservedRam);
     return result(
       "lightweight-fallback",
-      launched ? "launched" : "failed",
-      options,
-      launched ? getRamBudgetTotal(options.ramBudget) : 0,
-      0
+      launched.launchedThreads > 0 ? launched.success ? "launched" : "partial" : "failed",
+      launched.plannedRam,
+      launched.launchedRam,
+      launched.plannedThreads,
+      launched.launchedThreads,
+      launched.plannedHosts,
+      launched.launchedHosts,
+      launched.failedHosts,
+      `Fallback ${launched.launchedThreads}/${launched.requestedThreads} thread(s) launched.`
     );
   }
 
   if (mode === "prepare" || !isPreparedForBatch(ns, options.target, 0.95, 1)) {
-    const status = await runPrepareEngine(ns, {
+    const preparation = await runPrepareEngineDetailed(ns, {
       target: options.target,
       ramBudget: options.ramBudget,
       homeReservedRam: options.homeReservedRam,
       moneyThreshold: 0.95,
       securityThreshold: 1,
     });
-    return result(mode === "prepare" ? mode : "prepare", status, options, 0, 0);
+    return result(
+      "prepare",
+      preparation.status,
+      preparation.plannedRam,
+      preparation.launchedRam,
+      preparation.plannedThreads,
+      preparation.launchedThreads,
+      preparation.plannedHosts,
+      preparation.activeHosts,
+      preparation.failedHosts,
+      preparation.explanation
+    );
   }
 
   if (mode === "batch") {
@@ -62,7 +81,18 @@ export async function runMoneyManager(
     });
 
     if (batch.success) {
-      return result("batch", "launched", options, batch.launchedRam, batch.launchedThreads);
+      return result(
+        "batch",
+        "launched",
+        batch.plannedRam,
+        batch.launchedRam,
+        batch.requestedThreads,
+        batch.launchedThreads,
+        batch.plannedHosts,
+        batch.activeHosts,
+        batch.failedHosts,
+        batch.explanation
+      );
     }
 
     ns.print(`[MONEY] Batch failed; retaining normal money execution. ${batch.explanation}`);
@@ -104,6 +134,9 @@ function fromMoneyEngine(engine: MoneyEngineResult): MoneyManagerResult {
     launchedRam: engine.launchedRam,
     plannedThreads: engine.plannedThreads,
     launchedThreads: engine.launchedThreads,
+    plannedHosts: engine.plannedHosts,
+    activeHosts: engine.activeHosts,
+    failedHosts: engine.failedHosts,
     explanation: engine.explanation,
   });
 }
@@ -111,17 +144,25 @@ function fromMoneyEngine(engine: MoneyEngineResult): MoneyManagerResult {
 function result(
   mode: TacticalExecutionMode,
   status: string,
-  options: MoneyManagerOptions,
+  plannedRam: number,
   launchedRam: number,
-  launchedThreads: number
+  plannedThreads: number,
+  launchedThreads: number,
+  plannedHosts: readonly string[],
+  activeHosts: readonly string[],
+  failedHosts: readonly { readonly host: string; readonly reason: string }[],
+  explanation: string
 ): MoneyManagerResult {
   return Object.freeze({
     mode,
     status,
-    plannedRam: getRamBudgetTotal(options.ramBudget),
+    plannedRam,
     launchedRam,
-    plannedThreads: 0,
+    plannedThreads,
     launchedThreads,
-    explanation: `${mode} returned ${status} for ${options.target}.`,
+    plannedHosts: Object.freeze([...plannedHosts]),
+    activeHosts: Object.freeze([...activeHosts]),
+    failedHosts: Object.freeze([...failedHosts]),
+    explanation,
   });
 }

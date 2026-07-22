@@ -51,6 +51,14 @@ export interface BootstrapManagedProcess {
   readonly ramUsage: number | null;
 }
 
+export interface BootstrapProcessObservation {
+  readonly pid: number;
+  readonly host: string;
+  readonly filename: string;
+  readonly threads: number;
+  readonly ramUsage: number | null;
+}
+
 export interface BootstrapServerObservation {
   readonly hostname: string;
   readonly rooted: boolean | null;
@@ -73,6 +81,7 @@ export interface BootstrapObservation {
   readonly servers: readonly BootstrapServerObservation[] | null;
   readonly portPrograms: readonly BootstrapProgramObservation[];
   readonly availablePortPrograms: readonly string[] | null;
+  readonly bootstrapProcess: BootstrapProcessObservation | null;
   readonly managedProcesses: readonly BootstrapManagedProcess[] | null;
   readonly scriptRam: readonly BootstrapScriptObservation[];
   readonly autopilotDependencies: readonly BootstrapScriptObservation[];
@@ -213,4 +222,3 @@ export type BootstrapCycleStatus =
   | "handoff-completed"
   | "invalid"
   | "failed";
-

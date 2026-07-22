@@ -26,6 +26,9 @@ export interface BatchEngineResult {
   readonly launchedRam: number;
   readonly requestedThreads: number;
   readonly launchedThreads: number;
+  readonly plannedHosts: readonly string[];
+  readonly activeHosts: readonly string[];
+  readonly failedHosts: readonly { readonly host: string; readonly reason: string }[];
   readonly explanation: string;
 }
 
@@ -49,7 +52,7 @@ export async function runBatchEngineDetailed(
 
   if (!batch) {
     ns.print(`[BATCH] No fitting batch for ${options.target}`);
-    return batchResult(false, 0, 0, 0, 0, 0, `No fitting atomic batch for ${options.target}.`);
+    return batchResult(false, 0, 0, 0, 0, 0, [], [], [], `No fitting atomic batch for ${options.target}.`);
   }
 
   const { ratio, threads } = batch;
@@ -57,7 +60,7 @@ export async function runBatchEngineDetailed(
 
   if (batchGroups <= 0) {
     ns.print(`[BATCH] No batch group fits current safety constraints for ${options.target}`);
-    return batchResult(false, 0, 0, 0, 0, 0, `No safe batch group count for ${options.target}.`);
+    return batchResult(false, 0, 0, 0, 0, 0, [], [], [], `No safe batch group count for ${options.target}.`);
   }
 
   ns.print(
@@ -77,7 +80,7 @@ export async function runBatchEngineDetailed(
 
   if (!executionPlan) {
     ns.print("[BATCH][WARN] Atomic batch plan does not fit allocated RAM.");
-    return batchResult(false, 0, 0, 0, 0, 0, "Atomic batch plan does not fit allocated RAM.");
+    return batchResult(false, 0, 0, 0, 0, 0, [], [], [], "Atomic batch plan does not fit allocated RAM.");
   }
 
   const result = await executeExecutionPlan(ns, executionPlan.plan);
@@ -95,6 +98,9 @@ export async function runBatchEngineDetailed(
       0,
       result.requestedThreads,
       result.launchedThreads,
+      result.plannedHosts,
+      result.launchedHosts,
+      result.failedHosts,
       "Atomic batch launch incomplete."
     );
   }
@@ -106,6 +112,9 @@ export async function runBatchEngineDetailed(
     plannedRam,
     result.requestedThreads,
     result.launchedThreads,
+    result.plannedHosts,
+    result.launchedHosts,
+    result.failedHosts,
     `Launched ${executionPlan.batchGroups} atomic batch group(s) for ${options.target}.`
   );
 }
@@ -248,6 +257,9 @@ function batchResult(
   launchedRam: number,
   requestedThreads: number,
   launchedThreads: number,
+  plannedHosts: readonly string[],
+  activeHosts: readonly string[],
+  failedHosts: readonly { readonly host: string; readonly reason: string }[],
   explanation: string
 ): BatchEngineResult {
   return Object.freeze({
@@ -257,6 +269,9 @@ function batchResult(
     launchedRam,
     requestedThreads,
     launchedThreads,
+    plannedHosts: Object.freeze([...plannedHosts]),
+    activeHosts: Object.freeze([...activeHosts]),
+    failedHosts: Object.freeze([...failedHosts]),
     explanation,
   });
 }

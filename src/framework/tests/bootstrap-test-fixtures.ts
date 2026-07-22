@@ -86,6 +86,13 @@ export function testBootstrapObservation(
     servers,
     portPrograms: Object.freeze([]),
     availablePortPrograms: Object.freeze([]),
+    bootstrapProcess: Object.freeze({
+      pid: 1,
+      host: "home",
+      filename: "bootstrap.js",
+      threads: 1,
+      ramUsage: 5.25,
+    }),
     managedProcesses: Object.freeze([]),
     scriptRam: Object.freeze([
       Object.freeze({ script: "autopilot-v2.js", host: "home", status: "available", ram: 40, explanation: "fixture" }),
@@ -135,6 +142,26 @@ export function fakeBootstrapNs(
     getServerNumPortsRequired: (host: string) => host === "foodnstuff" ? 1 : 0,
     fileExists: (file: string, host = "home") => state.files.get(host)?.has(file) ?? false,
     getScriptRam: (script: string) => ram(script),
+    self: () => ({
+      args: [],
+      dynamicRamUsage: 1.6,
+      filename: "bootstrap.js",
+      logs: [],
+      offlineExpGained: 0,
+      offlineMoneyMade: 0,
+      offlineRunningTime: 0,
+      onlineExpGained: 0,
+      onlineMoneyMade: 0,
+      onlineRunningTime: 1,
+      parent: 0,
+      pid: 1,
+      ramUsage: 5.25,
+      server: "home",
+      tailProperties: null,
+      temporary: false,
+      threads: 1,
+      title: "bootstrap.js",
+    }),
     ps: (host: string) => [...(state.processes.get(host) ?? [])],
     scp: async (script: string, host: string) => {
       state.calls.push(`scp:${script}:${host}`);
@@ -151,6 +178,15 @@ export function fakeBootstrapNs(
       values.push({ filename: script, threads, args, pid, temporary: false });
       state.processes.set(host, values);
       return pid;
+    },
+    spawn: (script: string, options: number | { threads?: number; spawnDelay?: number } = 1, ...args: Array<string | number | boolean>) => {
+      state.calls.push(`spawn:${script}:home`);
+      if (!state.execSucceeds) throw new Error("spawn failed");
+      const threads = typeof options === "number" ? options : options.threads ?? 1;
+      const pid = state.nextPid++;
+      const values = state.processes.get("home") ?? [];
+      values.push({ filename: script, threads, args, pid, temporary: false });
+      state.processes.set("home", values);
     },
     isRunning: (pid: number) => [...state.processes.values()].some((values) => values.some((process) => process.pid === pid)),
     kill: (pid: number) => {

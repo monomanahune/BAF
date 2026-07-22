@@ -1612,3 +1612,81 @@ All retained tools must be discoverable through one documented index.
   gameplay journey.
 - Future milestones require real-run evidence, not only architectural
   completeness.
+
+## Decision 0036
+
+Autopilot Functional Recovery is delivered through four ordered vertical slices,
+and BitNode-specific domains remain deferred unless they block the generic
+recovery loop.
+
+### Context
+
+Decision 0035 made Functional Recovery the sole active milestone because a real
+BN5 run exposed a gap between implemented architecture and gameplay autonomy.
+
+The milestone includes several dependent outcomes: productive tactical
+execution, access capability acquisition, faction progression, augmentation
+purchase, reset and productive restart.
+
+Attempting all outcomes in one undifferentiated implementation step would make
+failures difficult to isolate and could encourage another generic orchestration
+layer.
+
+The current run now takes place in BN2, which exposes Gang as a potentially
+valuable BitNode-specific mechanic. Opening a Gang domain immediately would,
+however, resume architectural expansion before the generic Autopilot loop has
+demonstrated productive execution.
+
+### Decision
+
+Autopilot Functional Recovery v1 remains one end-to-end milestone and one final
+acceptance gate.
+
+Its implementation and live validation are ordered into four vertical slices:
+
+1. Productive Tactical Runtime;
+2. Access and Root Expansion;
+3. Faction and Augmentation Cycle;
+4. Reset and Productive Recovery.
+
+Each slice must produce observable gameplay value in a real run before the next
+slice begins.
+
+The slices:
+
+- reuse existing architecture;
+- do not create new runtime layers;
+- do not create a FunctionalRecoveryCoordinator;
+- do not create a workflow engine, step registry or second Autopilot;
+- do not weaken the complete end-to-end milestone gate.
+
+The current BitNode is treated as a validation environment.
+
+A BitNode-specific mechanic may become a new domain before Functional Recovery
+completes only when real evidence demonstrates that the mechanic directly
+blocks one required generic recovery outcome and an explicit architectural
+decision approves the exception.
+
+For the current BN2 run, Gang is classified initially as non-blocking domain
+debt and a possible next-domain candidate. Gang-specific logic must not be
+inserted into generic tactical, progression, faction or augmentation components.
+
+Manual Gang activity must be recorded separately. It does not count as
+Functional Recovery automation, but it does not invalidate the milestone unless
+it conceals manual intervention inside the milestone scope.
+
+Manual TOR or program acquisition, worker launch, faction work, augmentation
+purchase, installation or restart remains a failure of the relevant recovery
+gate.
+
+### Consequences
+
+- The first implementation focus is Productive Tactical Runtime.
+- Runtime capability activation, target/mode coordination, preparation and
+  richer engines are validated before progression mutations.
+- Later failures can be attributed to a specific functional boundary without
+  adding another orchestration abstraction.
+- BN2 provides real-run evidence while Gang remains deferred.
+- Gang may be selected as the next domain only after Functional Recovery, based
+  on measured value and blockers.
+- The roadmap remains focused on one product outcome: autonomous progression.

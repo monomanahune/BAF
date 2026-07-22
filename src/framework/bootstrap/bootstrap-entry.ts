@@ -6,7 +6,7 @@ import { BootstrapRuntime } from "./bootstrap-runtime.js";
 import { createDefaultBootstrapStages } from "./bootstrap-stage.js";
 
 export async function main(ns: NS): Promise<void> {
-  const homeReserve = parseNonNegativeNumber(ns.args[0]) ?? 2;
+  const homeReserve = parseNonNegativeNumber(ns.args[0]) ?? 0;
   const loopDelayMs = parsePositiveNumber(ns.args[1]) ?? 10_000;
   const autopilotScript = parseString(ns.args[2]) ?? "autopilot-v2.js";
   const workerTarget = parseString(ns.args[3]) ?? "n00dles";

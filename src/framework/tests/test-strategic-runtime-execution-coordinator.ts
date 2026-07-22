@@ -96,25 +96,32 @@ function testExecutorStatus(
 
 function testAdapterInvalid(): void {
   const plan = planFixture({ totalCost: 501 });
-  const opportunity = opportunityFixture(planFixture());
+  const opportunity = opportunityFixture(planFixture(), { plan });
   const decision = decisionFixture(opportunity);
   const execution = execute({
     runtime: runtimeRecord(decision),
     readiness: readinessRecord({ selectedDecision: decision }),
     opportunity,
-    planOverride: plan,
   });
   assertEqual(execution.record.status, "invalid", "Expected adapter invalid.");
   assertEqual(execution.calls.length, 0, "Executor must not run after adapter validation failure.");
 }
 
 function testGatewayRejected(): void {
-  const readiness = readinessRecord();
   const execution = execute({
-    readiness: {
-      ...readiness,
-      readinessResult: readinessResult("ready", { activeObjective: "increase-money-income" }),
-    },
+    gateway: {
+      createHandoff: () => ({
+        status: "not-approved",
+        advisoryCycleId: "decision-cycle",
+        handoff: null,
+        validationErrors: [],
+        staleReasons: [],
+        readinessReasons: [],
+        approvalReasons: [{ field: "approval", message: "synthetic gateway rejection" }],
+        errors: [],
+        explanation: "synthetic gateway rejection",
+      }),
+    } as unknown as StrategicExecutionGateway,
   });
   assertEqual(execution.record.status, "handoff-rejected", "Expected gateway rejection.");
 }
@@ -164,6 +171,7 @@ function execute(options: {
   readonly executorThrows?: boolean;
   readonly opportunity?: InfrastructureStrategicOpportunity;
   readonly planOverride?: PurchasedServerPlan;
+  readonly gateway?: StrategicExecutionGateway;
 } = {}) {
   const calls: { plan: PurchasedServerPlan; options: { dryRun: boolean } }[] = [];
   const history = options.history ?? new InMemoryStrategicRuntimeHistoryStore(undefined, () => 2_500);
@@ -179,7 +187,7 @@ function execute(options: {
   const coordinator = new StrategicRuntimeExecutionCoordinator(
     createDefaultStrategicRuntimeApprovalPolicy(options.policy),
     new StrategicRuntimeApprovalPolicyEvaluator(),
-    new StrategicExecutionGateway(),
+    options.gateway ?? new StrategicExecutionGateway(),
     new InfrastructureStrategicExecutionAdapter(),
     executor,
     history,

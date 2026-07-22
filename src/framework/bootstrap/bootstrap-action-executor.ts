@@ -83,9 +83,12 @@ export class BootstrapActionExecutor implements BootstrapActionExecutionService 
     }
 
     const fresh = observeFresh();
-    const freeAfterReserve = fresh.homeFreeRam === null
+    const bootstrapRam = fresh.bootstrapProcess?.host === "home"
+      ? fresh.bootstrapProcess.ramUsage
+      : null;
+    const freeAfterReserve = fresh.homeFreeRam === null || bootstrapRam === null
       ? null
-      : Math.max(0, fresh.homeFreeRam - handoff.preservedHomeReserve);
+      : Math.max(0, fresh.homeFreeRam + bootstrapRam - handoff.preservedHomeReserve);
     const dependenciesReady = fresh.autopilotDependencies.every((dependency) => dependency.status === "available");
     const scriptReady = fresh.scriptRam.find((entry) => entry.script === handoff.autopilotScript)?.status === "available";
 
@@ -118,21 +121,21 @@ export class BootstrapActionExecutor implements BootstrapActionExecutionService 
       });
     }
 
-    const pid = this.ns.exec(
-      handoff.autopilotScript,
-      "home",
-      1,
-      ...handoff.autopilotArgs
-    );
-    if (pid === 0 || !this.ns.isRunning(pid)) {
-      errors.push(issue("autopilot-launch-failed", `Failed to launch or verify ${handoff.autopilotScript}.`));
+    try {
+      this.ns.spawn(
+        handoff.autopilotScript,
+        { threads: 1, spawnDelay: 0 },
+        ...handoff.autopilotArgs
+      );
+    } catch (error) {
+      errors.push(issue("autopilot-launch-failed", `Failed to atomically replace Bootstrap with ${handoff.autopilotScript}.`));
       return handoffExecutionResult({
         status: "launch-failed",
         handoff,
         stoppedProcessIds,
-        autopilotPid: pid === 0 ? null : pid,
+        autopilotPid: null,
         errors,
-        explanation: "Autopilot launch failed; Bootstrap ownership remains active for a delayed retry.",
+        explanation: `Autopilot replacement failed; Bootstrap ownership remains active. ${error instanceof Error ? error.message : String(error)}`,
       });
     }
 
@@ -140,9 +143,9 @@ export class BootstrapActionExecutor implements BootstrapActionExecutionService 
       status: "completed",
       handoff,
       stoppedProcessIds,
-      autopilotPid: pid,
+      autopilotPid: null,
       errors: [],
-      explanation: `Launched and verified ${handoff.autopilotScript} once as pid ${pid}.`,
+      explanation: `Atomically replacing Bootstrap with ${handoff.autopilotScript}; zero-delay spawn releases Bootstrap RAM before launch.`,
     });
   }
 

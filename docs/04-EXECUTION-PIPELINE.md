@@ -200,3 +200,48 @@ unavailable.
 Every mutating step requires its own explicit plan, validation and result, but
 the milestone is accepted only when the complete gameplay journey works without
 manual intervention.
+
+## Functional recovery delivery sequence
+
+The complete functional recovery pipeline is implemented and validated in four
+ordered slices:
+
+```text
+1. Productive Tactical Runtime
+   observations
+   → RuntimeCapabilitySet
+   → TargetExecutionDecision
+   → PrepareEngine when required
+   → MoneyEngine | XPEngine | BatchEngine
+   → actual RAM, host, thread and throughput measurement
+
+2. Access and Root Expansion
+   access observations
+   → AccessProgramPlan
+   → guarded acquisition
+   → RootEngine
+   → distributed redeployment on newly usable hosts
+
+3. Faction and Augmentation Cycle
+   RunProgressionCycle
+   → FactionProgressionPlan
+   → faction action
+   → explicit augmentation portfolio
+   → AugmentationPurchasePlan
+   → exact purchase execution
+
+4. Reset and Productive Recovery
+   AugmentationResetAssessment
+   → guarded installation
+   → configured Bootstrap restart
+   → Autopilot handoff
+   → productive execution evidence
+```
+
+A later slice must not compensate for an incomplete earlier slice. In
+particular, progression automation must not be used to declare success while
+tactical execution remains trapped in `lightweight-fallback`.
+
+The active BitNode may expose additional mechanics. Those mechanics are not
+inserted into this pipeline until a separate architectural milestone is opened.
+For BN2, Gang is outside this recovery sequence.

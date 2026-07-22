@@ -35,6 +35,8 @@ export interface TargetExecutionDecision {
   readonly availableRam: number;
   readonly candidates: readonly TargetExecutionCandidate[];
   readonly exclusions: readonly { readonly target: string; readonly reason: string }[];
+  readonly retainedCurrentTarget: boolean;
+  readonly improvementRatio: number | null;
   readonly explanation: string;
 }
 
@@ -44,6 +46,8 @@ export interface TargetExecutionDecisionOptions {
   readonly capabilities: RuntimeCapabilitySet;
   readonly moneyThreshold?: number;
   readonly securityTolerance?: number;
+  readonly currentDecision?: TargetExecutionDecision | null;
+  readonly minimumTargetImprovementRatio?: number;
 }
 
 export function selectTargetExecutionDecision(
@@ -78,23 +82,97 @@ export function selectTargetExecutionDecision(
 
   candidates.sort(compareCandidates);
   exclusions.sort((a, b) => a.target.localeCompare(b.target));
-  const selected = candidates[0] ?? null;
+  const selection = applyTargetHysteresis(
+    candidates,
+    options.purpose,
+    options.currentDecision ?? null,
+    options.minimumTargetImprovementRatio ?? 0.15
+  );
+  const selected = selection.selected;
 
   return Object.freeze({
     tacticalPurpose: options.purpose,
     target: selected?.target ?? null,
     executionMode: selected?.mode ?? null,
-    preparationRequired: selected?.mode === "prepare",
+    preparationRequired: options.purpose === "money" && selected !== null && !selected.prepared,
     expectedMoneyPerSecond: selected?.expectedMoneyPerSecond ?? 0,
     expectedXpPerSecond: selected?.expectedXpPerSecond ?? 0,
     ramRequirement: selected?.ramRequirement ?? 0,
     availableRam: options.availableRam,
     candidates: Object.freeze(candidates),
     exclusions: Object.freeze(exclusions.map((entry) => Object.freeze(entry))),
+    retainedCurrentTarget: selection.retained,
+    improvementRatio: selection.improvementRatio,
     explanation: selected
-      ? `Selected ${selected.target} with ${selected.mode}; target and engine were evaluated together.`
+      ? `${selection.explanation} Target and engine were evaluated together.`
       : "No target and execution mode pair is currently affordable.",
   });
+}
+
+function applyTargetHysteresis(
+  candidates: readonly TargetExecutionCandidate[],
+  purpose: TacticalPurpose,
+  currentDecision: TargetExecutionDecision | null,
+  minimumImprovementRatio: number
+): {
+  readonly selected: TargetExecutionCandidate | null;
+  readonly retained: boolean;
+  readonly improvementRatio: number | null;
+  readonly explanation: string;
+} {
+  const best = candidates[0] ?? null;
+  if (!best) {
+    return { selected: null, retained: false, improvementRatio: null, explanation: "No valid pair remains." };
+  }
+  if (!currentDecision?.target || currentDecision.tacticalPurpose !== purpose) {
+    return {
+      selected: best,
+      retained: false,
+      improvementRatio: null,
+      explanation: `Selected ${best.target} with ${best.mode}.`,
+    };
+  }
+
+  const current = candidates.find((candidate) => candidate.target === currentDecision.target) ?? null;
+  if (!current) {
+    return {
+      selected: best,
+      retained: false,
+      improvementRatio: null,
+      explanation: `Changed to ${best.target} with ${best.mode}; the previous target is no longer valid.`,
+    };
+  }
+  if (best.target === current.target) {
+    return {
+      selected: current,
+      retained: true,
+      improvementRatio: 0,
+      explanation: `Retained ${current.target} and resolved ${current.mode} from fresh target state.`,
+    };
+  }
+
+  const improvementRatio = current.score > 0
+    ? (best.score - current.score) / current.score
+    : Number.POSITIVE_INFINITY;
+  const previousEngineLost = currentDecision.executionMode !== null &&
+    modeRank(current.mode) < modeRank(currentDecision.executionMode);
+  if (!previousEngineLost && improvementRatio + 1e-9 < Math.max(0, minimumImprovementRatio)) {
+    return {
+      selected: current,
+      retained: true,
+      improvementRatio,
+      explanation: `Retained ${current.target} with ${current.mode}; best alternative improvement ${(improvementRatio * 100).toFixed(1)}% is below configured threshold ${(minimumImprovementRatio * 100).toFixed(1)}%.`,
+    };
+  }
+
+  return {
+    selected: best,
+    retained: false,
+    improvementRatio,
+    explanation: previousEngineLost
+      ? `Changed to ${best.target} with ${best.mode}; the previous execution engine became unavailable.`
+      : `Changed to ${best.target} with ${best.mode}; measured improvement ${(improvementRatio * 100).toFixed(1)}% exceeds configured threshold ${(minimumImprovementRatio * 100).toFixed(1)}%.`,
+  };
 }
 
 function evaluateTarget(
@@ -122,6 +200,22 @@ function evaluateTarget(
   const preparationRam = estimatePreparationRam(ns, target, moneyRatio, securityDelta);
 
   if (options.purpose === "xp") {
+    const preparation = getRuntimeCapability(options.capabilities, "target-preparation");
+    if (!prepared && preparation?.available && (preparation.measuredRamCost ?? Number.POSITIVE_INFINITY) <= options.availableRam) {
+      const preparationPenalty = 1 + preparationRam / Math.max(options.availableRam, 1);
+      return candidate(
+        target,
+        "prepare",
+        false,
+        preparationRam,
+        Math.max(preparation.measuredRamCost ?? 0, Math.min(preparationRam, options.availableRam)),
+        0,
+        expectedXpPerSecond,
+        xpScore / preparationPenalty,
+        `XP target needs preparation before stable execution: money ${(moneyRatio * 100).toFixed(1)}%, security +${securityDelta.toFixed(2)}.`
+      );
+    }
+
     const normalXp = getRuntimeCapability(options.capabilities, "normal-xp-execution");
     if (normalXp?.available && (normalXp.measuredRamCost ?? Infinity) <= options.availableRam) {
       return candidate(
@@ -141,7 +235,7 @@ function evaluateTarget(
   }
 
   const preparation = getRuntimeCapability(options.capabilities, "target-preparation");
-  if (!prepared && preparation?.available && preparationRam <= options.availableRam) {
+  if (!prepared && preparation?.available && (preparation.measuredRamCost ?? Number.POSITIVE_INFINITY) <= options.availableRam) {
     const preparationPenalty = 1 + preparationRam / Math.max(options.availableRam, 1);
     return candidate(
       target,

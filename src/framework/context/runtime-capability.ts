@@ -33,8 +33,20 @@ export interface RuntimeCapabilitySet {
   readonly observedAt: number;
   readonly availableRootedRam: number;
   readonly eligibleHosts: readonly string[];
+  readonly hosts: readonly RuntimeCapabilityHost[];
   readonly capabilities: readonly RuntimeCapability[];
   readonly warnings: readonly string[];
+}
+
+export interface RuntimeCapabilityHost {
+  readonly host: string;
+  readonly maxRam: number;
+  readonly usedRam: number;
+  readonly reservedRam: number;
+  readonly reclaimableRam: number;
+  readonly availableRam: number;
+  readonly eligible: boolean;
+  readonly reason: string;
 }
 
 export interface RuntimeCapabilityObservationOptions {
@@ -50,13 +62,11 @@ export function observeRuntimeCapabilities(
   const observedAt = options.observedAt ?? Date.now();
 
   try {
-    const eligibleHosts = getRootedServers(ns)
-      .filter((host) => ns.getServerMaxRam(host) > 0)
-      .sort(compareHosts);
-    const availableRootedRam = eligibleHosts.reduce(
-      (total, host) => total + usableRam(ns, host, options.homeReservedRam, options.reclaimableScripts ?? []),
-      0
-    );
+    const hosts = getRootedServers(ns)
+      .sort(compareHosts)
+      .map((host) => observeHost(ns, host, options.homeReservedRam, options.reclaimableScripts ?? []));
+    const eligibleHosts = hosts.filter((host) => host.eligible).map((host) => host.host);
+    const availableRootedRam = hosts.reduce((total, host) => total + host.availableRam, 0);
     const singularity = (ns as unknown as { singularity?: Record<string, unknown> }).singularity;
     const progressionRuntimeRam = measuredScriptRam(ns, "progression-runtime.js");
     const optionalHomeRam = usableRam(ns, "home", options.homeReservedRam, options.reclaimableScripts ?? []);
@@ -74,7 +84,9 @@ export function observeRuntimeCapabilities(
         "target-preparation",
         ["grow-once.js", "weaken-once.js"],
         availableRootedRam,
-        "Target preparation requires grow and weaken workers."
+        "Target preparation requires grow and weaken workers, which execute as sequential waves.",
+        1,
+        "max"
       ),
       scriptCapability(
         ns,
@@ -94,10 +106,9 @@ export function observeRuntimeCapabilities(
       scriptCapability(
         ns,
         "atomic-batch-execution",
-        ["hack-once.js", "grow-once.js", "weaken-once.js"],
+        ["hack-once.js", "grow-once.js", "weaken-once.js", "weaken-once.js"],
         availableRootedRam,
-        "Atomic batching requires all one-shot workers.",
-        4
+        "Atomic batching requires every one-shot worker; target-specific atomic fit is checked by the tactical decision."
       ),
       scriptCapability(
         ns,
@@ -152,6 +163,7 @@ export function observeRuntimeCapabilities(
       observedAt,
       availableRootedRam,
       eligibleHosts: Object.freeze(eligibleHosts),
+      hosts: Object.freeze(hosts),
       capabilities: Object.freeze(capabilities),
       warnings: Object.freeze([]),
     });
@@ -160,12 +172,28 @@ export function observeRuntimeCapabilities(
       observedAt,
       availableRootedRam: 0,
       eligibleHosts: Object.freeze([]),
+      hosts: Object.freeze([]),
       capabilities: Object.freeze([]),
       warnings: Object.freeze([
         `Runtime capability observation failed: ${error instanceof Error ? error.message : String(error)}`,
       ]),
     });
   }
+}
+
+export function hasRicherTacticalCapability(
+  set: RuntimeCapabilitySet,
+  roleRam?: { readonly money: number; readonly xp: number }
+): boolean {
+  const candidates: readonly { readonly id: RuntimeCapabilityId; readonly ram: number }[] = [
+    { id: "target-preparation", ram: roleRam?.money ?? set.availableRootedRam },
+    { id: "normal-money-execution", ram: roleRam?.money ?? set.availableRootedRam },
+    { id: "normal-xp-execution", ram: roleRam?.xp ?? set.availableRootedRam },
+  ];
+  return candidates.some(({ id, ram }) => {
+    const capability = getRuntimeCapability(set, id);
+    return capability?.available === true && (capability.measuredRamCost ?? Number.POSITIVE_INFINITY) <= ram;
+  });
 }
 
 export function getRuntimeCapability(
@@ -181,13 +209,14 @@ function scriptCapability(
   scripts: readonly string[],
   availableRam: number,
   explanation: string,
-  minimumCopies = 1
+  minimumCopies = 1,
+  combine: "sum" | "max" = "sum"
 ): RuntimeCapability {
-  const missing = scripts.filter((script) => !ns.fileExists(script, "home"));
+  const missing = [...new Set(scripts.filter((script) => !ns.fileExists(script, "home")))];
   const costs = scripts.map((script) => ns.getScriptRam(script, "home"));
-  const invalid = scripts.filter((_, index) => costs[index] <= 0);
+  const invalid = [...new Set(scripts.filter((_, index) => costs[index] <= 0))];
   const measuredRamCost = costs.every((cost) => cost > 0)
-    ? costs.reduce((total, cost) => total + cost, 0) * minimumCopies
+    ? (combine === "max" ? Math.max(...costs) : costs.reduce((total, cost) => total + cost, 0)) * minimumCopies
     : null;
   const prerequisites = [
     ...missing.map((script) => `missing script ${script}`),
@@ -270,6 +299,38 @@ function usableRam(
     return total + ns.getScriptRam(process.filename, host) * process.threads;
   }, 0);
   return Math.max(0, ns.getServerMaxRam(host) - ns.getServerUsedRam(host) + reclaimable - reserve);
+}
+
+function observeHost(
+  ns: NS,
+  host: string,
+  homeReservedRam: number,
+  reclaimableScripts: readonly string[]
+): RuntimeCapabilityHost {
+  const maxRam = ns.getServerMaxRam(host);
+  const usedRam = ns.getServerUsedRam(host);
+  const reservedRam = host === "home" ? homeReservedRam : 0;
+  const reclaimableRam = ns.ps(host).reduce((total, process) => {
+    if (!reclaimableScripts.includes(process.filename)) return total;
+    return total + ns.getScriptRam(process.filename, host) * process.threads;
+  }, 0);
+  const availableRam = Math.max(0, maxRam - usedRam + reclaimableRam - reservedRam);
+  const eligible = maxRam > 0 && availableRam > 0;
+
+  return Object.freeze({
+    host,
+    maxRam,
+    usedRam,
+    reservedRam,
+    reclaimableRam,
+    availableRam,
+    eligible,
+    reason: maxRam <= 0
+      ? "Host has no execution RAM."
+      : availableRam <= 0
+        ? "No RAM remains after active non-managed processes and reserve."
+        : `${availableRam.toFixed(2)}GB is usable for managed tactical execution.`,
+  });
 }
 
 function compareHosts(a: string, b: string): number {

@@ -1,11 +1,9 @@
 import type { NS } from "@ns";
-import { GameContext } from "../context/game-context";
 import { determineRunState } from "../state/run-state-machine";
 import { RunPhase } from "../state/run-state";
 
 export async function main(ns: NS): Promise<void> {
-  const ctx = new GameContext(ns);
-  const state = determineRunState(ns, ctx);
+  const state = determineRunState(ns);
   runWorldDaemonVisibleRegressionTest();
 
   ns.tprint("=== RUN STATE ===");
@@ -28,7 +26,7 @@ function runWorldDaemonVisibleRegressionTest(): void {
     getServerRequiredHackingLevel: () => 4500,
   } as unknown as NS;
 
-  const state = determineRunState(ns, {} as GameContext);
+  const state = determineRunState(ns);
   if (state.phase !== RunPhase.BitNodeRush) {
     throw new Error(`Expected WorldDaemon visibility to select bitnode-rush, got ${state.phase}.`);
   }

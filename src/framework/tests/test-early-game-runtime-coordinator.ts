@@ -45,7 +45,7 @@ async function testNoPurchases(): Promise<void> {
 
 function coordinator(observationValue: EarlyGameCapabilityObservation, purchaseCalls: string[] = []): EarlyGameRuntimeCoordinator {
   const ns = {
-    scan: () => [],
+    scan: (host: string) => host === "home" ? ["alpha", "beta"] : ["home"],
     fileExists: () => true,
     getScriptRam: () => 1.75,
     getServerMaxRam: () => 0,

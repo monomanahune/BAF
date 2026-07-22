@@ -1025,3 +1025,38 @@ typed domain data and remains authoritative for action-level diagnostics.
 
 Execution remains manually triggered in v1. The autopilot does not invoke the
 gateway, adapter or PurchasedServerExecutor.
+
+## Functional recovery delivery order
+
+Autopilot Functional Recovery remains one end-to-end milestone, but its
+implementation decisions are validated in this order:
+
+1. make tactical execution productive;
+2. acquire access capabilities and expand usable rooted RAM;
+3. progress factions and purchase one explicit augmentation portfolio;
+4. assess reset value, install safely and resume productive execution.
+
+This order is a dependency rule, not a weighted priority system.
+
+A slice is complete only when its runtime outcome is observable in a real run.
+Tests and diagnostic scenarios alone do not satisfy the slice gate.
+
+### Current BitNode mechanics
+
+The current BitNode may contain a high-value unique mechanic. During Functional
+Recovery, that mechanic must be classified as one of:
+
+- `non-blocking domain debt`: the generic recovery loop can be validated
+  without automating it;
+- `validation blocker`: the mechanic prevents a required recovery outcome and
+  must be addressed through an explicit architectural decision;
+- `next-domain candidate`: evidence suggests it should be considered after
+  Functional Recovery completes.
+
+Classification must be supported by run evidence. It must not be inferred only
+from the BitNode identifier.
+
+For the current BN2 run, Gang starts as `non-blocking domain debt` and a
+possible `next-domain candidate`. No Gang-specific heuristic belongs in
+RunProgressionCycle, target selection, faction progression or augmentation
+planning during Slice 1.

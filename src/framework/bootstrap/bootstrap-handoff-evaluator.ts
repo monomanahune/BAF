@@ -193,8 +193,9 @@ function calculateAvailableAfterCleanup(
   if (observation.homeFreeRam === null || observation.managedProcesses === null) return null;
   const homeProcesses = observation.managedProcesses.filter((process) => process.host === "home");
   if (homeProcesses.some((process) => process.ramUsage === null)) return null;
+  if (observation.bootstrapProcess?.host !== "home" || observation.bootstrapProcess.ramUsage === null) return null;
   const reclaimable = homeProcesses.reduce((sum, process) => sum + (process.ramUsage ?? 0), 0);
-  return Math.max(0, observation.homeFreeRam + reclaimable - reserve);
+  return Math.max(0, observation.homeFreeRam + reclaimable + observation.bootstrapProcess.ramUsage - reserve);
 }
 
 function findAutopilotRam(observation: BootstrapObservation, script: string): number | null {

@@ -1247,6 +1247,53 @@ Existing diagnostic tools required to operate or inspect the runtime must be
 indexed and documented with exact commands, arguments, mutation risk and
 expected output.
 
+#### Functional recovery delivery slices
+
+Autopilot Functional Recovery v1 remains one architectural milestone, but it is delivered through four ordered vertical slices.
+
+```text
+Slice 1 — Productive Tactical Runtime
+    RuntimeCapabilitySet
+    → coordinated target and execution-mode selection
+    → PrepareEngine when required
+    → MoneyEngine | XPEngine | BatchEngine
+    → measured distributed throughput
+
+Slice 2 — Access and Root Expansion
+    AccessProgramPlan
+    → guarded TOR and port-opening program acquisition
+    → RootEngine re-observation
+    → automatic incorporation of newly rootable hosts
+
+Slice 3 — Faction and Augmentation Cycle
+    RunProgressionCycle
+    → faction invitation and work
+    → explicit AugmentationTargetPortfolio
+    → AugmentationPurchasePlan
+    → exact guarded purchase execution
+
+Slice 4 — Reset and Productive Recovery
+    AugmentationResetAssessment
+    → guarded installation and restart
+    → Bootstrap
+    → Autopilot
+    → productive post-reset execution
+```
+
+The slices are implementation and validation order, not new runtime layers.
+They must not introduce a FunctionalRecoveryCoordinator, workflow engine or
+parallel Autopilot.
+
+Each slice must produce observable gameplay value before implementation begins
+on the next slice. Unit tests remain required, but completion evidence for a
+slice must include live runtime diagnostics.
+
+The current BitNode is a validation environment, not an excuse to introduce a
+new domain prematurely. While Functional Recovery is active, a BitNode-specific
+mechanic is recorded as domain debt unless it directly prevents validation of
+the generic progression loop. In the current BN2 run, Gang automation remains
+outside Functional Recovery v1 and must not delay Slice 1.
+
 ### Managers
 Orchestrate engines. Never execute scripts directly.
 
