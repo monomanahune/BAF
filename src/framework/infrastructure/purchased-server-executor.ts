@@ -93,7 +93,6 @@ function executeActions(
         result.createdServers.push(actionResult.targetHostname);
       } else if (action.step.host) {
         result.replacedServers.push(action.step.host);
-        result.createdServers.push(actionResult.targetHostname);
       }
     } else {
       result.actionsFailed++;
@@ -165,27 +164,19 @@ function executeReplace(
   }
 
   if (!canAfford(ns, action.requiredCost, options.reserve)) {
-    return createActionFailure(action, "Replacement purchase is not financially possible.");
+    return createActionFailure(action, "Replacement upgrade is not financially possible.");
   }
 
   ns.killall(source, false);
 
-  if (!ns.cloud.deleteServer(source)) {
-    return createActionFailure(action, `Could not delete ${source}.`);
-  }
-
   const beforeMoney = ns.getServerMoneyAvailable("home");
-  const hostname = ns.cloud.purchaseServer(action.targetHostname, action.step.targetRam);
 
-  if (hostname !== action.targetHostname) {
-    return createActionFailure(
-      action,
-      `Expected replacement hostname ${action.targetHostname}, got ${hostname || "none"}.`
-    );
+  if (!ns.cloud.upgradeServer(source, action.step.targetRam)) {
+    return createActionFailure(action, `Could not upgrade ${source} to ${action.step.targetRam}GB.`);
   }
 
-  if (!ns.serverExists(hostname) || ns.getServerMaxRam(hostname) !== action.step.targetRam) {
-    return createActionFailure(action, `Replacement server ${hostname} failed verification.`);
+  if (!ns.serverExists(source) || ns.getServerMaxRam(source) !== action.step.targetRam) {
+    return createActionFailure(action, `Upgraded server ${source} failed verification.`);
   }
 
   const spent = calculateSpent(beforeMoney, ns.getServerMoneyAvailable("home"), action.requiredCost);
@@ -194,7 +185,7 @@ function executeReplace(
     index: action.index,
     status: "success",
     requested: action.step,
-    targetHostname: hostname,
+    targetHostname: source,
     actualCost: spent,
     actualRamGain: action.step.targetRam - currentRam,
     error: null,
@@ -308,6 +299,10 @@ function resolveExecutionActions(
 }
 
 function getRequiredCost(ns: NS, step: PurchasedServerPlanStep): number {
+  if (step.type === "replace" && step.host) {
+    return ns.cloud.getServerUpgradeCost(step.host, step.targetRam);
+  }
+
   return ns.cloud.getServerCost(step.targetRam);
 }
 

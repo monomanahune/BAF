@@ -92,15 +92,15 @@ function runSuccessfulReplacementTest(): void {
   }
 
   if (!fakeNs.serverExists("pserv-a") || fakeNs.getServerMaxRam("pserv-a") !== 8) {
-    throw new Error("Expected replacement to recreate pserv-a with 8GB RAM.");
+    throw new Error("Expected replacement to upgrade pserv-a to 8GB RAM.");
   }
 
   if (!fakeNs.wasKilled("pserv-a")) {
-    throw new Error("Expected replacement to stop scripts before delete.");
+    throw new Error("Expected replacement to stop scripts before upgrade.");
   }
 
-  if (result.amountSpent !== 8_000 || result.ramGained !== 6) {
-    throw new Error("Expected replacement to record real cost and net RAM gain.");
+  if (result.amountSpent !== 6_000 || result.ramGained !== 6) {
+    throw new Error("Expected replacement to record upgrade cost and net RAM gain.");
   }
 }
 
@@ -262,7 +262,26 @@ function createExecutorNs(options: FakeExecutorOptions): FakeExecutorNs {
       getServerLimit: () => 25,
       getRamLimit: () => 16,
       getServerCost: (ram: number) => ram * 1_000,
-      getServerUpgradeCost: (_server: string, ram: number) => ram * 1_000,
+      getServerUpgradeCost: (server: string, ram: number) => {
+        const currentRam = servers[server];
+        if (!currentRam || ram <= currentRam) {
+          return -1;
+        }
+
+        return (ram - currentRam) * 1_000;
+      },
+      upgradeServer: (server: string, ram: number) => {
+        const currentRam = servers[server];
+        const cost = currentRam && ram > currentRam ? (ram - currentRam) * 1_000 : -1;
+
+        if (cost <= 0 || money < cost) {
+          return false;
+        }
+
+        money -= cost;
+        servers[server] = ram;
+        return true;
+      },
       purchaseServer: (hostname: string, ram: number) => {
         if (failPurchases.has(hostname) || money < ram * 1_000 || hostname in servers) {
           return "";
