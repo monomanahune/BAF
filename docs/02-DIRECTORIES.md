@@ -24,6 +24,20 @@ Tactical reasoning for the current runtime cycle:
 
 This package should not own long-term investment planning.
 
+### progress
+Runtime progress measurement and ETA helpers.
+
+Current implementation:
+
+- `progress-snapshot.ts` captures current money, hacking XP/level and
+  relevant reputation observations;
+- `progress-analyzer.ts` derives empirical progress rates between snapshots;
+- `progress-predictor.ts` turns empirical rates into ETA predictions;
+- `progress-report.ts` renders progress diagnostics;
+- `hacking-target.ts` resolves the hacking-level target for WorldDaemon
+  progression from explicit input, observed server requirements or BitNode
+  multipliers.
+
 ### strategy
 Strategic decision models and contracts.
 

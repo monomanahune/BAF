@@ -208,3 +208,7 @@ Operational diagnostics must state at least:
 
 The Autopilot must not repeatedly report Daedalus as the immediate bottleneck
 while an earlier augmentation progression cycle is active.
+
+When `w0r1d_d43m0n` is visible in the network graph, the Autopilot treats the
+run as final BitNode execution and may apply an XP-heavy tactical RAM policy
+for the final hacking requirement.

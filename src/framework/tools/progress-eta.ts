@@ -7,10 +7,15 @@ import {
   predictDaedalusRepEta,
 } from "../progress/progress-predictor";
 import { printRates, printPrediction } from "../progress/progress-report";
+import { resolveHackingLevelTarget } from "../progress/hacking-target";
 
 export async function main(ns: NS): Promise<void> {
   const targetType = String(ns.args[0] ?? "hack");
-  const targetValue = Number(ns.args[1] ?? 9000);
+  const isHackingTarget = targetType === "hack" || targetType === "hacking";
+  const hackingTarget = isHackingTarget
+    ? resolveHackingLevelTarget(ns, ns.args[1])
+    : null;
+  const targetValue = hackingTarget?.value ?? Number(ns.args[1] ?? 9000);
   const sampleSeconds = Number(ns.args[2] ?? 60);
 
   ns.tprint("========================================");
@@ -18,6 +23,9 @@ export async function main(ns: NS): Promise<void> {
   ns.tprint("========================================");
   ns.tprint(`Target type : ${targetType}`);
   ns.tprint(`Target value: ${ns.format.number(targetValue)}`);
+  if (hackingTarget) {
+    ns.tprint(`Target source: ${hackingTarget.source}`);
+  }
   ns.tprint(`Sample time : ${sampleSeconds}s`);
   ns.tprint("Sampling...");
 
@@ -30,7 +38,7 @@ export async function main(ns: NS): Promise<void> {
   ns.tprint("");
   printRates(ns, rates);
 
-  if (targetType === "hack" || targetType === "hacking") {
+  if (isHackingTarget) {
     printPrediction(ns, predictHackingLevelEta(ns, after, rates, targetValue));
     return;
   }

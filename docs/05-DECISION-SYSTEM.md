@@ -827,6 +827,12 @@ Invest in infrastructure.
 Tactical decision:
 Allocate 100% RAM to XP farming.
 
+In current runtime policy, final BitNode execution is detected when
+WorldDaemon becomes visible in the network graph. That concrete observation
+allows the tactical policy to shift strongly toward hacking XP, while earlier
+augmentation progression cycles remain protected from premature WorldDaemon
+priority.
+
 
 ## Strategic execution readiness
 

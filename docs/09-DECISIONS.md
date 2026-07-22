@@ -1585,6 +1585,10 @@ The active operational objective follows an explicit repeatable progression
 cycle. Daedalus and WorldDaemon remain long-term milestones and cannot override
 unsatisfied earlier augmentation-cycle objectives.
 
+When WorldDaemon becomes visible in the network graph, that observation marks
+the final BitNode execution window. The tactical runtime may then prioritize
+hacking XP for the final backdoor requirement.
+
 Completion requires evidence from one real run with no hidden manual actions.
 Tests, tools and documentation remain necessary but are not sufficient.
 

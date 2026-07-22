@@ -1216,6 +1216,10 @@ Daedalus and WorldDaemon remain long-term milestones and must not automatically
 become the active operational objective while earlier augmentation cycles are
 still economically and strategically required.
 
+Once WorldDaemon is visible in the network graph, the run is considered to be
+in final BitNode execution. At that point the tactical policy may prioritize
+hacking XP heavily so the final backdoor requirement can be reached.
+
 The first recovery milestone may automate the following existing or minimally
 extended execution boundaries:
 

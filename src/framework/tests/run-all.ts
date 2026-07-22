@@ -32,6 +32,7 @@ const TEST_SCRIPTS = [
   "framework/tests/test-prepare-engine.js",
   "framework/tests/test-purchased-server-executor.js",
   "framework/tests/test-purchased-server-planner.js",
+  "framework/tests/test-progress-hacking-target.js",
   "framework/tests/test-ram-allocator.js",
   "framework/tests/test-run-state-machine.js",
   "framework/tests/test-run-progression-cycle.js",

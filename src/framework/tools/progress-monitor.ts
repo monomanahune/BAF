@@ -7,14 +7,19 @@ import {
   predictMoneyEta,
 } from "../progress/progress-predictor";
 import { printRates, printPrediction } from "../progress/progress-report";
+import { resolveHackingLevelTarget } from "../progress/hacking-target";
 
 export async function main(ns: NS): Promise<void> {
   const intervalSeconds = Number(ns.args[0] ?? 60);
-  const targetHackLevel = Number(ns.args[1] ?? 9000);
+  const targetHackLevel = resolveHackingLevelTarget(ns, ns.args[1]);
   const targetMoney = Number(ns.args[2] ?? 0);
   const targetDaedalusRep = Number(ns.args[3] ?? 0);
 
   ns.tprint(`[MONITOR] Interval=${intervalSeconds}s`);
+  ns.tprint(
+    `[MONITOR] Hacking target=${ns.format.number(targetHackLevel.value)} ` +
+      `source=${targetHackLevel.source} | ${targetHackLevel.explanation}`
+  );
 
   let previous = createProgressSnapshot(ns);
 
@@ -33,7 +38,7 @@ export async function main(ns: NS): Promise<void> {
 
     printPrediction(
       ns,
-      predictHackingLevelEta(ns, current, rates, targetHackLevel)
+      predictHackingLevelEta(ns, current, rates, targetHackLevel.value)
     );
 
     if (targetMoney > 0) {

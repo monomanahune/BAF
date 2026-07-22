@@ -1311,6 +1311,14 @@ The default WorldDaemon hacking milestone uses the observed
 `worldDaemonRequiredHackingLevel` from the snapshot.
 It must not rely on a fixed generic threshold.
 
+Diagnostic progress tools resolve the hacking target in this order:
+
+- an explicit user-provided target;
+- the observed `w0r1d_d43m0n` hacking requirement, when visible;
+- `3000 * BitNodeMultipliers.WorldDaemonDifficulty`, when multipliers are
+  available before WorldDaemon is visible;
+- a documented fallback target.
+
 For WorldDaemon progression, reachability and hacking-level readiness are
 parallel facts.
 `reach-world-daemon` does not depend on the WorldDaemon backdoor hacking
@@ -2167,7 +2175,8 @@ Represents one step of a purchased server plan.
 An action may be:
 
 - `buy`: purchase a new server in an available slot
-- `replace`: replace an existing server with a larger one
+- `replace`: upgrade an existing purchased server in place to a larger RAM
+  size
 
 Typical fields include:
 
@@ -2216,3 +2225,8 @@ Typical options include:
 
 The first executor is exposed only through a manual tool. Real execution must
 be requested explicitly.
+
+Replacement execution uses the same upgrade semantics as the planner:
+`getServerUpgradeCost(host, targetRam)` for validation and
+`cloud.upgradeServer(host, targetRam)` for mutation.
+It must not delete and repurchase a server to perform a planned replacement.
