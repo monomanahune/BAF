@@ -100,6 +100,10 @@ During the live Autopilot run, record:
 - RootEngine result, newly rooted host count and new usable RAM;
 - eligible and active hosts before and after acquisition;
 - the following distributed tactical allocation and preserved Home reserve;
+- `[MONEY][PORTFOLIO]` aggregate money budget, planned RAM, residual RAM and expected rate;
+- every `[MONEY][TARGET]` target, safe group count, planned RAM and expected money per GB-second;
+- the transition from one saturated target to additional prepared targets without exceeding the per-target 30 percent cap;
+- absence of a second capacity-server purchase when managed tactical RAM can be reclaimed for `access-runtime.js`;
 - every manual action.
 
 While capacity is pending, inspect the host reported by

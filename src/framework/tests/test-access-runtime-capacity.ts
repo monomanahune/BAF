@@ -49,6 +49,11 @@ function testExistingCapacity(): void {
   }), POLICY);
   assertEqual(plan.status, "capacity-available", "Existing free capacity must prevent a purchase.");
   assertEqual(plan.infrastructurePlan, null, "Available capacity must have no mutation plan.");
+  const running = planAccessRuntimeCapacity(observation({
+    runningHost: "capacity",
+    hosts: Object.freeze([{ hostname: "capacity", maxRam: 128, freeRam: 0 }]),
+  }), POLICY);
+  assertEqual(running.status, "capacity-available", "A running access runtime must stop the capacity prerequisite even when its host has no remaining free slice.");
 }
 
 function testDisabledAndBlockedPolicies(): void {
@@ -107,6 +112,7 @@ function observation(overrides: Partial<AccessRuntimeCapacityObservation> = {}):
     targetCost: 7_040_000,
     money: 8_000_000,
     hosts: Object.freeze([{ hostname: "home", maxRam: 32, freeRam: 0 }]),
+    runningHost: null,
     purchasedServers: Object.freeze([]),
     purchasedServerRam: 0,
     serverLimit: 25,
@@ -137,6 +143,7 @@ function fakeCapacityGame(options: {
     hasRootAccess: () => true,
     getServerMaxRam: (host: string) => servers[host] ?? 0,
     getServerUsedRam: (host: string) => host === "home" ? 32 : 0,
+    ps: () => [],
     serverExists: (host: string) => host in servers,
     killall: () => true,
     cloud: {

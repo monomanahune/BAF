@@ -146,6 +146,26 @@ batch prerequisites and RAM satisfied
 
 A fallback loop must not remain selected merely because it is already running.
 
+For a batch-capable money decision, one selected primary target does not imply
+that residual money RAM may be discarded. Prepared candidates are converted to
+independently capped batch-capacity facts and compared lexicographically by:
+
+1. expected money per GB-second;
+2. expected money per second per group;
+3. smaller complete-batch RAM;
+4. stable hostname.
+
+The best target is filled only to its own safe simultaneous-hack limit. The
+same global RAM budget then flows to the next candidate. The complete
+multi-target request set must fit one atomic distributed execution plan.
+
+Unprepared candidates do not receive batches. At most one deterministic
+candidate may receive residual preparation work in the current cycle. A final
+per-host fragment that remains genuinely free is recyclable into XP until the
+next money cycle boundary.
+Temporary target state observed while one-shot money workers remain active does
+not replace the in-flight tactical decision.
+
 ## Strategic runtime scheduling
 
 Strategic reasoning is slower-lived than tactical execution. Autopilot does not

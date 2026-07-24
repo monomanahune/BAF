@@ -243,6 +243,28 @@ Autopilot diagnostics must make the slice gate visible by reporting:
 - measured money or XP throughput;
 - reason the runtime cannot leave fallback mode.
 
+When one prepared money target reaches its independent safe batch saturation,
+unused money RAM is not abandoned. MoneyManager requests one immutable
+multi-target portfolio from the tactical decision layer. Prepared targets are
+ordered explicitly by expected money per GB-second, then expected money per
+second, smaller complete-batch RAM and stable hostname. Each target retains its
+own 30 percent simultaneous hack cap. One combined execution plan is allocated
+atomically through the existing ThreadScheduler and ExecutionEngine.
+
+The portfolio fills the best target to its safe cap, then the next target,
+until no complete batch fits. Remaining money RAM may prepare one deterministic
+secondary target for a later cycle. Any final per-host fragment still free
+after batch and preparation planning is merged into the XP budget for that
+cycle. Overflow XP workers are stopped and recreated only when the next money
+batch cycle needs to reclaim its budget. Running one-shot money workers retain
+the current decision until they finish, so temporary post-hack target state
+cannot kill the corresponding grow/weaken recovery workers. XP always keeps at
+least its explicit policy share.
+
+Diagnostics expose every portfolio target, group count, planned RAM, expected
+money rate and expected money per GB-second, together with aggregate money
+budget, planned RAM and residual RAM.
+
 During Slice 2, the Autopilot supervises `access-runtime.js` through the
 existing OptionalRuntimeManager and ExecutionEngine. This isolates the
 Singularity RAM cost from the 32 GB-capable Autopilot import graph. The access
@@ -268,6 +290,17 @@ enabled, the shared 250,000 reserve and 32 GB Home reserve are preserved, both
 cadence and failed-attempt cooldown are explicit, and there is no additional
 maximum purchase cost. For the observed 84.55 GB access runtime, this means one
 128 GB server rather than an arbitrary budget-maximising infrastructure plan.
+
+While access remains unavailable, supervision runs on the fast tactical loop
+rather than waiting for the normal 30 second steady-state cadence. Optional
+runtime observation distinguishes immediately free RAM from RAM occupied only
+by BAF-managed tactical workers. If one host becomes suitable after reclaim,
+RuntimeManager stops managed workers only on that host and the normal optional
+runtime pipeline launches `access-runtime.js` before tactical redeployment.
+The capacity prerequisite also exits when it observes that the access runtime
+is already running, even when that runtime consumes the host's remaining free
+slice. These rules prevent tactical redeployment from causing repeated
+capacity-server purchases.
 
 Its explicit cycle is:
 

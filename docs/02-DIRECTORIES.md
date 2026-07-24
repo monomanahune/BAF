@@ -505,6 +505,9 @@ Expected primary impact by slice:
   - `framework/decision`;
   - targeting utilities;
   - managers, engines, scheduler and execution primitives;
+  - shared batch calculations in `framework/common/batch-planning`;
+  - immutable target ranking in `framework/decision/money-target-portfolio`;
+  - atomic multi-target execution in `framework/engines/money-portfolio-engine`;
 - Access and Root Expansion:
   - progression/access-specific observation, plan and execution boundaries;
   - existing RootEngine and infrastructure observation;

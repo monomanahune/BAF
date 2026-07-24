@@ -14,6 +14,7 @@ export class AccessRuntimeCapacityRepository {
     let requiredRam = 0;
     let money = 0;
     let hosts: AccessRuntimeCapacityObservation["hosts"] = [];
+    let runningHost: string | null = null;
     let purchasedServers: string[] = [];
     let purchasedServerRam = 0;
     let serverLimit = 0;
@@ -46,6 +47,9 @@ export class AccessRuntimeCapacityRepository {
           });
         })
         .sort((a, b) => a.hostname.localeCompare(b.hostname)));
+      runningHost = hosts
+        .map((host) => host.hostname)
+        .find((hostname) => this.ns.ps(hostname).some((process) => process.filename === script)) ?? null;
     } catch (error) {
       errors.push(`Rooted capacity observation failed: ${message(error)}`);
     }
@@ -71,6 +75,7 @@ export class AccessRuntimeCapacityRepository {
       targetCost,
       money,
       hosts,
+      runningHost,
       purchasedServers: Object.freeze([...purchasedServers]),
       purchasedServerRam,
       serverLimit,

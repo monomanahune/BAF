@@ -182,7 +182,9 @@ Game and runtime observations
 → RunProgressionCycle
 → coordinated TargetExecutionDecision
 → PrepareEngine when required
-→ MoneyEngine | XPEngine | BatchEngine | lightweight fallback
+→ MoneyTargetPortfolioPlan for batch-capable money candidates
+→ MoneyPortfolioEngine | MoneyEngine | XPEngine | BatchEngine | lightweight fallback
+→ one global ThreadScheduler / ExecutionEngine allocation
 → progress measurement
 → access-program plan/execution when required
 → faction invitation/work plan/execution when required
@@ -211,8 +213,9 @@ ordered slices:
    observations
    → RuntimeCapabilitySet
    → TargetExecutionDecision
+   → MoneyTargetPortfolioPlan when residual money RAM exists
    → PrepareEngine when required
-   → MoneyEngine | XPEngine | BatchEngine
+   → MoneyPortfolioEngine | MoneyEngine | XPEngine | BatchEngine
    → actual RAM, host, thread and throughput measurement
 
 2. Access and Root Expansion

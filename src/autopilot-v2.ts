@@ -14,6 +14,7 @@ import { runMoneyManager, type MoneyManagerResult } from "./framework/managers/m
 import {
   allocateRuntimeRam,
   stopManagedRuntimeScripts,
+  stopManagedRuntimeScriptsOnHost,
 } from "./framework/managers/runtime-manager";
 import {
   ensureOptionalRuntime,
@@ -25,6 +26,7 @@ import {
   FUNCTIONAL_RECOVERY_ACCESS_CONFIGURATION,
 } from "./framework/progression/functional-recovery-config";
 import type { RamPolicy } from "./framework/scheduler/ram-allocator";
+import { mergeRamBudgets } from "./framework/scheduler/ram-allocator";
 import { determineRunState } from "./framework/state/run-state-machine";
 import { RunPhase, type RunState } from "./framework/state/run-state";
 
@@ -109,7 +111,10 @@ export async function main(ns: NS): Promise<void> {
     }
 
     const accessNow = Date.now();
-    if (accessNow - lastAccessRuntimeCheckAt >= ACCESS_RUNTIME_SUPERVISION_INTERVAL_MS) {
+    const accessRecoveryPending = lastAccessRuntime === null ||
+      lastAccessRuntime.status === "unavailable" ||
+      lastAccessRuntime.status === "reclaim-required";
+    if (accessRecoveryPending || accessNow - lastAccessRuntimeCheckAt >= ACCESS_RUNTIME_SUPERVISION_INTERVAL_MS) {
       lastAccessRuntimeCheckAt = accessNow;
       try {
         lastAccessRuntime = await ensureOptionalRuntime(ns, {
@@ -118,17 +123,19 @@ export async function main(ns: NS): Promise<void> {
           args: [],
           homeReservedRam: HOME_RESERVED_RAM,
           allowExternalHosts: true,
+          reclaimableScripts: MANAGED_SCRIPTS,
           explanation: `Access observation every ${FUNCTIONAL_RECOVERY_ACCESS_CONFIGURATION.observationIntervalMs}ms; at most one purchase per cycle with reserve ${FUNCTIONAL_RECOVERY_ACCESS_CONFIGURATION.financialReserve}.`,
         });
-        if (lastAccessRuntime.status === "unavailable" && lastSignature === "") {
-          stopManagedRuntimeScripts(ns, MANAGED_SCRIPTS);
+        if (lastAccessRuntime.status === "reclaim-required" && lastAccessRuntime.host) {
+          stopManagedRuntimeScriptsOnHost(ns, lastAccessRuntime.host, MANAGED_SCRIPTS);
           lastAccessRuntime = await ensureOptionalRuntime(ns, {
             script: ACCESS_RUNTIME_SCRIPT,
             dependencies: ACCESS_RUNTIME_DEPENDENCIES,
             args: [],
             homeReservedRam: HOME_RESERVED_RAM,
             allowExternalHosts: true,
-            explanation: `Access runtime launched during the normal startup redeployment; cadence=${FUNCTIONAL_RECOVERY_ACCESS_CONFIGURATION.observationIntervalMs}ms reserve=${FUNCTIONAL_RECOVERY_ACCESS_CONFIGURATION.financialReserve}.`,
+            reclaimableScripts: MANAGED_SCRIPTS,
+            explanation: `Access runtime launched after reclaiming one eligible tactical host; cadence=${FUNCTIONAL_RECOVERY_ACCESS_CONFIGURATION.observationIntervalMs}ms reserve=${FUNCTIONAL_RECOVERY_ACCESS_CONFIGURATION.financialReserve}.`,
           });
         }
       } catch (error) {
@@ -173,20 +180,27 @@ export async function main(ns: NS): Promise<void> {
       homeReservedRam: HOME_RESERVED_RAM,
       reclaimableScripts: MANAGED_SCRIPTS,
     });
-    const moneyDecision = selectTargetExecutionDecision(ns, {
+    const observedMoneyDecision = selectTargetExecutionDecision(ns, {
       purpose: "money",
       availableRam: allocation.money.ram,
       capabilities,
       currentDecision: previousMoneyDecision,
       minimumTargetImprovementRatio: TARGET_IMPROVEMENT_RATIO,
     });
-    const xpDecision = selectTargetExecutionDecision(ns, {
+    const moneyWorkersBeforeDecision = runningMoneyWorkerThreads(ns);
+    const moneyDecision: TargetExecutionDecision = moneyWorkersBeforeDecision > 0 && previousMoneyDecision
+      ? previousMoneyDecision
+      : observedMoneyDecision;
+    const observedXpDecision = selectTargetExecutionDecision(ns, {
       purpose: "xp",
       availableRam: allocation.xp.ram,
       capabilities,
       currentDecision: previousXpDecision,
       minimumTargetImprovementRatio: TARGET_IMPROVEMENT_RATIO,
     });
+    const xpDecision: TargetExecutionDecision = moneyWorkersBeforeDecision > 0 && previousXpDecision
+      ? previousXpDecision
+      : observedXpDecision;
     const signature = JSON.stringify({
       moneyTarget: moneyDecision.target,
       moneyMode: moneyDecision.executionMode,
@@ -205,13 +219,17 @@ export async function main(ns: NS): Promise<void> {
       lastXpExecution = null;
     }
 
-    const moneyRunning = runningThreadsForDecision(ns, moneyDecision);
+    const moneyRunning = runningMoneyWorkerThreads(ns);
     if (moneyDecision.target && moneyDecision.executionMode && allocation.money.ram > 0 && (changed || moneyRunning === 0)) {
+      if (!changed && moneyRunning === 0 && lastMoneyExecution?.mode === "batch") {
+        stopManagedRuntimeScripts(ns, ["farm-xp.js"]);
+      }
       const result = await runMoneyManager(ns, {
         target: moneyDecision.target,
         ramBudget: allocation.money.budget,
         homeReservedRam: HOME_RESERVED_RAM,
         executionMode: moneyDecision.executionMode === "xp-engine" ? "money-engine" : moneyDecision.executionMode,
+        targetCandidates: moneyDecision.candidates,
       });
       moneyStatus = `${result.mode}/${result.status}`;
       lastMoneyExecution = result;
@@ -220,10 +238,14 @@ export async function main(ns: NS): Promise<void> {
     }
 
     const xpRunning = runningThreadsForDecision(ns, xpDecision);
+    const xpBudget = mergeRamBudgets(
+      allocation.xp.budget,
+      lastMoneyExecution?.residualBudget ?? { slices: [] }
+    );
     if (xpDecision.target && (xpDecision.executionMode === "xp-engine" || xpDecision.executionMode === "prepare") && allocation.xp.ram > 0 && (changed || xpRunning === 0)) {
       lastXpExecution = await runXpManager(ns, {
         target: xpDecision.target,
-        ramBudget: allocation.xp.budget,
+        ramBudget: xpBudget,
         homeReservedRam: HOME_RESERVED_RAM,
         executionMode: xpDecision.executionMode,
       });
@@ -268,6 +290,7 @@ function disableNoisyLogs(ns: NS): void {
     "getServerRequiredHackingLevel",
     "getServerMaxRam",
     "getServerUsedRam",
+    "getServerNumPortsRequired",
     "getHackingLevel",
   ]) {
     ns.disableLog(functionName);
@@ -301,6 +324,15 @@ function runningThreadsForDecision(ns: NS, decision: TargetExecutionDecision): n
         scripts.includes(process.filename) &&
         process.args.some((argument) => String(argument) === decision.target)
       )
+      .reduce((threads, process) => threads + process.threads, 0)
+  , 0);
+}
+
+function runningMoneyWorkerThreads(ns: NS): number {
+  const scripts = ["loop.js", "farm.js", "hack-once.js", "grow-once.js", "weaken-once.js"];
+  return capabilitiesHosts(ns).reduce((total, host) =>
+    total + ns.ps(host)
+      .filter((process) => scripts.includes(process.filename))
       .reduce((threads, process) => threads + process.threads, 0)
   , 0);
 }
@@ -459,6 +491,13 @@ function printTacticalDiagnostics(
   ns.print(`[DECISION] purpose=xp target=${input.xpDecision.target ?? "none"} requested=${input.xpDecision.executionMode ?? "none"} retained=${input.xpDecision.retainedCurrentTarget}`);
   ns.print(`[EXECUTION] requested=${input.moneyDecision.executionMode ?? "none"} active=${input.measurement.activeModes.join(",") || "none"} money=${input.moneyStatus}`);
   ns.print(`[RAM] budget=${(input.moneyDecision.availableRam + input.xpDecision.availableRam).toFixed(2)}GB planned=${plannedRam.toFixed(2)}GB actual=${input.measurement.runningRam.toFixed(2)}GB`);
+  ns.print(`[MONEY][PORTFOLIO] targets=${input.moneyExecution?.targetAllocations.length ?? 0} budget=${input.moneyDecision.availableRam.toFixed(2)}GB planned=${(input.moneyExecution?.plannedRam ?? 0).toFixed(2)}GB residual=${(input.moneyExecution?.residualRam ?? input.moneyDecision.availableRam).toFixed(2)}GB expected=${(input.moneyExecution?.expectedMoneyPerSecond ?? 0).toFixed(2)}/s`);
+  for (const target of input.moneyExecution?.targetAllocations ?? []) {
+    ns.print(`[MONEY][TARGET] target=${target.target} groups=${target.batchGroups} ram=${target.plannedRam.toFixed(2)}GB efficiency=${target.expectedMoneyPerGbSecond.toFixed(4)}$/GB/s expected=${target.expectedMoneyPerSecond.toFixed(2)}/s`);
+  }
+  if (input.moneyExecution?.preparationTarget) {
+    ns.print(`[MONEY][PREPARE] target=${input.moneyExecution.preparationTarget} residualAfter=${input.moneyExecution.residualRam.toFixed(2)}GB`);
+  }
   ns.print(`[THREADS] planned=${plannedThreads} active=${input.measurement.threads} plannedHosts=${plannedHosts.size} activeHosts=${input.measurement.hosts}`);
   ns.print(`[HOSTS] eligible=${input.capabilities.eligibleHosts.join(",") || "none"} active=${input.measurement.activeHosts.join(",") || "none"}`);
   ns.print(`[THROUGHPUT] money=${input.measurement.moneyPerSecond.toFixed(2)}/s xp=${input.measurement.xpPerSecond.toFixed(4)}/s`);

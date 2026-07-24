@@ -1,5 +1,6 @@
 import type { NS } from "@ns";
 import { ensureOptionalRuntime } from "../managers/optional-runtime-manager";
+import { stopManagedRuntimeScriptsOnHost } from "../managers/runtime-manager";
 import { assert } from "./access-test-fixtures";
 
 export async function main(ns: NS): Promise<void> {
@@ -25,9 +26,52 @@ export async function main(ns: NS): Promise<void> {
     assert(!autopilot.includes(forbidden) && !accessRuntime.includes(forbidden) && !capacityRuntime.includes(forbidden) && !manager.includes(forbidden) && !capacityManager.includes(forbidden), `Forbidden recovery architecture found: ${forbidden}.`);
   }
   await testExternalRuntimeLaunch();
+  await testManagedRuntimeReclaim();
 
-  ns.tprint("[TEST][PASS] autopilot-access-integration: isolated cadence, exact access manager, RootEngine handoff, no direct workers or forbidden coordinator");
-  ns.tprint("[TEST] autopilot-access-integration: 1/1 PASS.");
+  ns.tprint("[TEST][PASS] autopilot-access-integration: isolated cadence, managed-host reclaim, exact access manager, RootEngine handoff, no direct workers or forbidden coordinator");
+  ns.tprint("[TEST] autopilot-access-integration: 2/2 PASS.");
+}
+
+async function testManagedRuntimeReclaim(): Promise<void> {
+  const processes: Record<string, { filename: string; threads: number; args: (string | number | boolean)[]; pid: number }[]> = {
+    home: [],
+    capacity: [{ filename: "farm-xp.js", threads: 50, args: ["target"], pid: 7 }],
+  };
+  const fixture = {
+    scan: (host: string) => host === "home" ? ["capacity"] : ["home"],
+    hasRootAccess: () => true,
+    ps: (host: string) => processes[host] ?? [],
+    getScriptRam: (script: string) => script === "access-runtime.js" ? 84.55 : 1.75,
+    fileExists: () => true,
+    getServerMaxRam: (host: string) => host === "capacity" ? 128 : 32,
+    getServerUsedRam: (host: string) => processes[host]?.reduce(
+      (total, process) => total + (process.filename === "access-runtime.js" ? 84.55 : 1.75) * process.threads,
+      0
+    ) ?? 0,
+    kill: (pid: number) => {
+      processes.capacity = processes.capacity.filter((process) => process.pid !== pid);
+      return true;
+    },
+    scp: async () => true,
+    exec: (script: string, host: string) => {
+      processes[host].push({ filename: script, threads: 1, args: [], pid: 9 });
+      return 9;
+    },
+    tprint: () => undefined,
+  } as unknown as NS;
+  const request = {
+    script: "access-runtime.js",
+    args: [],
+    homeReservedRam: 32,
+    allowExternalHosts: true,
+    reclaimableScripts: ["farm-xp.js"],
+    explanation: "test reclaim",
+  } as const;
+  const before = await ensureOptionalRuntime(fixture, request);
+  assert(before.status === "reclaim-required" && before.host === "capacity", "Managed tactical RAM must be reclaimable before another server purchase.");
+  stopManagedRuntimeScriptsOnHost(fixture, "capacity", ["farm-xp.js"]);
+  const after = await ensureOptionalRuntime(fixture, request);
+  assert(after.status === "launched" && after.host === "capacity", "Access runtime must launch on the reclaimed host.");
 }
 
 async function testExternalRuntimeLaunch(): Promise<void> {

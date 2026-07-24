@@ -49,6 +49,22 @@ export function getRamBudgetTotal(budget: RamBudget): number {
   return budget.slices.reduce((sum, slice) => sum + slice.ram, 0);
 }
 
+export function mergeRamBudgets(...budgets: readonly RamBudget[]): RamBudget {
+  const merged = new Map<string, number>();
+  for (const budget of budgets) {
+    for (const slice of budget.slices) {
+      merged.set(slice.host, (merged.get(slice.host) ?? 0) + Math.max(0, slice.ram));
+    }
+  }
+  return createRamBudget([...merged.entries()]
+    .map(([host, ram]) => ({ host, ram }))
+    .sort((a, b) => {
+      if (a.host === "home") return 1;
+      if (b.host === "home") return -1;
+      return b.ram - a.ram || a.host.localeCompare(b.host);
+    }));
+}
+
 function getAvailableRamSlices(
   ns: NS,
   homeReservedRam: number,

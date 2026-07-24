@@ -941,6 +941,26 @@ Represents one coordinated tactical decision containing:
 
 Target and execution mode must not be selected independently.
 
+## MoneyTargetPortfolioPlan
+
+Represents one immutable cycle-scoped expansion of a money
+TargetExecutionDecision across multiple prepared targets.
+
+It contains:
+
+- deterministically ordered target entries;
+- each target's exact batch shape and independent simultaneous-hack cap;
+- expected money per second and money per GB-second;
+- one optional secondary preparation candidate;
+- explicit exclusions and explanation.
+
+MoneyPortfolioAllocation records the groups and RAM actually admitted for one
+target by the global atomic allocation. MoneyPortfolioExecutionResult records
+the combined execution result, expected rate and residual per-host RAM budget.
+
+The portfolio is tactical. It does not discover investments, change strategic
+objectives or bypass TargetExecutionDecision.
+
 ## RunProgressionCycle
 
 Represents the current repeatable progression cycle inside the long-term

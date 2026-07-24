@@ -1,17 +1,30 @@
 import type { NS } from "@ns";
-import type { RamBudget } from "../scheduler/ram-allocator";
-import { getRamBudgetTotal } from "../scheduler/ram-allocator";
+import { createRamBudget, getRamBudgetTotal, type RamBudget } from "../scheduler/ram-allocator";
 import { runMoneyLoopEngineDetailed } from "../engines/money-loop-engine";
 import { runBatchEngineDetailed } from "../engines/batch-engine";
+import {
+  runMoneyPortfolioEngine,
+  type MoneyPortfolioAllocation,
+} from "../engines/money-portfolio-engine";
 import { isPreparedForBatch, runPrepareEngineDetailed } from "../engines/prepare-engine";
 import { runMoneyEngine, type MoneyEngineResult } from "../engines/money-engine";
-import type { TacticalExecutionMode } from "../decision/target-execution-decision";
+import { planMoneyTargetPortfolio } from "../decision/money-target-portfolio";
+import type {
+  TacticalExecutionMode,
+  TargetExecutionCandidate,
+} from "../decision/target-execution-decision";
+
+const MONEY_BATCH_HACK_RATIO = 0.03;
+const MONEY_BATCH_TOTAL_HACK_CAP = 0.30;
+const MONEY_BATCH_SPACING_MS = 500;
+const MONEY_PORTFOLIO_MAX_TARGETS = Number.POSITIVE_INFINITY;
 
 export interface MoneyManagerOptions {
   target: string;
   ramBudget: RamBudget;
   homeReservedRam: number;
   executionMode?: Extract<TacticalExecutionMode, "lightweight-fallback" | "prepare" | "money-engine" | "batch">;
+  targetCandidates?: readonly TargetExecutionCandidate[];
 }
 
 export interface MoneyManagerResult {
@@ -24,6 +37,11 @@ export interface MoneyManagerResult {
   readonly plannedHosts: readonly string[];
   readonly activeHosts: readonly string[];
   readonly failedHosts: readonly { readonly host: string; readonly reason: string }[];
+  readonly targetAllocations: readonly MoneyPortfolioAllocation[];
+  readonly preparationTarget: string | null;
+  readonly residualBudget: RamBudget;
+  readonly residualRam: number;
+  readonly expectedMoneyPerSecond: number;
   readonly explanation: string;
 }
 
@@ -72,12 +90,17 @@ export async function runMoneyManager(
   }
 
   if (mode === "batch") {
+    if (options.targetCandidates && options.targetCandidates.length > 0) {
+      const portfolioResult = await runPortfolio(ns, options);
+      if (portfolioResult) return portfolioResult;
+    }
     const batch = await runBatchEngineDetailed(ns, {
       target: options.target,
       ramBudget: options.ramBudget,
       homeReservedRam: options.homeReservedRam,
-      requestedHackRatio: 0.03,
-      spacingMs: 500,
+      requestedHackRatio: MONEY_BATCH_HACK_RATIO,
+      spacingMs: MONEY_BATCH_SPACING_MS,
+      maxTotalHackRatio: MONEY_BATCH_TOTAL_HACK_CAP,
     });
 
     if (batch.success) {
@@ -137,7 +160,89 @@ function fromMoneyEngine(engine: MoneyEngineResult): MoneyManagerResult {
     plannedHosts: engine.plannedHosts,
     activeHosts: engine.activeHosts,
     failedHosts: engine.failedHosts,
+    targetAllocations: Object.freeze([]),
+    preparationTarget: null,
+    residualBudget: createRamBudget([]),
+    residualRam: 0,
+    expectedMoneyPerSecond: 0,
     explanation: engine.explanation,
+  });
+}
+
+async function runPortfolio(
+  ns: NS,
+  options: MoneyManagerOptions
+): Promise<MoneyManagerResult | null> {
+  const totalRam = getRamBudgetTotal(options.ramBudget);
+  const portfolio = planMoneyTargetPortfolio(ns, {
+    candidates: options.targetCandidates ?? [],
+    availableRam: totalRam,
+    requestedHackRatio: MONEY_BATCH_HACK_RATIO,
+    maximumTotalHackRatio: MONEY_BATCH_TOTAL_HACK_CAP,
+    maximumTargets: MONEY_PORTFOLIO_MAX_TARGETS,
+  });
+  const execution = await runMoneyPortfolioEngine(ns, portfolio, {
+    ramBudget: options.ramBudget,
+    homeReservedRam: options.homeReservedRam,
+    spacingMs: MONEY_BATCH_SPACING_MS,
+  });
+  const preparation = portfolio.preparationCandidate && execution.residualRam > 0
+    ? await runPrepareEngineDetailed(ns, {
+        target: portfolio.preparationCandidate.target,
+        ramBudget: execution.residualBudget,
+        homeReservedRam: options.homeReservedRam,
+        moneyThreshold: 0.95,
+        securityThreshold: 1,
+      })
+    : null;
+
+  if (execution.allocations.length === 0 && !preparation) return null;
+
+  const activeHosts = new Set([
+    ...execution.execution.launchedHosts,
+    ...(preparation?.activeHosts ?? []),
+  ]);
+  const plannedHosts = new Set([
+    ...execution.execution.plannedHosts,
+    ...(preparation?.plannedHosts ?? []),
+  ]);
+  const failedHosts = [
+    ...execution.execution.failedHosts,
+    ...(preparation?.failedHosts ?? []),
+  ];
+  const plannedRam = execution.execution.plannedRam + (preparation?.plannedRam ?? 0);
+  const launchedRam = execution.execution.launchedRam + (preparation?.launchedRam ?? 0);
+  const plannedThreads = execution.execution.plannedThreads + (preparation?.plannedThreads ?? 0);
+  const launchedThreads = execution.execution.launchedThreads + (preparation?.launchedThreads ?? 0);
+  const batchSucceeded = execution.allocations.length === 0 || execution.success;
+  const preparationSucceeded = !preparation ||
+    preparation.status === "prepared" ||
+    preparation.launchedThreads > 0;
+  const residualBudget = constrainToCurrentlyFreeRam(
+    ns,
+    execution.residualBudget,
+    options.homeReservedRam
+  );
+  return Object.freeze({
+    mode: execution.allocations.length > 0 ? "batch" : "prepare",
+    status: batchSucceeded && preparationSucceeded
+      ? "launched"
+      : launchedThreads > 0 ? "partial" : "failed",
+    plannedRam,
+    launchedRam,
+    plannedThreads,
+    launchedThreads,
+    plannedHosts: Object.freeze([...plannedHosts].sort()),
+    activeHosts: Object.freeze([...activeHosts].sort()),
+    failedHosts: Object.freeze(failedHosts),
+    targetAllocations: execution.allocations,
+    preparationTarget: preparation ? portfolio.preparationCandidate?.target ?? null : null,
+    residualBudget,
+    residualRam: getRamBudgetTotal(residualBudget),
+    expectedMoneyPerSecond: execution.expectedMoneyPerSecond,
+    explanation: `${execution.explanation}${preparation
+      ? ` Residual RAM prepares ${portfolio.preparationCandidate?.target}.`
+      : ""}`,
   });
 }
 
@@ -163,6 +268,32 @@ function result(
     plannedHosts: Object.freeze([...plannedHosts]),
     activeHosts: Object.freeze([...activeHosts]),
     failedHosts: Object.freeze([...failedHosts]),
+    targetAllocations: Object.freeze([]),
+    preparationTarget: null,
+    residualBudget: createRamBudget([]),
+    residualRam: 0,
+    expectedMoneyPerSecond: 0,
     explanation,
   });
+}
+
+function constrainToCurrentlyFreeRam(
+  ns: NS,
+  budget: RamBudget,
+  homeReservedRam: number
+): RamBudget {
+  return createRamBudget(budget.slices
+    .map((slice) => ({
+      host: slice.host,
+      ram: Math.min(
+        slice.ram,
+        Math.max(
+          0,
+          ns.getServerMaxRam(slice.host) -
+          ns.getServerUsedRam(slice.host) -
+          (slice.host === "home" ? homeReservedRam : 0)
+        )
+      ),
+    }))
+    .filter((slice) => slice.ram > 0));
 }

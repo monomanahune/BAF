@@ -16,6 +16,7 @@ export interface AccessRuntimeCapacityObservation {
   readonly targetCost: number;
   readonly money: number;
   readonly hosts: readonly AccessRuntimeCapacityHost[];
+  readonly runningHost: string | null;
   readonly purchasedServers: readonly string[];
   readonly purchasedServerRam: number;
   readonly serverLimit: number;
@@ -59,6 +60,12 @@ export function planAccessRuntimeCapacity(
 ): AccessRuntimeCapacityPlan {
   const reserve = Math.max(0, policy.financialReserve);
   const spendableMoney = Math.max(0, observation.money - reserve);
+  if (observation.runningHost) {
+    return planResult(observation, reserve, spendableMoney, {
+      status: "capacity-available",
+      reason: `${observation.script} is already running on ${observation.runningHost}.`,
+    });
+  }
   const available = observation.hosts
     .filter((host) => host.freeRam >= observation.requiredRam)
     .sort((a, b) => b.freeRam - a.freeRam || a.hostname.localeCompare(b.hostname))[0];

@@ -5,7 +5,7 @@ import {
   type RamBudget,
   type RamPolicy,
 } from "../scheduler/ram-allocator";
-import { stopScriptsEverywhere } from "../core/execution-engine";
+import { stopScriptsEverywhere, stopScriptsOnHost } from "../core/execution-engine";
 
 export interface RuntimeRoleBudget {
   ram: number;
@@ -46,6 +46,14 @@ export function stopManagedRuntimeScripts(
   managedScripts: string[]
 ): void {
   stopScriptsEverywhere(ns, managedScripts);
+}
+
+export function stopManagedRuntimeScriptsOnHost(
+  ns: NS,
+  host: string,
+  managedScripts: readonly string[]
+): void {
+  stopScriptsOnHost(ns, host, managedScripts);
 }
 
 function sumRam(slices: { ram: number }[]): number {

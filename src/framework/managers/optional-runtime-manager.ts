@@ -9,12 +9,13 @@ export interface OptionalRuntimeRequest {
   readonly args: readonly (string | number | boolean)[];
   readonly homeReservedRam: number;
   readonly allowExternalHosts?: boolean;
+  readonly reclaimableScripts?: readonly string[];
   readonly explanation: string;
 }
 
 export interface OptionalRuntimeResult {
   readonly script: string;
-  readonly status: "running" | "launched" | "unavailable" | "failed";
+  readonly status: "running" | "launched" | "reclaim-required" | "unavailable" | "failed";
   readonly ramCost: number;
   readonly host: string | null;
   readonly explanation: string;
@@ -42,10 +43,27 @@ export async function ensureOptionalRuntime(
     .map((host) => ({
       host,
       available: Math.max(0, ns.getServerMaxRam(host) - ns.getServerUsedRam(host) - (host === "home" ? request.homeReservedRam : 0)),
+      reclaimable: reclaimableRam(ns, host, request.reclaimableScripts ?? []),
     }))
     .sort((a, b) => b.available - a.available || a.host.localeCompare(b.host));
   const largest = eligible[0] ?? { host: "none", available: 0 };
   if (largest.available < ramCost) {
+    const reclaimCandidate = eligible
+      .filter((entry) => entry.available + entry.reclaimable >= ramCost)
+      .sort((a, b) =>
+        a.reclaimable - b.reclaimable ||
+        b.available - a.available ||
+        a.host.localeCompare(b.host)
+      )[0];
+    if (reclaimCandidate) {
+      return result(
+        request.script,
+        "reclaim-required",
+        ramCost,
+        reclaimCandidate.host,
+        `${request.script} can run on ${reclaimCandidate.host} after reclaiming ${reclaimCandidate.reclaimable}GB of managed tactical RAM.`
+      );
+    }
     return result(
       request.script,
       "unavailable",
@@ -80,6 +98,13 @@ export async function ensureOptionalRuntime(
     launchedHost,
     execution.launchedThreads === 1 ? request.explanation : `Failed to launch ${request.script}.`
   );
+}
+
+function reclaimableRam(ns: NS, host: string, scripts: readonly string[]): number {
+  return ns.ps(host)
+    .filter((process) => scripts.includes(process.filename))
+    .reduce((total, process) =>
+      total + ns.getScriptRam(process.filename, host) * process.threads, 0);
 }
 
 function sameArgs(

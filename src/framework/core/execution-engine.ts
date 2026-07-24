@@ -271,3 +271,9 @@ export function stopScriptsEverywhere(ns: NS, scripts: string[]): void {
     }
   }
 }
+
+export function stopScriptsOnHost(ns: NS, host: string, scripts: readonly string[]): void {
+  for (const process of ns.ps(host)) {
+    if (scripts.includes(process.filename)) ns.kill(process.pid);
+  }
+}

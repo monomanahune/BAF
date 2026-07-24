@@ -82,6 +82,16 @@ Completion criteria:
 * target changes follow explicit validity or measurable-improvement rules;
 * one real BN2 run demonstrates fallback-to-prepare and prepare-to-richer-engine transitions without manual worker launch.
 
+Corrective saturation extension — IMPLEMENTED, LIVE VALIDATION PENDING:
+
+* a prepared target keeps its independent 30 percent safe simultaneous-hack cap;
+* residual money RAM spills deterministically to additional prepared targets ranked by expected money per GB-second;
+* all selected target batches share one atomic distributed allocation plan;
+* residual capacity may prepare one secondary target for a later portfolio;
+* final safe per-host fragments are recycled into XP and reclaimed at the next money cycle boundary;
+* active one-shot money workers are not interrupted by transient post-hack target observations;
+* portfolio budget, targets, groups, expected throughput and residual RAM are explicit diagnostics.
+
 #### Slice 2 — Access and Root Expansion — IMPLEMENTED, LIVE VALIDATION PENDING
 
 Observable outcome:
@@ -112,7 +122,9 @@ Implemented scope:
 * failures and budget waiting do not terminate productive tactical execution;
 * when `access-runtime.js` cannot fit on any rooted host, a smaller supervised prerequisite runtime plans, revalidates and buys exactly one minimum-fit purchased server through the existing PurchasedServerExecutor while tactical work continues;
 * the capacity prerequisite preserves the same financial reserve and Home RAM reserve, performs no implicit deletion or upgrade, and exposes its waiting, validation, purchase and verification diagnostics;
-* local typecheck and the complete 68-script test suite pass.
+* fast pending-access supervision reclaims only BAF-managed tactical RAM on one suitable host before considering another capacity purchase;
+* a running access runtime terminates the capacity prerequisite even when no second free runtime-sized slice remains;
+* local typecheck and the complete 69-script test suite pass.
 
 The slice is not complete until the documented BN2 run demonstrates the
 automatic purchase and capacity expansion without manual TOR or program

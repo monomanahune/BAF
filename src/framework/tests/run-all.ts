@@ -14,6 +14,7 @@ const TEST_SCRIPTS = [
   "framework/tests/test-root-expansion.js",
   "framework/tests/test-access-acquisition-manager.js",
   "framework/tests/test-access-runtime-capacity.js",
+  "framework/tests/test-money-target-portfolio.js",
   "framework/tests/test-batch-atomic-plan.js",
   "framework/tests/test-batch-engine.js",
   "framework/tests/test-bitnode-progression-objective-advisor.js",
