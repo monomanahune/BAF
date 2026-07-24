@@ -21,6 +21,18 @@ export const FUNCTIONAL_RECOVERY_PORTFOLIO: FunctionalRecoveryPortfolio = Object
 export const FUNCTIONAL_RECOVERY_FINANCIAL_RESERVE = 25_000_000;
 export const FUNCTIONAL_RECOVERY_RESTART_SCRIPT = "bootstrap.js";
 
+export const FUNCTIONAL_RECOVERY_TACTICAL_SCRIPTS = Object.freeze([
+  "loop.js",
+  "farm.js",
+  "farm-xp.js",
+  "share-ram-loop.js",
+  "hack-once.js",
+  "grow-once.js",
+  "weaken-once.js",
+  "batch-manager.js",
+  "prepare.js",
+]);
+
 export interface AccessAcquisitionConfiguration {
   readonly automaticPurchaseEnabled: boolean;
   readonly financialReserve: number;

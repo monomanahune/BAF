@@ -1,6 +1,14 @@
 import type { NS } from "@ns";
 import { AccessRuntimeCapacityManager } from "./framework/managers/access-runtime-capacity-manager";
-import { FUNCTIONAL_RECOVERY_ACCESS_CAPACITY_CONFIGURATION } from "./framework/progression/functional-recovery-config";
+import {
+  AccessRecoveryEvidenceStore,
+  createCapacityCycleEvidence,
+  observeAccessRecoveryRuntime,
+} from "./framework/progression/access-recovery-evidence";
+import {
+  FUNCTIONAL_RECOVERY_ACCESS_CAPACITY_CONFIGURATION,
+  FUNCTIONAL_RECOVERY_TACTICAL_SCRIPTS,
+} from "./framework/progression/functional-recovery-config";
 
 const ACCESS_RUNTIME_SCRIPT = "access-runtime.js";
 
@@ -17,11 +25,27 @@ export async function main(ns: NS): Promise<void> {
     homeReservedRam,
     configuration
   );
+  const evidence = new AccessRecoveryEvidenceStore(ns);
   let previousSignature = "";
 
   while (true) {
     try {
+      const before = observeAccessRecoveryRuntime(
+        ns,
+        homeReservedRam,
+        FUNCTIONAL_RECOVERY_TACTICAL_SCRIPTS
+      );
       const result = manager.runCycle();
+      const after = observeAccessRecoveryRuntime(
+        ns,
+        homeReservedRam,
+        FUNCTIONAL_RECOVERY_TACTICAL_SCRIPTS
+      );
+      try {
+        await evidence.append(createCapacityCycleEvidence(result, before, after));
+      } catch (error) {
+        ns.print(`[ACCESS][CAPACITY][EVIDENCE][ERROR] ${message(error)}`);
+      }
       const signature = JSON.stringify({
         status: result.status,
         requiredRam: result.plan.requiredRam,

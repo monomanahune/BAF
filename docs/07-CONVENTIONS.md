@@ -828,6 +828,20 @@ Completion requires live evidence that:
 - RootEngine re-observes the network after acquisition;
 - newly usable hosts join distributed execution automatically.
 
+Slice 2 diagnostic evidence must remain bounded, current-run-scoped and
+observational. Repeated equivalent states may be compacted, but transition
+order, first/last observation time and dropped-entry count remain explicit.
+The evidence may compare runtime capacity before and after an acquisition, but
+it must never feed acquisition planning, validation, RootEngine, RuntimeManager
+or ThreadScheduler.
+
+An automated diagnostic may report `EVIDENCE_CANDIDATE_OPERATOR_REVIEW_REQUIRED`
+only after ownership verification, complete post-root observation, measurable
+capacity increase, normal tactical use of at least one new host and preserved
+Home reserve. It must still report live validation as not acquired. `PASS`
+requires the separate operator report to confirm that no manual action in the
+Slice 2 scope occurred.
+
 ### Slice 3 — Faction and Augmentation Cycle
 
 Completion requires live evidence that:

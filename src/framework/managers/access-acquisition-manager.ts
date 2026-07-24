@@ -114,8 +114,12 @@ export class AccessAcquisitionManager {
     } catch (error) {
       errors.push(`Post-root observation failed: ${message(error)}`);
     }
+    if (observationAfterRoot && observationAfterRoot.status !== "complete") {
+      errors.push(`Post-root observation is ${observationAfterRoot.status}; a complete observation is still required.`);
+    }
+    const postRootObservationComplete = observationAfterRoot?.status === "complete";
     return cycleResult(
-      rootExpansion.failures.length > 0 ? "root-partial" : "acquired",
+      rootExpansion.failures.length > 0 || !postRootObservationComplete ? "root-partial" : "acquired",
       observation,
       planning,
       acquisition,
@@ -123,7 +127,11 @@ export class AccessAcquisitionManager {
       observationAfterRoot,
       1,
       errors,
-      `${acquisition.explanation} ${rootExpansion.explanation} Tactical allocation will consume the refreshed rooted-host set on its next normal cycle.`
+      `${acquisition.explanation} ${rootExpansion.explanation} ${
+        postRootObservationComplete
+          ? "Tactical allocation will consume the refreshed rooted-host set on its next normal cycle."
+          : "Post-root evidence remains incomplete; tactical execution continues and the next access cycle will re-observe."
+      }`
     );
   }
 }

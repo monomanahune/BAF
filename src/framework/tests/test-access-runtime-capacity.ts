@@ -21,9 +21,10 @@ export async function main(ns: NS): Promise<void> {
   testDisabledAndBlockedPolicies();
   testDeterministicImmutablePlan();
   testSuccessfulVerifiedPurchase();
+  testAcquiredCapacityPreventsRepeat();
   testPriceChangeMakesPlanStale();
   testFailureHasOneAttemptAndCooldown();
-  ns.tprint("[TEST] access-runtime-capacity: 8/8 PASS.");
+  ns.tprint("[TEST] access-runtime-capacity: 9/9 PASS.");
 }
 
 function testExactFitPlanning(): void {
@@ -81,6 +82,15 @@ function testSuccessfulVerifiedPurchase(): void {
   assertEqual(result.acquiredHostname, "baf-access-01", "Exact planned hostname must be verified.");
   assertEqual(result.acquiredRam, 128, "Exact planned RAM must be verified.");
   assertEqual(game.money(), 960_000, "Observed 7.04M price must be deducted once.");
+}
+
+function testAcquiredCapacityPreventsRepeat(): void {
+  const game = fakeCapacityGame();
+  const first = game.manager.runCycle();
+  const second = game.manager.runCycle();
+  assertEqual(first.status, "acquired", "First exact purchase must succeed.");
+  assertEqual(second.status, "capacity-available", "Verified capacity must be observed on the following full cycle.");
+  assertEqual(game.purchaseCalls.length, 1, "Available capacity must prevent a repeated purchase.");
 }
 
 function testPriceChangeMakesPlanStale(): void {

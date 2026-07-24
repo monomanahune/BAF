@@ -489,6 +489,8 @@ workflow abstraction or new diagnostic platform.
 Expected documentation responsibilities include:
 
 - `docs/tools.md` or the repository-equivalent tool index;
+- `docs/validation/` for non-canonical live scenarios and evidence report
+  templates;
 - exact command examples for every retained operator tool;
 - classification of each tool as read-only, dry-run, mutating or destructive;
 - expected prerequisites and outputs.
@@ -511,6 +513,14 @@ Expected primary impact by slice:
 - Access and Root Expansion:
   - progression/access-specific observation, plan and execution boundaries;
   - existing RootEngine and infrastructure observation;
+  - `framework/progression/access-recovery-evidence.ts` for one bounded,
+    current-run-only Slice 2 evidence snapshot synchronized to Home;
+  - `framework/progression/access-recovery-diagnostic.ts` for pure operator
+    status and new-host integration analysis;
+  - `framework/tools/access-expansion.ts` for the read-only consolidated
+    current state and transition view;
+  - `framework/tests/test-access-recovery-evidence.ts` and
+    `framework/tests/test-access-recovery-diagnostic.ts`;
 - Faction and Augmentation Cycle:
   - existing faction boundaries;
   - `framework/augmentations` purchase-plan execution only;

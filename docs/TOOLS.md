@@ -21,7 +21,7 @@ read-only or dry-run.
 | Script | Exact command and arguments | Risk | Expected output |
 |---|---|---|---|
 | `framework/tools/functional-recovery-status.js` | `run framework/tools/functional-recovery-status.js [homeReserve=32]` | read-only | Base/optional RAM cost, every `RuntimeCapability`, eligible/used hosts, actual RAM and threads, coordinated Money/XP target and mode. |
-| `framework/tools/access-expansion.js` | `run framework/tools/access-expansion.js [reserve=250000]` | read-only | TOR/program ownership, observed prices, exact next acquisition, spendable budget, newly rootable servers and immediate or prerequisite RAM gain. |
+| `framework/tools/access-expansion.js` | `run framework/tools/access-expansion.js [reserve=250000] [--history=12] [--watch=5000]` | read-only | Consolidated Slice 2 status from lightweight current observations and the bounded current-run evidence snapshot: owned/missing access, last exact plan and age, current budget, validation/purchase/root, optional runtime capacity, distributed capacity before/after, new-host integration, blockers and live-evidence readiness. `--watch` refreshes the log without mutating game state. |
 | `framework/tools/early-game-runtime.js` | `run framework/tools/early-game-runtime.js --scenario=real` | dry-run | Current early-game observation, selected profile/target and distributed deployment plan. Add `--execute` to mutate workers. Synthetic scenarios: `8gb-home`, `16gb-home`, `no-external`, `multi-rooted`, `new-openers`, `normal-runtime`. |
 | `framework/tools/bootstrap-diagnostic.js` | `run framework/tools/bootstrap-diagnostic.js [homeRam] [reserve=2] [scenario] [usedRam=0]` | read-only | Bootstrap observation, stage, plan and handoff diagnostics. |
 | `framework/tools/augmentation-observation.js` | `run framework/tools/augmentation-observation.js` | read-only | Singularity capability status, ownership, faction offers and augmentation metadata. |
@@ -76,20 +76,26 @@ missing transpiled dependency.
 
 ## BN2 Functional Recovery Slice 2 validation sequence
 
-The following sequence is the operator evidence path for Access and Root
-Expansion. Do not run `access-capacity-runtime.js` or `access-runtime.js`
-directly during the evidence run.
+The complete reproducible scenario, PASS rules and report template are in
+`docs/validation/SLICE-2-BN2.md`. Do not run
+`access-capacity-runtime.js` or `access-runtime.js` directly during the
+evidence run.
 
 ```text
 run framework/tests/run-all.js
-run framework/tools/functional-recovery-status.js 32
-run framework/tools/access-expansion.js 250000
-run autopilot-v2.js
+run bootstrap.js
+exec framework/tools/access-expansion.js baf-access-01 1 250000 --history=12
 ```
 
-During the live Autopilot run, record:
+The final command is valid for the documented clean-BN2 capacity path, where
+the exact-fit server is deterministically named `baf-access-01` and the
+Autopilot has deployed the diagnostic with `access-runtime.js`. If existing
+capacity lets the access runtime use another host, run the same read-only tool
+on the host reported by `[ACCESS][RUNTIME]`.
 
-- current recovery slice;
+The diagnostic records:
+
+- implementation availability, current Slice 2 status and current-run identity;
 - `[ACCESS][RUNTIME]` status, measured RAM and selected host;
 - `[ACCESS][CAPACITY][RUNTIME]` host and lightweight runtime RAM while the full access runtime cannot fit;
 - `[ACCESS][CAPACITY]` required RAM, minimum purchased-server RAM, exact cost, money, reserve, validation, one-attempt status and verified hostname;
@@ -104,7 +110,10 @@ During the live Autopilot run, record:
 - every `[MONEY][TARGET]` target, safe group count, planned RAM and expected money per GB-second;
 - the transition from one saturated target to additional prepared targets without exceeding the per-target 30 percent cap;
 - absence of a second capacity-server purchase when managed tactical RAM can be reclaimed for `access-runtime.js`;
-- every manual action.
+- every bounded transition, including before/after rooted hosts, usable RAM,
+  active hosts and active threads;
+- readiness for live validation separately from the still-documentary live
+  validation result.
 
 While capacity is pending, inspect the host reported by
 `[ACCESS][CAPACITY][RUNTIME]` with
@@ -113,6 +122,6 @@ reports its host, use `tail access-runtime.js <reported-host>`. A direct run of
 either runtime, or `run progression-runtime.js`, cannot be used as evidence that
 `autopilot-v2.js` autonomously integrated the behavior.
 
-Gang commands or manual Gang actions are outside the current slice. They must be
-recorded separately and must not conceal manual worker, access-program, faction,
-augmentation or reset actions.
+Gang commands or manual Gang actions are outside the current slice. They must
+be recorded separately and must not conceal manual worker, access-program,
+faction, augmentation or reset actions.

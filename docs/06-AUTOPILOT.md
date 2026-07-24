@@ -354,6 +354,28 @@ RAM. An unavailable runtime host, observation error, unaffordable plan,
 purchase failure or root failure remains non-fatal to productive tactical
 execution.
 
+Both specialised runtimes append their already-produced results to
+`/data/baf-access-recovery-evidence.json`. This is a Slice 2 diagnostic
+snapshot, not a new decision input or a generic history subsystem. It:
+
+- retains at most 32 state transitions;
+- compacts repeated equivalent states while retaining first/last observation
+  timestamps and repeat count;
+- records distributed capacity before and after each access or capacity cycle;
+- records rooted, usable and active host/thread counts and Home reserve status;
+- is scoped to the current BitNode and augmentation reset identity;
+- is synchronized back to Home when the specialised runtime executes on an
+  external host;
+- is never read by acquisition, root, scheduling or tactical execution.
+
+`framework/tools/access-expansion.js` reads that evidence and performs fresh
+lightweight RAM, process, money, TOR and program-file observations. It does not
+repeat the costly Singularity observation. It reports implementation
+availability, current state, bounded transitions and live-validation
+readiness separately. Even a complete technical transition is labelled only
+as an operator-review evidence candidate; the tool never declares the live
+gate passed.
+
 `RootEngine` remains the single root authority. After it succeeds, the normal
 RuntimeManager and ThreadScheduler see the refreshed rooted-host set. The
 purchase executor does not deploy workers. Home reserve remains part of the

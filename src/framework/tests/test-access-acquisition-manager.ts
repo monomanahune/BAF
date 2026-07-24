@@ -1,8 +1,10 @@
 import type { NS } from "@ns";
 import { AccessAcquisitionManager } from "../managers/access-acquisition-manager";
 import { allocateRuntimeRam } from "../managers/runtime-manager";
+import type { RootExpansionResult } from "../engines/root-engine";
+import type { AccessAcquisitionResult } from "../progression/access-acquisition-engine";
 import type { AccessAcquisitionConfiguration } from "../progression/functional-recovery-config";
-import { assert, assertEqual, TEST_PROGRAM_PRICES } from "./access-test-fixtures";
+import { accessObservation, assert, assertEqual, TEST_PROGRAM_PRICES } from "./access-test-fixtures";
 
 type TestCase = Readonly<{ name: string; run: () => void }>;
 
@@ -24,6 +26,7 @@ export async function main(ns: NS): Promise<void> {
     { name: "cooldown observes without second attempt", run: testCooldown },
     { name: "Home reserve remains preserved", run: testHomeReserve },
     { name: "purchase manager launches no worker", run: testNoDirectWorker },
+    { name: "post-root observation must be complete", run: testPostRootObservationRequired },
   ];
   let failures = 0;
   for (const test of tests) {
@@ -104,6 +107,66 @@ function testNoDirectWorker(): void {
   const game = fakeGame([server("alpha", 1, 16)]);
   game.manager.runCycle();
   assertEqual(game.execCalls.length, 0, "Access acquisition must not launch tactical workers.");
+}
+
+function testPostRootObservationRequired(): void {
+  const initial = accessObservation({ observedAt: 1_000 });
+  const partial = accessObservation({
+    observedAt: 1_003,
+    status: "partial",
+    warnings: Object.freeze(["one post-root fact unavailable"]),
+  });
+  let observations = 0;
+  const acquisition: AccessAcquisitionResult = Object.freeze({
+    planId: "plan",
+    status: "purchased",
+    validation: Object.freeze({
+      planId: "plan",
+      status: "valid",
+      valid: true,
+      validatedAt: 1_001,
+      observedCost: 500_000,
+      availableMoney: 2_000_000,
+      reserve: 250_000,
+      explanation: "valid",
+    }),
+    item: "BruteSSH.exe",
+    purchaseAttempted: true,
+    purchaseReportedSuccess: true,
+    verifiedOwned: true,
+    actualSpend: 500_000,
+    moneyBefore: 2_000_000,
+    moneyAfter: 1_500_000,
+    observationAfter: initial,
+    explanation: "purchased",
+  });
+  const root: RootExpansionResult = Object.freeze({
+    observedServers: 2,
+    availablePortOpeners: Object.freeze(["BruteSSH.exe"]),
+    attemptedServers: Object.freeze(["alpha"]),
+    rootedServers: Object.freeze([Object.freeze({
+      hostname: "alpha",
+      maxRam: 16,
+      freeRam: 16,
+      requiredPorts: 1,
+    })]),
+    skippedServers: Object.freeze([]),
+    failures: Object.freeze([]),
+    newRootedHostCount: 1,
+    newUsableRam: 16,
+    explanation: "rooted",
+  });
+  const manager = new AccessAcquisitionManager(
+    {} as NS,
+    CONFIGURATION,
+    { observe: () => observations++ === 0 ? initial : partial },
+    { execute: () => acquisition },
+    () => root,
+    () => 1_000 + observations
+  );
+  const result = manager.runCycle();
+  assertEqual(result.status, "root-partial", "Incomplete post-root observation must not report acquired.");
+  assert(result.errors.some((error) => error.includes("complete observation")), "Missing complete evidence must be traceable.");
 }
 
 interface ServerFixture {

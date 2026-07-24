@@ -1,16 +1,41 @@
 import type { NS } from "@ns";
 import { AccessAcquisitionManager } from "./framework/managers/access-acquisition-manager";
-import { FUNCTIONAL_RECOVERY_ACCESS_CONFIGURATION } from "./framework/progression/functional-recovery-config";
+import {
+  AccessRecoveryEvidenceStore,
+  createAccessCycleEvidence,
+  observeAccessRecoveryRuntime,
+} from "./framework/progression/access-recovery-evidence";
+import {
+  FUNCTIONAL_RECOVERY_ACCESS_CONFIGURATION,
+  FUNCTIONAL_RECOVERY_ACCESS_CAPACITY_CONFIGURATION,
+  FUNCTIONAL_RECOVERY_TACTICAL_SCRIPTS,
+} from "./framework/progression/functional-recovery-config";
 
 export async function main(ns: NS): Promise<void> {
   ns.disableLog("sleep");
   const configuration = FUNCTIONAL_RECOVERY_ACCESS_CONFIGURATION;
   const manager = new AccessAcquisitionManager(ns, configuration);
+  const evidence = new AccessRecoveryEvidenceStore(ns);
   let previousSignature = "";
 
   while (true) {
     try {
+      const before = observeAccessRecoveryRuntime(
+        ns,
+        FUNCTIONAL_RECOVERY_ACCESS_CAPACITY_CONFIGURATION.homeReservedRam,
+        FUNCTIONAL_RECOVERY_TACTICAL_SCRIPTS
+      );
       const result = manager.runCycle();
+      const after = observeAccessRecoveryRuntime(
+        ns,
+        FUNCTIONAL_RECOVERY_ACCESS_CAPACITY_CONFIGURATION.homeReservedRam,
+        FUNCTIONAL_RECOVERY_TACTICAL_SCRIPTS
+      );
+      try {
+        await evidence.append(createAccessCycleEvidence(result, before, after));
+      } catch (error) {
+        ns.print(`[ACCESS][EVIDENCE][ERROR] ${message(error)}`);
+      }
       const acquisition = result.planning.acquisition;
       const signature = JSON.stringify({
         status: result.status,
@@ -54,4 +79,8 @@ function printAccessDiagnostics(ns: NS, result: ReturnType<AccessAcquisitionMana
   ns.print(`[ACCESS][PURCHASE] status=${result.acquisition?.status ?? "not attempted"} attempts=${result.purchaseAttempts} spent=${result.acquisition?.actualSpend ?? 0}`);
   ns.print(`[ACCESS][ROOT] status=${result.rootExpansion ? (result.rootExpansion.failures.length > 0 ? "partial" : "completed") : "not run"} newRootedHosts=${result.newRootedHostCount} newUsableRam=${result.newUsableRam}GB`);
   for (const error of result.errors) ns.print(`[ACCESS][ERROR] ${error}`);
+}
+
+function message(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
 }

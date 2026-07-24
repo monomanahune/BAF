@@ -124,7 +124,9 @@ Implemented scope:
 * the capacity prerequisite preserves the same financial reserve and Home RAM reserve, performs no implicit deletion or upgrade, and exposes its waiting, validation, purchase and verification diagnostics;
 * fast pending-access supervision reclaims only BAF-managed tactical RAM on one suitable host before considering another capacity purchase;
 * a running access runtime terminates the capacity prerequisite even when no second free runtime-sized slice remains;
-* local typecheck and the complete 69-script test suite pass.
+* a bounded current-run evidence snapshot records access/capacity transitions and distributed capacity before/after without influencing runtime decisions;
+* the existing read-only access diagnostic exposes current state, runtime capacity, validation/purchase/root results, new-host integration and live-evidence readiness;
+* local typecheck and 67 deterministic Slice 2 cases pass; the expanded 71-script Bitburner suite remains part of the live preflight.
 
 The slice is not complete until the documented BN2 run demonstrates the
 automatic purchase and capacity expansion without manual TOR or program

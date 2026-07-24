@@ -24,6 +24,7 @@ import { runXpManager, type XpManagerResult } from "./framework/managers/xp-mana
 import {
   FUNCTIONAL_RECOVERY_ACCESS_CAPACITY_CONFIGURATION,
   FUNCTIONAL_RECOVERY_ACCESS_CONFIGURATION,
+  FUNCTIONAL_RECOVERY_TACTICAL_SCRIPTS,
 } from "./framework/progression/functional-recovery-config";
 import type { RamPolicy } from "./framework/scheduler/ram-allocator";
 import { mergeRamBudgets } from "./framework/scheduler/ram-allocator";
@@ -44,30 +45,28 @@ const ACCESS_RUNTIME_DEPENDENCIES = Object.freeze([
   "framework/progression/access-capability-repository.js",
   "framework/progression/access-acquisition-engine.js",
   "framework/progression/access-program.js",
+  "framework/progression/access-recovery-diagnostic.js",
+  "framework/progression/access-recovery-evidence.js",
+  "framework/progression/access-runtime-capacity-repository.js",
+  "framework/progression/access-runtime-capacity.js",
   "framework/progression/functional-recovery-config.js",
   "framework/engines/root-engine.js",
+  "framework/context/runtime-capability.js",
   "framework/common/network.js",
+  "framework/tools/access-expansion.js",
 ]);
 const ACCESS_CAPACITY_RUNTIME_DEPENDENCIES = Object.freeze([
   "framework/managers/access-runtime-capacity-manager.js",
   "framework/progression/access-runtime-capacity-repository.js",
   "framework/progression/access-runtime-capacity.js",
+  "framework/progression/access-recovery-evidence.js",
   "framework/progression/functional-recovery-config.js",
   "framework/infrastructure/purchased-server-executor.js",
+  "framework/context/runtime-capability.js",
   "framework/common/network.js",
 ]);
 const RECOVERY_SLICE = "Slice 2 - Access and Root Expansion";
-const MANAGED_SCRIPTS = [
-  "loop.js",
-  "farm.js",
-  "farm-xp.js",
-  "share-ram-loop.js",
-  "hack-once.js",
-  "grow-once.js",
-  "weaken-once.js",
-  "batch-manager.js",
-  "prepare.js",
-];
+const MANAGED_SCRIPTS = [...FUNCTIONAL_RECOVERY_TACTICAL_SCRIPTS];
 
 export async function main(ns: NS): Promise<void> {
   disableNoisyLogs(ns);
