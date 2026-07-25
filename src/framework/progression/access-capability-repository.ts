@@ -28,7 +28,7 @@ export class AccessCapabilityRepository {
     let servers: readonly AccessServerObservation[] = Object.freeze([]);
 
     try {
-      torOwned = this.ns.scan("home").includes("darkweb");
+      torOwned = this.ns.hasTorRouter();
       torStatus = torOwned ? "present" : "absent";
     } catch (error) {
       errors.push(`TOR observation failed: ${message(error)}`);

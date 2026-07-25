@@ -9,6 +9,7 @@ export async function main(ns: NS): Promise<void> {
   const tests: readonly TestCase[] = [
     { name: "TOR absent", run: () => assertEqual(observe({ tor: false }).torStatus, "absent", "Expected absent TOR.") },
     { name: "TOR present", run: () => assertEqual(observe({ tor: true }).torStatus, "present", "Expected present TOR.") },
+    { name: "TOR ownership ignores stale network topology", run: testTorOwnershipIgnoresStaleScan },
     { name: "all program ownership combinations", run: testProgramCombinations },
     { name: "Singularity unavailable", run: testUnavailable },
     { name: "partial observation", run: testPartial },
@@ -26,6 +27,12 @@ export async function main(ns: NS): Promise<void> {
   }
   if (failures > 0) throw new Error(`${failures} access observation test(s) failed.`);
   ns.tprint(`[TEST] access-capability-observation: ${tests.length}/${tests.length} PASS.`);
+}
+
+function testTorOwnershipIgnoresStaleScan(): void {
+  const observation = observe({ tor: true, scanReportsTor: false });
+  assertEqual(observation.torOwned, true, "hasTorRouter must be authoritative even when scan(home) has not exposed darkweb.");
+  assertEqual(observation.torStatus, "present", "A stale network topology must not cause post-purchase verification to fail.");
 }
 
 function testProgramCombinations(): void {
@@ -64,6 +71,7 @@ function observe(options: {
   singularity?: boolean;
   priceFailure?: string;
   scanFailure?: boolean;
+  scanReportsTor?: boolean;
 } = {}) {
   return new AccessCapabilityRepository(fakeNs(options)).observe({ observedAt: 1_000 });
 }
@@ -74,14 +82,17 @@ function fakeNs(options: {
   singularity?: boolean;
   priceFailure?: string;
   scanFailure?: boolean;
+  scanReportsTor?: boolean;
 }): NS {
   const tor = options.tor ?? false;
+  const scanReportsTor = options.scanReportsTor ?? tor;
   const owned = new Set(options.owned ?? []);
   const singularity = options.singularity ?? true;
   return {
+    hasTorRouter: () => tor,
     scan: (host: string) => {
       if (options.scanFailure) throw new Error("scan unavailable");
-      if (host === "home") return tor ? ["alpha", "darkweb"] : ["alpha"];
+      if (host === "home") return scanReportsTor ? ["alpha", "darkweb"] : ["alpha"];
       return ["home"];
     },
     getServerMoneyAvailable: () => 10_000_000,

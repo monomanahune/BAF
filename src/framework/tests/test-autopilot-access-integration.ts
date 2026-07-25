@@ -21,6 +21,7 @@ export async function main(ns: NS): Promise<void> {
   assert(capacityRuntime.includes("AccessRuntimeCapacityManager") && capacityRuntime.includes("observationIntervalMs"), "Capacity prerequisite must wait outside the tactical Autopilot loop.");
   assert(capacityManager.includes("executePurchasedServerPlan") && capacityManager.includes("actionsRequested === 1"), "Capacity mutation must reuse the purchased-server executor and verify one exact action.");
   assert(diagnostic.includes("AccessRecoveryEvidenceStore") && !diagnostic.includes("AccessCapabilityRepository"), "The consolidated diagnostic must read persisted access observations without importing the expensive Singularity repository.");
+  assert(diagnostic.includes("ns.hasTorRouter()") && !diagnostic.includes("ns.scan(\"home\").includes(\"darkweb\")"), "The diagnostic must use the authoritative TOR ownership API.");
   assert(!diagnostic.includes("ns.write") && !diagnostic.includes("purchaseTor") && !diagnostic.includes("purchaseProgram"), "The consolidated diagnostic must remain read-only.");
   assert(!autopilot.includes("cloud.purchaseServer"), "Autopilot must not perform purchased-server mutation directly.");
   assert(manager.includes("runRootExpansion") && manager.includes("observationAfterRoot"), "Successful acquisition must rerun RootEngine and reobserve.");

@@ -15,7 +15,7 @@ It does not mean that the BN2 live gate has passed.
 
 | Criterion | Implementation location | Current status | Evidence | Gap found | Required correction |
 |---|---|---|---|---|---|
-| TOR owned or absent | `access-capability-repository.ts` | Conforme | `scan("home")`, explicit `torStatus` | None | None |
+| TOR owned or absent | `access-capability-repository.ts` | Conforme après correction réelle | authoritative `hasTorRouter()`, explicit `torStatus` | `scan("home")` could remain stale immediately after a successful purchase and report a false verification failure | Replaced topology inference with the dedicated ownership API and added a stale-topology regression test |
 | Programs owned or missing | same repository | Conforme | canonical `ACCESS_PROGRAMS` + `fileExists` | None | None |
 | Dark Web prices | same repository | Conforme | inventory and exact cost APIs with owned/observed/unavailable/failed | None | None |
 | Available money | same repository | Conforme | validated Home money observation | None | None |

@@ -198,6 +198,7 @@ function fakeGame(
   let now = 1_000;
   const processes = [{ filename: "farm.js", threads: 1, args: ["n00dles"], pid: 10 }];
   const ns = {
+    hasTorRouter: () => true,
     scan: (host: string) => {
       if (host === "home") return ["darkweb", ...servers.map((entry) => entry.hostname)];
       return ["home"];

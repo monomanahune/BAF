@@ -188,7 +188,7 @@ function safeFileExists(ns: NS, filename: string): boolean {
 
 function safeTorOwned(ns: NS): boolean {
   try {
-    return ns.scan("home").includes("darkweb");
+    return ns.hasTorRouter();
   } catch {
     return false;
   }
