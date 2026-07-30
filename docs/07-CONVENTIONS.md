@@ -590,8 +590,11 @@ Functional recovery work must:
   permits;
 - use all eligible rooted execution hosts;
 - keep long-term goal and current repeatable progression phase separate;
-- automate access programs, faction progression, explicit augmentation
-  purchasing and guarded reset through distinct typed boundaries;
+- automate access programs, explicit hacking training when required, faction
+  progression, explicit augmentation purchasing and guarded reset through
+  distinct typed boundaries;
+- keep the one-thread `autopilot-v2.js` entry cost at or below 32 GB after
+  every slice;
 - preserve financial reserve and final pre-mutation validation;
 - document every retained operator tool;
 - prove behavior through one real run.
@@ -616,6 +619,9 @@ intervention:
 - preparation followed by a richer engine when affordable;
 - automatic TOR and required program acquisition when Singularity permits;
 - automatic rooting expansion after program acquisition;
+- supplemental university training toward an explicit prerequisite while
+  tactical workers continue, when Singularity and budget permit;
+- explicit stop of BAF-owned study and handoff to faction progression;
 - safe faction invitation acceptance and faction work;
 - purchase of one explicit augmentation portfolio;
 - explicit reset assessment;
@@ -632,6 +638,13 @@ Required tests include:
 - actual-versus-allocated RAM accounting;
 - target/mode coordinated selection;
 - access-program budget and reserve handling;
+- hacking-training threshold resolution and absence of hard-coded levels;
+- university capability, city, course, current-work and budget observation;
+- one-action training plans, immediate validation and reserve preservation;
+- travel/course re-observation and BAF-owned stop conditions;
+- distributed-XP fallback and tactical continuation while studying;
+- player-action conflict without stopping unrelated work;
+- `mem autopilot-v2.js` remaining at or below 32 GB;
 - faction work applicability and stop conditions;
 - exact augmentation plan execution;
 - partial purchase failure preservation;
@@ -842,15 +855,28 @@ Home reserve. It must still report live validation as not acquired. `PASS`
 requires the separate operator report to confirm that no manual action in the
 Slice 2 scope occurred.
 
-### Slice 3 — Faction and Augmentation Cycle
+### Slice 3 — Hacking Training, Faction and Augmentation Cycle
 
 Completion requires live evidence that:
 
 - the active RunProgressionCycle identifies the correct earlier prerequisite;
+- an unmet explicit hacking prerequisite selects supplemental university
+  training when available and safe;
+- tactical money and distributed XP workers continue while studying;
+- unavailable, unaffordable or conflicting university action falls back
+  without stopping tactical production;
+- travel, course start and course stop use separate fresh plans and immediate
+  validation;
+- only a BAF-owned course is stopped;
+- the exact target level stops training and hands control to the faction phase;
 - faction invitation or work is selected through typed boundaries;
 - one explicit portfolio is planned through AugmentationPurchasePlanner;
 - execution follows the exact plan;
 - partial or failed purchases remain visible and are not silently retried.
+
+The live gate must also show `mem autopilot-v2.js <= 32GB` for one thread.
+Passing that limit is a Slice 3 failure even if an external host has enough RAM
+to launch the oversized entry.
 
 ### Slice 4 — Reset and Productive Recovery
 

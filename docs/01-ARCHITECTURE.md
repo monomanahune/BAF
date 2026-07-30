@@ -1158,6 +1158,8 @@ Run the best affordable money or XP engine
         ↓
 Acquire missing access capabilities
         ↓
+Train hacking toward the next explicit progression threshold when required
+        ↓
 Progress relevant factions
         ↓
 Acquire an explicit augmentation portfolio
@@ -1205,6 +1207,8 @@ current run cycle. For a normal augmentation progression run, valid current
 objectives may include:
 
 - acquire missing access programs;
+- increase hacking level toward the next explicit money or faction
+  prerequisite;
 - join a relevant faction;
 - increase relevant faction reputation;
 - acquire the next explicit augmentation portfolio;
@@ -1224,6 +1228,7 @@ The first recovery milestone may automate the following existing or minimally
 extended execution boundaries:
 
 - TOR and port-opening program acquisition;
+- guarded university travel, course start and owned-course stop;
 - safe faction invitation acceptance;
 - faction work selection and execution;
 - explicit augmentation portfolio purchasing;
@@ -1232,6 +1237,18 @@ extended execution boundaries:
 
 These responsibilities remain separated internally, but they are delivered and
 validated together because they form one real progression loop.
+
+Singularity-backed training, faction and augmentation components must remain
+outside the base Autopilot static import graph when their transitive Netscript
+RAM cost would make the entry script exceed 32 GB. The Autopilot may supervise
+one specialised optional progression runtime through the existing optional
+runtime boundary, but that runtime is not a second Autopilot: it receives the
+current progression phase, invokes only the corresponding domain manager and
+never selects tactical targets or launches tactical workers.
+
+The one-thread RAM cost reported by `mem autopilot-v2.js` is an architectural
+acceptance constraint and must remain less than or equal to 32 GB after every
+Functional Recovery slice.
 
 The milestone must not introduce:
 
@@ -1265,8 +1282,10 @@ Slice 2 — Access and Root Expansion
     → RootEngine re-observation
     → automatic incorporation of newly rootable hosts
 
-Slice 3 — Faction and Augmentation Cycle
+Slice 3 — Hacking Training, Faction and Augmentation Cycle
     RunProgressionCycle
+    → explicit hacking-training threshold
+    → guarded university action or distributed-XP fallback
     → faction invitation and work
     → explicit AugmentationTargetPortfolio
     → AugmentationPurchasePlan

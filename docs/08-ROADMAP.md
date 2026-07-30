@@ -92,7 +92,7 @@ Corrective saturation extension — IMPLEMENTED, LIVE VALIDATION PENDING:
 * active one-shot money workers are not interrupted by transient post-hack target observations;
 * portfolio budget, targets, groups, expected throughput and residual RAM are explicit diagnostics.
 
-#### Slice 2 — Access and Root Expansion — IMPLEMENTED, LIVE VALIDATION PENDING
+#### Slice 2 — Access and Root Expansion — IMPLEMENTED AND FUNCTIONALLY LIVE-VALIDATED
 
 Observable outcome:
 
@@ -126,24 +126,42 @@ Implemented scope:
 * a running access runtime terminates the capacity prerequisite even when no second free runtime-sized slice remains;
 * a bounded current-run evidence snapshot records access/capacity transitions and distributed capacity before/after without influencing runtime decisions;
 * the existing read-only access diagnostic exposes current state, runtime capacity, validation/purchase/root results, new-host integration and live-evidence readiness;
-* local typecheck and 67 deterministic Slice 2 cases pass; the expanded 71-script Bitburner suite remains part of the live preflight.
+* local typecheck and 68 deterministic Slice 2 cases pass; the expanded 71-script Bitburner suite remains part of the live preflight.
 
-The slice is not complete until the documented BN2 run demonstrates the
-automatic purchase and capacity expansion without manual TOR or program
-acquisition.
+The BN2 functional run demonstrated an automatically planned, validated and
+verified `SQLInject.exe` purchase, complete RootEngine expansion, rooted hosts
+increasing from 41 to 70, usable hosts increasing from 33 to 44, 784 GB of new
+usable RAM and normal tactical work on every newly usable host. The TOR
+ownership correction was hot-deployed during that run, so a clean replay
+remains required in the final end-to-end recovery regression but no longer
+blocks Slice 3 implementation.
 
-#### Slice 3 — Faction and Augmentation Cycle
+#### Slice 3 — Hacking Training, Faction and Augmentation Cycle
 
 Observable outcome:
 
 ```text
-The Autopilot advances the correct repeatable progression phase, performs the
-required faction action and purchases one explicit augmentation portfolio.
+The Autopilot supplements distributed XP with safe university training when
+an explicit hacking prerequisite blocks progression, hands off to the required
+faction action at the exact threshold and purchases one explicit augmentation
+portfolio.
 ```
 
 Completion criteria:
 
+* the one-thread `mem autopilot-v2.js` cost remains at or below 32 GB, including transitive imports;
+* Singularity-heavy training, faction and augmentation logic is isolated behind a supervised optional runtime when required by that ceiling;
 * RunProgressionCycle prevents premature Daedalus or WorldDaemon priority;
+* RunProgressionCycle orders `hacking-training → faction-access → faction-reputation → augmentation-acquisition`;
+* the training target is an explicit faction, coordinated money-target or configured milestone requirement, never a fixed universal level or opaque score;
+* current hacking level, target source, player work, city, university capability, course, money, reserve and tactical throughput are observed explicitly;
+* one immutable HackingTrainingPlan selects at most one of travel, course start, course continuation, owned-course stop or distributed-XP fallback;
+* the exact plan is revalidated immediately before mutation and travel never chains directly into course start without a new observation;
+* university cost and configured runway cannot consume the financial reserve;
+* tactical money and distributed XP execution continue while the player studies;
+* unrelated player work is never stopped; only a verified BAF-owned course may be stopped;
+* reaching the exact target level stops BAF-owned study and enables the next faction phase;
+* unavailable Singularity, insufficient money, runtime-capacity failure or player-action conflict remains explicit and falls back without stopping tactical production;
 * a relevant faction invitation is accepted safely when applicable;
 * one supported faction work action starts and stops from explicit conditions;
 * one explicit AugmentationTargetPortfolio is configured;
@@ -152,6 +170,23 @@ Completion criteria:
 * reserve and final affordability are validated;
 * completed, skipped and failed purchases are preserved;
 * no hidden retry or portfolio discovery is introduced.
+
+The Slice 3 live scenario must demonstrate a low-hacking start or
+post-augmentation state progressing through:
+
+```text
+productive tactical XP/money
+→ automatic university training toward an explicit threshold
+→ tactical workers remaining active
+→ exact threshold reached
+→ automatic study stop
+→ faction invitation or faction work
+→ exact augmentation portfolio purchase
+```
+
+If university capability is unavailable in the validation environment, the
+fallback path must be demonstrated but cannot by itself validate the
+university mutation path.
 
 #### Slice 4 — Reset and Productive Recovery
 
@@ -213,8 +248,9 @@ Until then:
 
 ## Next Milestone
 
-Live-validate Slice 2 — Access and Root Expansion in BN2 without manual TOR or
-program acquisition.
+Implement Slice 3 — Hacking Training, Faction and Augmentation Cycle while
+preserving the 32 GB base Autopilot ceiling. The next complete recovery run
+must also replay the corrected Slice 2 path from a clean start.
 
 ## Next Major Milestone
 

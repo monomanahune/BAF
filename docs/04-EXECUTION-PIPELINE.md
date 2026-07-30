@@ -187,6 +187,7 @@ Game and runtime observations
 → one global ThreadScheduler / ExecutionEngine allocation
 → progress measurement
 → access-program plan/execution when required
+→ hacking-training plan/execution when an explicit prerequisite is unmet
 → faction invitation/work plan/execution when required
 → explicit augmentation portfolio planning/purchase
 → reset assessment
@@ -225,8 +226,12 @@ ordered slices:
    → RootEngine
    → distributed redeployment on newly usable hosts
 
-3. Faction and Augmentation Cycle
+3. Hacking Training, Faction and Augmentation Cycle
    RunProgressionCycle
+   → HackingTrainingObservation
+   → HackingTrainingPlan
+   → guarded travel, university course or distributed-XP fallback
+   → explicit stop/handoff at the target level
    → FactionProgressionPlan
    → faction action
    → explicit augmentation portfolio
@@ -244,6 +249,12 @@ ordered slices:
 A later slice must not compensate for an incomplete earlier slice. In
 particular, progression automation must not be used to declare success while
 tactical execution remains trapped in `lightweight-fallback`.
+
+The Slice 3 Singularity path is invoked through a supervised optional runtime
+when direct imports would raise the one-thread cost of `autopilot-v2.js` above
+32 GB. The base Autopilot only supervises availability and consumes typed
+results. The optional runtime performs no tactical allocation and does not
+become a second control loop.
 
 The active BitNode may expose additional mechanics. Those mechanics are not
 inserted into this pipeline until a separate architectural milestone is opened.

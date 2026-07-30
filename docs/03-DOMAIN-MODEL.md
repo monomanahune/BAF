@@ -1371,6 +1371,84 @@ They must not contain execution commands.
 The first implementation should define only milestones that can be evaluated
 reliably from the available snapshot.
 
+## HackingTrainingObservation
+
+Represents one immutable observation used when the active
+RunProgressionCycle is blocked by an explicit hacking-level prerequisite.
+
+Typical fields include:
+
+- current hacking level;
+- exact target hacking level and its source;
+- current player work;
+- whether the current university action was started by BAF;
+- current city;
+- Singularity travel, university and stop-action capability;
+- configured university, course and focus policy;
+- Home money, financial reserve and configured training runway;
+- measured tactical hacking-XP and money throughput;
+- observation timestamp, warnings and errors.
+
+The target level must come from an explicit current prerequisite such as the
+active faction-access requirement, a coordinated economically relevant money
+target requirement or a configured progression milestone. It must not be a
+fixed universal level or a hidden score.
+
+## HackingTrainingPlan
+
+Represents one immutable, deterministic next action for supplemental hacking
+training.
+
+Supported outcomes include:
+
+- `not-required`;
+- `continue-course`;
+- `travel-required`;
+- `start-course`;
+- `stop-course`;
+- `distributed-xp-fallback`;
+- `waiting-for-money`;
+- `player-action-conflict`;
+- `capability-unavailable`;
+- `invalid-observation`.
+
+The plan records the exact target and current levels, target source, intended
+city, university, course, focus policy, expected next action, observed money,
+reserve, required training runway, current player work and explanation.
+
+One plan selects at most one player-action mutation. Travel and course start
+therefore require separate complete observations and plans.
+
+## HackingTrainingValidation
+
+Represents immediate validation of the exact training plan before mutation.
+
+Validation checks at least:
+
+- plan freshness and identity;
+- current hacking level and target applicability;
+- current player work and BAF ownership of any action to stop;
+- current city for a course-start plan;
+- Singularity capability;
+- money and reserve, including the configured training runway;
+- exact university, course and focus configuration.
+
+The validator never substitutes a different city, course, target level or
+player action.
+
+## HackingTrainingResult
+
+Represents the real result of one validated training action.
+
+It preserves the plan and validation identities, attempted mutation, player
+work before and after, observed money, whether travel/course/stop was verified,
+fallback reason, errors and explanation.
+
+University training supplements rather than replaces distributed
+`farm-xp.js`. It never launches, stops or reallocates tactical workers. A
+faction-work handoff is allowed only after the training threshold is reached
+or RunProgressionCycle selects a different explicit higher-priority phase.
+
 ## StrategicObjectiveCycleResult
 
 Represents the complete result of one advisory objective cycle.

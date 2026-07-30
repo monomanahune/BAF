@@ -1053,10 +1053,27 @@ implementation decisions are validated in this order:
 
 1. make tactical execution productive;
 2. acquire access capabilities and expand usable rooted RAM;
-3. progress factions and purchase one explicit augmentation portfolio;
+3. satisfy the next explicit hacking prerequisite when required, progress
+   factions and purchase one explicit augmentation portfolio;
 4. assess reset value, install safely and resume productive execution.
 
 This order is a dependency rule, not a weighted priority system.
+
+Within Slice 3, RunProgressionCycle selects exactly one current phase from:
+
+```text
+hacking-training
+→ faction-access
+→ faction-reputation
+→ augmentation-acquisition
+```
+
+The training planner does not select the phase. It receives an explicit
+hacking-level prerequisite and decides only the next applicable training
+action. A coordinated money-target requirement may supply that prerequisite,
+but measured low income alone must not create an undocumented target level.
+Faction work must not replace an applicable training phase, and training must
+not replace an already applicable higher-priority faction action.
 
 A slice is complete only when its runtime outcome is observable in a real run.
 Tests and diagnostic scenarios alone do not satisfy the slice gate.

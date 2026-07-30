@@ -20,6 +20,8 @@ It coordinates the following pipeline:
 - Never call ns.exec() directly.
 - Never contain game-specific heuristics.
 - Delegate every responsibility.
+- Keep the one-thread `autopilot-v2.js` RAM cost at or below 32 GB, including
+  all transitive static imports.
 
 ## Control Loop
 
@@ -193,6 +195,11 @@ prevents useful earlier execution.
 
 Optional expensive capabilities must be invoked through boundaries that keep
 the base control loop launchable at the minimum practical RAM.
+
+For Functional Recovery, that requirement is exact: `mem autopilot-v2.js` for
+one thread must never exceed 32 GB. Singularity-backed progression imports are
+isolated in supervised optional runtimes whenever importing them into the base
+entry would violate that ceiling.
 
 Operational diagnostics must state at least:
 
@@ -380,6 +387,72 @@ gate passed.
 RuntimeManager and ThreadScheduler see the refreshed rooted-host set. The
 purchase executor does not deploy workers. Home reserve remains part of the
 normal tactical and optional-runtime allocation constraints.
+
+During Slice 3, the active RunProgressionCycle may select a
+`hacking-training` phase before faction access, faction reputation or
+augmentation acquisition. This phase is supplemental to the tactical runtime:
+money and distributed `farm-xp.js` workers continue normally while the player
+studies.
+
+The target hacking level must be explicit and explainable. It is resolved from
+the active progression prerequisite in this order:
+
+1. the hacking requirement of the current relevant faction-access action;
+2. the requirement of the coordinated economically relevant money target;
+3. an explicitly configured progression milestone.
+
+No universal level such as 50 and no opaque profitability score may be used.
+If no exact threshold is available, university mutation abstains and the
+existing distributed XP path remains the fallback.
+
+The training cycle is:
+
+```text
+complete hacking/player-work/money/capability observation
+    ↓
+immutable HackingTrainingPlan with one next action
+    ↓ immediate exact validation
+travel | start course | continue course | stop owned course | fallback
+    ↓ complete re-observation
+RunProgressionCycle handoff when the target level is reached
+```
+
+Travel and course start are never chained from one stale plan. Each requires a
+new observation, and at most one player-action mutation is attempted per
+training cycle. University, course, focus policy, financial reserve, minimum
+training runway, cadence, cooldown and plan age are centralised
+configuration. Training cannot begin or continue when its observed cost would
+consume the configured reserve.
+
+The executor revalidates plan age, current level, exact target, city, money,
+reserve, Singularity capability and current player work immediately before
+mutation. It never substitutes another university, course or target. It stops
+only a course that BAF previously started and can identify; unrelated player
+work remains an explicit conflict rather than being silently replaced.
+
+When the threshold is reached, the BAF-owned university action stops and the
+next complete observation allows faction access or faction work to proceed.
+Faction work and university study cannot run concurrently and are selected by
+the current RunProgressionCycle, not by competing engines.
+
+The Singularity-heavy observation and mutation graph must run behind the
+existing optional-runtime supervision boundary if it does not fit inside the
+base RAM ceiling. The specialised progression runtime is not a second
+Autopilot, performs no tactical target selection and launches no workers. If
+it cannot run, is unaffordable or lacks Singularity, tactical money/XP
+execution continues and the condition is diagnosed.
+
+Slice 3 diagnostics must report at least:
+
+- current and target hacking level and threshold source;
+- current player work and whether BAF owns it;
+- selected training action and reason;
+- university, course, city and focus policy;
+- money, training cost/runway and preserved reserve;
+- validation and mutation status;
+- measured tactical XP and money throughput while studying;
+- stop reason and faction-phase handoff;
+- current `autopilot-v2.js` RAM cost and compliance with the 32 GB ceiling.
 
 Slices 3 and 4 are enabled only after the previous slice has produced its
 live acceptance evidence. This is configuration and delivery sequencing, not a
